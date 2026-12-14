@@ -257,6 +257,72 @@
   .histItem .hm{font-size:10px;color:#9d95b5;margin-top:2px;}
   .histEmpty{font-size:12px;color:#7a7195;text-align:center;padding:8px 0;}
 
+  /* ---- вікна вибору (мета + розклад) ---- */
+  .pickBox{width:100%;max-width:440px;background:var(--panel);border:1px solid #362c52;border-radius:16px;
+    padding:10px 10px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03), 0 6px 22px rgba(0,0,0,.25);}
+  .pickTitle{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);text-align:center;margin:0 0 8px;}
+  .pickBox .goalRow{padding:2px 4px 4px;margin:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+            mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+    scroll-snap-type:x proximity;}
+  .pickBox .goalRow .gchip{scroll-snap-align:center;padding:8px 14px;font-size:13px;}
+  .pickBox .spread-row{display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;max-height:232px;overflow-y:auto;
+    padding:4px 4px 4px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);
+            mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);}
+  .pickBox .spread-row::-webkit-scrollbar{width:4px;}
+  .pickBox .spread-row::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:4px;}
+  .pickBox .choice-btn{display:flex;align-items:center;gap:12px;text-align:left;border-radius:12px;padding:9px 12px;
+    background:var(--panel2);border-color:#30264a;flex:0 0 auto;}
+  .pickBox .choice-btn .spN{flex:0 0 38px;height:38px;border-radius:10px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;border:1px solid var(--gold-dim);color:var(--gold);line-height:1;}
+  .pickBox .choice-btn .spN b{font-family:var(--serif);font-size:17px;}
+  .pickBox .choice-btn .spN i{font-style:normal;font-size:8.5px;letter-spacing:.04em;color:#9d95b5;margin-top:2px;}
+  .pickBox .choice-btn .spT{font-size:13.5px;line-height:1.3;}
+  .pickBox .choice-btn.active{background:linear-gradient(180deg,#d8b563,var(--gold));color:#231b0e;}
+  .pickBox .choice-btn.active .spN{border-color:#231b0e;color:#231b0e;}
+  .pickBox .choice-btn.active .spN i{color:#3b2f18;}
+  .pickBox .spreadHint{margin:6px 0 2px;}
+
+  /* ---- тасування: трусіння (телефон) / бічна панель (ПК) ---- */
+  #shuffleIntensityBox{display:none !important;}
+  #shuffleBtn{display:none;}
+  #shakeBox{width:100%;max-width:440px;background:var(--panel);border:1px solid #362c52;border-radius:16px;
+    padding:12px 14px 12px;text-align:center;}
+  .shTitle{font-family:var(--serif);color:var(--gold);font-size:15px;}
+  .shSub{font-size:11.5px;color:#9d95b5;margin:3px 0 10px;}
+  .shMeter{display:flex;gap:5px;justify-content:center;}
+  .shMeter button{flex:1;max-width:44px;height:30px;border-radius:8px;border:1px solid #3a2f58;background:#1a1428;
+    color:#7a7195;font-size:12px;cursor:pointer;transition:background .15s, box-shadow .15s;}
+  .shMeter button.on{background:linear-gradient(180deg,#d8b563,var(--gold));color:#231b0e;border-color:var(--gold);
+    box-shadow:0 0 10px rgba(201,162,75,.35);}
+  .shMsg{font-size:11px;color:#9d95b5;margin-top:6px;}
+  #shakeBox.live{border-color:var(--gold);box-shadow:0 0 22px rgba(201,162,75,.25);}
+  #deckStack{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  #deckStack.shakeLive{animation:deckShake .12s linear infinite;}
+  @keyframes deckShake{0%{transform:translate(-3px,0) rotate(-1deg);}50%{transform:translate(3px,-1px) rotate(1deg);}100%{transform:translate(-3px,0) rotate(-1deg);}}
+  #deckTapHint{text-align:center;font-size:11.5px;color:#8d84a8;margin:22px 0 0;letter-spacing:.03em;}
+  body.inSpread #deckTapHint{display:none;}
+  /* ПК: бічна панель, що виїжджає */
+  #siDrawer{position:fixed;right:0;top:50%;transform:translate(100%,-50%);z-index:40;width:230px;
+    background:var(--panel);border:1px solid #3a2f58;border-right:none;border-radius:14px 0 0 14px;padding:14px 14px 12px;
+    box-shadow:-8px 0 30px rgba(0,0,0,.45);transition:transform .3s ease;}
+  #siDrawer.open{transform:translate(0,-50%);}
+  #siDrawerTab{position:absolute;left:-38px;top:50%;transform:translateY(-50%);width:38px;height:120px;cursor:pointer;
+    background:var(--panel);border:1px solid #3a2f58;border-right:none;border-radius:12px 0 0 12px;color:var(--gold);
+    writing-mode:vertical-rl;font-size:12px;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;}
+  #siDrawer h5{margin:0 0 8px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);font-weight:400;}
+  #siDrawer .siBtns{display:flex;flex-direction:column;gap:5px;}
+  #siDrawer .siBtns button{display:flex;gap:10px;align-items:center;text-align:left;padding:7px 10px;border-radius:9px;
+    background:var(--panel2);border:1px solid #30264a;color:var(--parchment);font-size:12.5px;cursor:pointer;}
+  #siDrawer .siBtns button b{font-family:var(--serif);color:var(--gold);width:14px;}
+  #siDrawer .siBtns button.on{background:linear-gradient(180deg,#d8b563,var(--gold));color:#231b0e;border-color:var(--gold);}
+  #siDrawer .siBtns button.on b{color:#231b0e;}
+  #siDrawer .siNote{font-size:11px;color:#9d95b5;margin-top:10px;line-height:1.4;}
+  body.isDesktop #shakeBox{display:none;}
+  body:not(.isDesktop) #siDrawer{display:none;}
+  body.inSpread #siDrawer{display:none;}
+
   footer.note{text-align:center;font-size:10.5px;color:#635b7c;margin-top:24px;line-height:1.6;}
 </style>
 </head>
@@ -279,9 +345,21 @@
   <div id="setup">
     <textarea id="qInput" rows="2" placeholder="Твоє питання (необов'язково) — наприклад: на що варто звернути увагу зараз?"></textarea>
     <div id="qWarn" class="qWarn" hidden>Схоже, тут кілька питань. Одне питання — один розклад: так відповідь буде чіткішою.</div>
-    <div class="goalRow" id="goalRow"></div>
-    <div class="spread-row" id="spreadRow"></div>
-    <div class="spreadHint" id="spreadHint"></div>
+    <div class="pickBox">
+      <div class="pickTitle">Про що розклад</div>
+      <div class="goalRow" id="goalRow"></div>
+    </div>
+    <div class="pickBox">
+      <div class="pickTitle">Обери розклад</div>
+      <div class="spread-row" id="spreadRow"></div>
+      <div class="spreadHint" id="spreadHint"></div>
+    </div>
+    <div id="shakeBox">
+      <div class="shTitle" id="shTitle">📳 Струсни телефон, щоб перетасувати</div>
+      <div class="shSub" id="shSub">Що сильніше трусиш — то глибше тасування. Або торкнись колоди.</div>
+      <div class="shMeter" id="shMeter"></div>
+      <div class="shMsg" id="shMsg">Стандартне тасування</div>
+    </div>
     <div id="shuffleIntensityBox">
       <div class="siLabel">Інтенсивність тасування</div>
       <div class="siRow">
@@ -297,9 +375,10 @@
   </div>
 
   <div id="stage">
-    <div id="deckStack"></div>
+    <div id="deckStack" title="Натисни, щоб перетасувати"></div>
     <div id="deckCount">78 карт</div>
   </div>
+  <div id="deckTapHint">Натисни на колоду, щоб перетасувати</div>
 
   <div id="qBanner"></div>
   <div id="board"></div>
@@ -2047,8 +2126,14 @@ let goalFilter='all';
 function buildSpreadRow(){
   el('goalRow').innerHTML = GOALS.map(([k,l])=>`<button class="gchip ${k===goalFilter?'active':''}" data-goal="${k}">${l}</button>`).join('');
   spreadRow.innerHTML = SPREAD_META.filter(m=>goalFilter==='all'||m[2].includes(goalFilter))
-    .map(([k,l])=>`<button class="choice-btn ${k===spreadType?'active':''}" data-spread="${k}">${l}</button>`).join('');
+    .map(([k,l])=>{
+      const m=/^(\d+)\s+(\S+)\s+—\s+(.*)$/.exec(l);
+      const inner = m ? `<span class="spN"><b>${m[1]}</b><i>${m[2]}</i></span><span class="spT">${m[3]}</span>` : `<span class="spT">${l}</span>`;
+      return `<button class="choice-btn ${k===spreadType?'active':''}" data-spread="${k}">${inner}</button>`;
+    }).join('');
   el('spreadHint').textContent = spreadHint(SPREADS[spreadType].length);
+  const act=spreadRow.querySelector('.choice-btn.active');
+  if(act) requestAnimationFrame(()=>{ spreadRow.scrollTop += act.getBoundingClientRect().top - spreadRow.getBoundingClientRect().top - 8; });
 }
 el('goalRow').addEventListener('click', e=>{ const b=e.target.closest('.gchip'); if(!b) return; goalFilter=b.dataset.goal;
   const vis=SPREAD_META.filter(m=>goalFilter==='all'||m[2].includes(goalFilter));
@@ -2883,6 +2968,91 @@ try{ Promise.resolve(idbGetSetting('fxSound')).then(v=>{ fx.sound=!!v; paint(); 
 })();
 </script>
 
+<script>
+/* ================= Тасування: трусіння телефону / бічна панель на ПК / тап по колоді ================= */
+(function(){
+  const isDesktop = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(isDesktop) document.body.classList.add('isDesktop');
+  const meter=el('shMeter'), shMsg=el('shMsg'), shBox=el('shakeBox');
+  const vib=p=>{ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+  const canShuffle=()=> !shuffleBtn.disabled && setupEl.style.display!=='none';
+
+  function setIntensity(v){
+    v=Math.max(1,Math.min(7,Math.round(v)));
+    shuffleIntensityEl.value=v; shuffleIntensityEl.dispatchEvent(new Event('input'));
+    [...meter.children].forEach((b,i)=>b.classList.toggle('on', i<v));
+    shMsg.textContent=SHUFFLE_MSGS[v]||'';
+    document.querySelectorAll('#siDrawer .siBtns button').forEach(b=>b.classList.toggle('on', +b.dataset.v===v));
+  }
+  function go(){ if(!canShuffle()) return; document.body.classList.add('inSpread'); doShuffle(); }
+
+  /* шкала 1–7 (на телефоні — показує силу трусіння, і її можна натиснути вручну) */
+  meter.innerHTML=[1,2,3,4,5,6,7].map(v=>`<button data-v="${v}" aria-label="Інтенсивність ${v}">${v}</button>`).join('');
+  meter.addEventListener('click', e=>{ const b=e.target.closest('button'); if(b){ setIntensity(+b.dataset.v); vib(10); } });
+
+  /* тап / клік по колоді */
+  deckStack.addEventListener('click', go);
+
+  /* ПК: бічна панель з кнопками інтенсивності */
+  if(isDesktop){
+    const d=document.createElement('div'); d.id='siDrawer';
+    d.innerHTML=`<div id="siDrawerTab">ТАСУВАННЯ</div><h5>Інтенсивність</h5>
+      <div class="siBtns">${[1,2,3,4,5,6,7].map(v=>`<button data-v="${v}"><b>${v}</b>${SHUFFLE_MSGS[v]||''}</button>`).join('')}</div>
+      <div class="siNote">Обери силу і натисни на колоду, щоб перетасувати.</div>`;
+    document.body.appendChild(d);
+    el('siDrawerTab').addEventListener('click', ()=>d.classList.toggle('open'));
+    d.querySelector('.siBtns').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; setIntensity(+b.dataset.v); });
+  }
+  setIntensity(parseInt(shuffleIntensityEl.value,10)||3);
+
+  /* повернення до налаштувань — знову показати підказки */
+  const _reset = resetToSetup;
+  resetToSetup = function(){ _reset.apply(this, arguments); document.body.classList.remove('inSpread'); };
+
+  /* телефон: трусіння (DeviceMotion). Сила і тривалість трусіння → інтенсивність 1–7 */
+  if(isDesktop) return;
+  let energy=0, shaking=false, lastPeak=0, idleTimer=null, motionOk=false;
+  const THR=14;          // м/с² — поріг ривка (без гравітації ~ сильний рух)
+  function onMotion(ev){
+    if(!canShuffle()) return;
+    const a = ev.acceleration && ev.acceleration.x!=null ? ev.acceleration : null;
+    let mag;
+    if(a){ mag=Math.hypot(a.x||0,a.y||0,a.z||0); }
+    else { const g=ev.accelerationIncludingGravity||{}; mag=Math.abs(Math.hypot(g.x||0,g.y||0,g.z||0)-9.81); }
+    motionOk=true;
+    if(mag < THR) return;
+    const now=performance.now();
+    energy += (mag-THR)*0.06 + 0.35;               // сильніший ривок і довше трусіння — більше енергії
+    if(!shaking){ shaking=true; shBox.classList.add('live'); deckStack.classList.add('shakeLive'); }
+    if(now-lastPeak>110){ vib(12); lastPeak=now; if(typeof sndFlip==='function') try{ sndFlip(.08); }catch(e){} }
+    setIntensity(1 + energy/2.2);
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{                      // трусіння припинилось — тасуємо
+      shaking=false; shBox.classList.remove('live'); deckStack.classList.remove('shakeLive');
+      if(energy>1.2) go();
+      energy=0;
+    }, 650);
+  }
+  function startMotion(){ window.addEventListener('devicemotion', onMotion); }
+  function noSensor(){ el('shTitle').textContent='🃏 Торкнись колоди, щоб перетасувати'; el('shSub').textContent='Обери силу тасування на шкалі нижче.'; }
+  if(!('DeviceMotionEvent' in window)){ noSensor(); return; }
+  startMotion();
+  if(typeof DeviceMotionEvent.requestPermission==='function'){
+    /* Android Chrome зазвичай дає дозвіл одразу; iOS — лише після дотику */
+    DeviceMotionEvent.requestPermission().then(r=>{ if(r!=='granted') askByTap(); }).catch(askByTap);
+  }
+  function askByTap(){
+    el('shTitle').textContent='📳 Торкнись тут, щоб увімкнути трусіння';
+    shBox.addEventListener('click', function ask(e){
+      if(e.target.closest('.shMeter')) return;
+      DeviceMotionEvent.requestPermission().then(r=>{
+        if(r==='granted'){ el('shTitle').textContent='📳 Струсни телефон, щоб перетасувати'; shBox.removeEventListener('click', ask); }
+      }).catch(()=>{});
+    });
+  }
+  setTimeout(()=>{ if(!motionOk && !/Торкнись тут/.test(el('shTitle').textContent)) noSensor(); }, 3000);
+})();
+</script>
 <script data-goatcounter="https://snettaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
