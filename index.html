@@ -348,28 +348,37 @@
   @media (prefers-reduced-motion: reduce){ .sigAvatar .sigPic, #deckStack{transform:none !important;} }
 
   /* ---- карта на весь екран: лице → тап → зворот з описом ---- */
-  #flipFront{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-    padding:18px 16px 26px;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent;
-    background:radial-gradient(ellipse at 50% 40%, rgba(58,47,92,.55), rgba(10,8,18,.92) 70%);}
+  #flipFront{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    padding:max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom));z-index:2;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;background:#07050c;}
+  #overlay.cardMode{backdrop-filter:none;}
   #overlay.cardMode #flipFront{display:flex;animation:ffIn .45s cubic-bezier(.2,1.1,.3,1);}
   #overlay.cardMode #detail{display:none;}
   #overlay.cardMode.flipped #flipFront{display:none;}
   #overlay.cardMode.flipped #detail{display:block;animation:ffBack .5s cubic-bezier(.2,.9,.3,1) !important;}
-  @keyframes ffIn{from{opacity:0;transform:scale(.86) rotateY(-25deg);}to{opacity:1;transform:none;}}
+  @keyframes ffIn{from{opacity:0;transform:scale(.8) rotateY(-30deg);}to{opacity:1;transform:none;}}
   @keyframes ffBack{from{opacity:0;transform:perspective(900px) rotateY(-80deg);}to{opacity:1;transform:none;}}
-  #flipFront .ffPos{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:4px;text-align:center;}
-  #flipFront .ffQ{font-family:var(--serif);font-style:italic;color:#b9b0d2;font-size:13px;text-align:center;margin-bottom:12px;max-width:340px;}
-  #flipFront .dbigimg{margin:0;cursor:pointer;
-    transform:perspective(900px) rotateY(calc((var(--fx,.5) - .5) * 12deg)) rotateX(calc((.5 - var(--fy,.5)) * 10deg));transition:transform .15s linear;}
-  #flipFront .dbigimg .cimg{width:min(72vw, calc(62vh / 1.42));height:min(calc(72vw * 1.42), 62vh);border-radius:14px;
-    border:2px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.6), 0 0 40px rgba(201,162,75,.18);}
-  #flipFront .dbigimg.flip .cimg{transform:rotate(180deg);}
-  #flipFront .ffName{font-family:var(--serif);color:var(--gold);font-size:22px;margin-top:16px;text-align:center;}
-  #flipFront .ffOr{font-size:11.5px;color:#b9b0d2;margin-top:2px;}
-  #flipFront .ffHint{font-size:11.5px;color:#8d84a8;margin-top:14px;letter-spacing:.04em;animation:ffPulse 2.2s ease-in-out infinite;}
+  /* сама карта: пропорції зображень 9:16 — як екран телефона */
+  #flipFront .ffCard{position:relative;height:min(calc(100dvh - 12px), calc((100vw - 12px) * 1.7778));
+    aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:2px solid var(--gold);
+    box-shadow:0 0 60px rgba(201,162,75,.22), 0 20px 60px rgba(0,0,0,.7);
+    transform:perspective(1200px) rotateY(calc((var(--fx,.5) - .5) * 8deg)) rotateX(calc((.5 - var(--fy,.5)) * 6deg));
+    transition:transform .15s linear;}
+  #flipFront .ffCard .dbigimg{position:absolute;inset:0;margin:0;}
+  #flipFront .ffCard .dbigimg .cimg{width:100%;height:100%;border:none;border-radius:0;box-shadow:none;}
+  #flipFront .ffCard .dbigimg.flip .cimg{transform:rotate(180deg);}
+  #flipFront .ffTop, #flipFront .ffBot{position:absolute;left:0;right:0;z-index:4;text-align:center;pointer-events:none;}
+  #flipFront .ffTop{top:0;padding:16px 52px 34px;background:linear-gradient(180deg, rgba(7,5,12,.78), transparent);}
+  #flipFront .ffBot{bottom:0;padding:46px 16px 16px;background:linear-gradient(0deg, rgba(7,5,12,.88) 30%, transparent);}
+  #flipFront .ffPos{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+  #flipFront .ffQ{font-family:var(--serif);font-style:italic;color:#e6dcc4;font-size:13px;margin-top:3px;}
+  #flipFront .ffName{font-family:var(--serif);color:var(--gold);font-size:26px;text-shadow:0 2px 12px rgba(0,0,0,.8);}
+  #flipFront .ffOr{font-size:11.5px;color:#d9d0ea;margin-top:2px;}
+  #flipFront .ffHint{font-size:11px;color:#b9b0d2;margin-top:8px;letter-spacing:.04em;animation:ffPulse 2.2s ease-in-out infinite;}
   @keyframes ffPulse{0%,100%{opacity:.45;}50%{opacity:1;}}
-  #flipFront .ffClose{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid #3a2f58;
-    background:rgba(32,25,47,.8);color:#b9b0d2;font-size:18px;cursor:pointer;}
+  #flipFront .ffClose{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:50%;
+    border:1px solid rgba(201,162,75,.5);background:rgba(7,5,12,.6);color:#e6dcc4;font-size:16px;cursor:pointer;}
+  @media (prefers-reduced-motion: reduce){ #flipFront .ffCard{transform:none;} }
   .ffBackBtn{display:block;margin:0 auto 10px;font-size:12px;color:var(--ink-soft);background:none;border:1px solid #d9cfb4;
     border-radius:16px;padding:5px 12px;cursor:pointer;}
 
@@ -3114,12 +3123,14 @@ try{ Promise.resolve(idbGetSetting('fxSound')).then(v=>{ fx.sound=!!v; paint(); 
     const img=det.querySelector('.dbigimg'); const name=det.querySelector('.dtitle h2');
     if(!img || !name || !det.querySelector('#noteBox')) { exitMode(); return; }   // лише сторінка карти
     const pos=det.querySelector('.dpos'), q=det.querySelector('.dposq'), orient=det.querySelector('.dorient');
-    front.innerHTML=`<button class="ffClose" aria-label="Закрити">✕</button>
-      ${pos?`<div class="ffPos">${pos.textContent}</div>`:''}${q?`<div class="ffQ">${q.textContent}</div>`:''}
+    front.innerHTML=`<div class="ffCard">
       <div class="dbigimg ${img.classList.contains('flip')?'flip':''}">${img.innerHTML}</div>
-      <div class="ffName">${name.textContent}</div>
-      ${orient?`<div class="ffOr">${orient.textContent}</div>`:''}
-      <div class="ffHint">Торкнись, щоб перевернути — на звороті значення</div>`;
+      <button class="ffClose" aria-label="Закрити">✕</button>
+      <div class="ffTop">${pos?`<div class="ffPos">${pos.textContent}</div>`:''}${q?`<div class="ffQ">${q.textContent}</div>`:''}</div>
+      <div class="ffBot"><div class="ffName">${name.textContent}</div>
+        ${orient?`<div class="ffOr">${orient.textContent}</div>`:''}
+        <div class="ffHint">Торкнись — на звороті значення</div></div>
+    </div>`;
     front.querySelector('.ffClose').addEventListener('click', e=>{ e.stopPropagation(); ov.classList.remove('show'); });
     if(!det.querySelector('.ffBackBtn')){
       const back=document.createElement('button'); back.className='ffBackBtn'; back.textContent='↺ Подивитись на карту';
