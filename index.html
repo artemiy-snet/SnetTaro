@@ -301,7 +301,7 @@
   #deckStack{cursor:pointer;-webkit-tap-highlight-color:transparent;}
   #deckStack.shakeLive{animation:deckShake .12s linear infinite;}
   @keyframes deckShake{0%{transform:translate(-3px,0) rotate(-1deg);}50%{transform:translate(3px,-1px) rotate(1deg);}100%{transform:translate(-3px,0) rotate(-1deg);}}
-  #deckTapHint{text-align:center;font-size:11.5px;color:#8d84a8;margin:22px 0 0;letter-spacing:.03em;}
+  #deckTapHint{text-align:center;font-size:11.5px;color:#8d84a8;margin:34px 0 0;letter-spacing:.03em;}
   body.inSpread #deckTapHint{display:none;}
   /* ПК: бічна панель, що виїжджає */
   #siDrawer{position:fixed;right:0;top:50%;transform:translate(100%,-50%);z-index:40;width:230px;
@@ -322,6 +322,30 @@
   body.isDesktop #shakeBox{display:none;}
   body:not(.isDesktop) #siDrawer{display:none;}
   body.inSpread #siDrawer{display:none;}
+
+  /* ---- голографічний відблиск від нахилу телефона (--fx/--fy задає deviceorientation) ---- */
+  .card-back, .tcard{
+    background:
+      linear-gradient(115deg, transparent 35%, rgba(255,226,160,.20) 46%, rgba(255,250,235,.34) 50%, rgba(255,210,130,.16) 54%, transparent 65%)
+        calc(var(--fx,.5)*100%) calc(var(--fy,.5)*100%) / 280% 280% no-repeat,
+      radial-gradient(circle at 50% 42%, #3a2f5c 0%, #221a38 62%, #191228 100%);
+  }
+  .sigAvatar .sigPic{position:relative;
+    transform:perspective(300px) rotateY(calc((var(--fx,.5) - .5) * 26deg)) rotateX(calc((.5 - var(--fy,.5)) * 26deg));
+    transition:transform .12s linear;}
+  .sigAvatar .sigPic.flip{transform:perspective(300px) rotate(180deg) rotateY(calc((.5 - var(--fx,.5)) * 26deg)) rotateX(calc((var(--fy,.5) - .5) * 26deg));}
+  .sigAvatar .sigPic::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;
+    background:
+      linear-gradient(120deg, transparent 30%, rgba(255,255,255,.55) 48%, transparent 62%) calc(var(--fx,.5)*100%) calc(var(--fy,.5)*100%) / 260% 260% no-repeat,
+      linear-gradient(125deg, #ff6ec7, #ffd36e, #6effc1, #6ec8ff, #b06eff, #ff6ec7) calc(var(--fx,.5)*140%) calc(var(--fy,.5)*140%) / 300% 300%;
+    mix-blend-mode:color-dodge;opacity:.38;}
+  .sigAvatar{background:
+      linear-gradient(110deg, transparent 30%, rgba(255,226,160,.10) 50%, transparent 70%) calc(var(--fx,.5)*100%) 50% / 300% 100% no-repeat,
+      rgba(201,162,75,.08);}
+  #stage{perspective:900px;}
+  #deckStack{transform:rotateY(calc((var(--fx,.5) - .5) * 14deg)) rotateX(calc((.5 - var(--fy,.5)) * 10deg));transition:transform .15s linear;}
+  #deckStack.shuffling, #deckStack.shakeLive{transition:none;}
+  @media (prefers-reduced-motion: reduce){ .sigAvatar .sigPic, #deckStack{transform:none !important;} }
 
   footer.note{text-align:center;font-size:10.5px;color:#635b7c;margin-top:24px;line-height:1.6;}
 </style>
