@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tarot-veer-v8';
+const CACHE_NAME = 'tarot-veer-v9';
 const ASSETS = [
   './',
   './index.html',
