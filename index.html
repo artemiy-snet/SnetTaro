@@ -300,6 +300,9 @@
   #shakeBox.live{border-color:var(--gold);box-shadow:0 0 22px rgba(201,162,75,.25);}
   #deckStack{cursor:pointer;-webkit-tap-highlight-color:transparent;}
   #deckStack.shakeLive{animation:deckShake .12s linear infinite;}
+  #fanShakeHint{text-align:center;font-size:11px;color:#8d84a8;margin:6px 0 0;}
+  body.isDesktop #fanShakeHint{display:none;}
+  #fan.shakeLive .tcard{animation:deckShake .12s linear infinite;}
   @keyframes deckShake{0%{transform:translate(-3px,0) rotate(-1deg);}50%{transform:translate(3px,-1px) rotate(1deg);}100%{transform:translate(-3px,0) rotate(-1deg);}}
   #deckTapHint{text-align:center;font-size:11.5px;color:#8d84a8;margin:34px 0 0;letter-spacing:.03em;}
   body.inSpread #deckTapHint{display:none;}
@@ -447,6 +450,7 @@
     <div id="fanHint">Прокрути ряд і торкнись картки, щоб витягнути</div>
     <div id="fan"></div>
     <button id="reshuffleBtn">🔀 Перетасувати ще раз</button>
+    <div id="fanShakeHint">або просто струсни телефон</div>
   </div>
 
   <div id="summaryRow"></div>
@@ -3072,8 +3076,14 @@ try{ Promise.resolve(idbGetSetting('fxSound')).then(v=>{ fx.sound=!!v; paint(); 
   if(isDesktop) return;
   let energy=0, shaking=false, lastPeak=0, idleTimer=null, motionOk=false;
   const THR=14;          // м/с² — поріг ривка (без гравітації ~ сильний рух)
+  const fanEl=el('fan');
+  /* під час розкладу трусіння перетасовує віяло (решту колоди) */
+  const canFan=()=> setupEl.style.display==='none' && fanWrap.classList.contains('show')
+    && !el('overlay').classList.contains('show') && remaining.length>1;
+  let mode=null;
   function onMotion(ev){
-    if(!canShuffle()) return;
+    const m = canShuffle() ? 'deck' : (canFan() ? 'fan' : null);
+    if(!m){ return; }
     const a = ev.acceleration && ev.acceleration.x!=null ? ev.acceleration : null;
     let mag;
     if(a){ mag=Math.hypot(a.x||0,a.y||0,a.z||0); }
@@ -3082,14 +3092,15 @@ try{ Promise.resolve(idbGetSetting('fxSound')).then(v=>{ fx.sound=!!v; paint(); 
     if(mag < THR) return;
     const now=performance.now();
     energy += (mag-THR)*0.06 + 0.35;               // сильніший ривок і довше трусіння — більше енергії
-    if(!shaking){ shaking=true; shBox.classList.add('live'); deckStack.classList.add('shakeLive'); }
+    if(!shaking){ shaking=true; mode=m;
+      if(mode==='deck'){ shBox.classList.add('live'); deckStack.classList.add('shakeLive'); } else fanEl.classList.add('shakeLive'); }
     if(now-lastPeak>110){ vib(12); lastPeak=now; if(typeof sndFlip==='function') try{ sndFlip(.08); }catch(e){} }
-    setIntensity(1 + energy/2.2);
+    if(mode==='deck') setIntensity(1 + energy/2.2);
     clearTimeout(idleTimer);
     idleTimer=setTimeout(()=>{                      // трусіння припинилось — тасуємо
-      shaking=false; shBox.classList.remove('live'); deckStack.classList.remove('shakeLive');
-      if(energy>1.2) go();
-      energy=0;
+      shaking=false; shBox.classList.remove('live'); deckStack.classList.remove('shakeLive'); fanEl.classList.remove('shakeLive');
+      if(energy>1.2){ if(mode==='deck') go(); else if(canFan()){ reshuffleRemaining(); vib([20,60,20]); } }
+      energy=0; mode=null;
     }, 650);
   }
   function startMotion(){ window.addEventListener('devicemotion', onMotion); }
