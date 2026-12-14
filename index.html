@@ -105,6 +105,20 @@
     padding:0 8px;margin-bottom:10px;line-height:1.4;}
   #qBanner.show{display:block;}
 
+  /* ---- significator avatar (bottom card of the deck = who came) ---- */
+  .sigAvatar{display:flex;align-items:center;gap:12px;margin:0 auto 12px;max-width:340px;
+    padding:8px 14px 8px 8px;border-radius:999px;cursor:pointer;
+    background:rgba(201,162,75,.08);border:1px solid rgba(201,162,75,.35);}
+  .sigAvatar .sigPic{width:54px;height:54px;border-radius:50%;overflow:hidden;flex:0 0 54px;
+    border:2px solid var(--gold);box-shadow:0 0 14px rgba(201,162,75,.35);}
+  .sigAvatar .sigPic.flip{transform:rotate(180deg);}
+  .sigAvatar .sigPic .cimg{width:100%;height:100%;}
+  .sigAvatar .sigPic .cimg img{object-position:center 22%;}
+  .sigAvatar .sigTxt{line-height:1.25;text-align:left;}
+  .sigAvatar .sigLbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8d84a8;}
+  .sigAvatar .sigName{font-family:var(--serif);font-size:16px;color:var(--gold);}
+  .sigAvatar .sigRole{font-size:11.5px;color:#b9b0d2;}
+
   /* ---- board ---- */
   #board{display:none;margin:0 0 10px;}
   #board.show{display:block;}
@@ -1203,6 +1217,7 @@ function spreadHint(n){ return n<=3 ? `${n} ${n===1?'карта':'карти'} �
 
 /* ================= STATE ================= */
 let order=[], reversedMap={}, remaining=[];
+let signifier=null; /* {deckIdx, reversed} — нижня карта колоди після тасування: «хто прийшов на розклад» */
 let question='';
 let spreadType='1';
 let positionsConfig = SPREADS['1'];
@@ -1307,6 +1322,66 @@ function zodiacFromDate(dateStr){
     if(fm<=tm) return (m>fm || (m===fm && day>=fd)) && (m<tm || (m===tm && day<=td));
     return (m===fm && day>=fd) || (m===tm && day<=td) || (m>fm || m<tm);
   }) || null;
+}
+
+/* ---- significator & tarot numerology ---- */
+const ELEMENT_SUIT = {'Вогонь':'Жезли','Вода':'Кубки','Повітря':'Мечі','Земля':'Пентаклі'};
+function reduceTo22(n){
+  while(n > 22){ n = String(n).split('').reduce((a,d)=>a+Number(d),0); }
+  return n === 22 ? 0 : n;
+}
+/* Карта народження: місяць + день + рік, зведені до 1–22 (22 = Блазень). */
+function birthCardIdx(dateStr){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr||''); if(!m) return null;
+  return reduceTo22(Number(m[1]) + Number(m[2]) + Number(m[3]));
+}
+/* Карта року: місяць + день народження + поточний рік. */
+function yearCardIdx(dateStr){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr||''); if(!m) return null;
+  return reduceTo22(new Date().getFullYear() + Number(m[2]) + Number(m[3]));
+}
+const COURT_ROLES = {
+  'Паж':'учень, що тільки входить у тему — цікавість, перші кроки, вразливість',
+  'Лицар':'той, хто рветься в дію — рух, поспіх, одержимість метою',
+  'Королева':'той, хто тримає стихію всередині — зрілість, глибина, вплив без натиску',
+  'Король':'той, хто керує стихією назовні — контроль, відповідальність, влада'
+};
+function signifierRole(c){
+  if(c.arcana==='major') return {kind:'архетип', text:'людина посеред великого життєвого етапу'};
+  const rank = Object.keys(COURT_ROLES).find(r=>c.name.startsWith(r+' '));
+  if(rank) return {kind:'персонаж', text:COURT_ROLES[rank]};
+  return {kind:'стан', text:'людина приходить із цим станом на душі'};
+}
+function openSignifierDetail(sig){
+  if(!sig) return;
+  const c=DECK[sig.deckIdx];
+  const role=signifierRole(c);
+  detail.innerHTML = `
+    <div class="dpos">Хто прийшов на розклад</div>
+    <div class="dposq">Нижня карта колоди після тасування — енергія, в якій ти прийшов(-ла) з цим питанням. У розклад вона не потрапляє.</div>
+    <div class="dtitle" style="margin-bottom:10px;">
+      <div class="dnum">${c.arcana==='major'?'Старший Аркан '+c.n:c.n} · ${role.kind}</div>
+      <h2 style="margin:2px 0;">${c.name}</h2>
+      <div class="delem">${c.elem}</div>
+    </div>
+    <div class="dorient ${sig.reversed?'rv':'up'}">${sig.reversed?'Перевернута — енергія заблокована або повернута всередину':'Пряма — енергія відкрита назовні'}</div>
+    <div class="dbigimg ${sig.reversed?'flip':''}">${cardVisualHTML(c, sig.deckIdx)}</div>
+    <h4>Роль у розкладі</h4><p>${role.text[0].toUpperCase()+role.text.slice(1)}.</p>
+    <h4>${sig.reversed?'Перевернуте значення':'Пряме значення'}</h4><p>${sig.reversed?c.rev:c.up}</p>
+    <div class="dactions"><button class="dclose" id="btnCloseSig">Закрити</button></div>
+  `;
+  overlay.classList.add('show');
+  el('btnCloseSig').addEventListener('click', ()=>overlay.classList.remove('show'));
+}
+function signifierAvatarHTML(sig){
+  if(!sig) return '';
+  const c=DECK[sig.deckIdx];
+  return `<div class="sigAvatar" id="sigAvatar" title="Хто прийшов на розклад">
+    <div class="sigPic ${sig.reversed?'flip':''}">${cardVisualHTML(c, sig.deckIdx)}</div>
+    <div class="sigTxt"><div class="sigLbl">Сьогодні прийшов(-ла)</div>
+      <div class="sigName">${c.name}${sig.reversed?' ↺':''}</div>
+      <div class="sigRole">${signifierRole(c).kind} · торкнись, щоб прочитати</div></div>
+  </div>`;
 }
 
 let userProfile = {name:'', birth:'', zodiacKey:''};
@@ -1467,6 +1542,29 @@ async function callClaudeReading(promptOrMessages, apiKey, model){
   return text;
 }
 
+function buildHeroBlock(prof){
+  const out = [];
+  if(signifier){
+    const c = DECK[signifier.deckIdx];
+    const role = signifierRole(c);
+    const times = (history||[]).slice(0,10).filter(h=>h.signifier && h.signifier.deckIdx===signifier.deckIdx).length;
+    out.push(`Хто прийшов на розклад (нижня карта колоди після тасування — у самому розкладі її немає): ${c.name}${signifier.reversed?' (перевернута — енергія заблокована або повернута всередину)':''}. Тип: ${role.kind} — ${role.text}. Значення: ${signifier.reversed?c.rev:c.up}${times?` Ця ж карта вже приходила сигніфікатором у ${times===1?'одному з останніх розкладів':times+' з останніх розкладів'} — людина ходить по колу в цьому стані.`:''}`);
+  }
+  const nat = [];
+  if(prof.name) nat.push(`ім'я: ${prof.name}`);
+  const z = prof.zodiac ? ZODIAC.find(x=>x.name===prof.zodiac) : null;
+  if(z) nat.push(`знак: ${z.name} (${z.element}, масть природи — ${ELEMENT_SUIT[z.element]}; ${z.text})`);
+  const bc = birthCardIdx(prof.birth);
+  if(bc!==null) nat.push(`карта народження (архетип особистості): ${DECK[bc].name}`);
+  const yc = yearCardIdx(prof.birth);
+  if(yc!==null) nat.push(`карта ${new Date().getFullYear()} року (тема, яку людина зараз проживає): ${DECK[yc].name}`);
+  const nn = nameNumber(prof.name); if(nn) nat.push(`число імені: ${nn} (${NUMBER_MEANINGS[nn]||''})`);
+  const bn = birthNumber(prof.birth); if(bn) nat.push(`число долі: ${bn} (${NUMBER_MEANINGS[bn]||''})`);
+  if(nat.length) out.push(`Природа людини (за профілем): ${nat.join('; ')}.`);
+  if(!out.length) return '';
+  return `ГЕРОЙ ІСТОРІЇ:\n` + out.map(l=>'— '+l).join('\n');
+}
+
 function buildAIPrompt(mn, flavorText, profileLine){
   const btn = spreadRow.querySelector(`[data-spread="${spreadType}"]`);
   const spreadLabel = btn ? btn.textContent : `${positionsConfig.length} карт`;
@@ -1495,16 +1593,24 @@ ${profileLine?profileLine+'\n':''}${lines}
 ${synthesize(mn, positionsConfig).slice(0,-1).map(l=>'— '+l).join('\n')}
 
 ЗАВДАННЯ:
-Напиши цілісну, літературну оповідь-прочитання цього розкладу українською мовою — так, як говорить жива людина з даром, а не звіт. Це має читатись як одна безперервна історія чи монолог, а не як розбір по пунктах.
+Напиши цілісну, літературну оповідь-прочитання цього розкладу українською мовою — так, як говорить жива людина з даром, а не звіт. Це одна безперервна історія з героєм, конфліктом і розв'язкою, а не розбір по пунктах. Мета — щоб людина впізнала в ній себе і запам'ятала її.
+
+ЯК ПОБУДУВАТИ ІСТОРІЮ:
+1. Перше речення — теза. Одним реченням назви, хто прийшов і про що вся історія (наприклад: «На розклад прийшов Відлюдник — людина, яка давно все зрозуміла, але досі не дозволила собі піти»). Далі карти цю тезу розгортають.
+2. Герой. Якщо є блок «Герой історії» — карта, що прийшла, і є головна дійова особа: її характер і стан — призма, через яку читаються всі інші карти. Якщо є дані профілю (знак, карта народження, карта року) — поєднай їх із картою, що прийшла, у портрет: «за природою — одне, а прийшла сьогодні в іншому стані». Не перелічуй цифри і розрахунки — лише суть. Якщо питання стосується іншої людини, а якась карта розкладу явно її описує (придворна карта чи Старший Аркан), зроби її другим персонажем і покажи контраст двох.
+3. Ланцюжок причин. Кожна карта — подія або поворот сюжету, а не окреме значення. Зшивай їх причиною і наслідком: «і саме тому…», «через це…», «а коли це сталося…», «тут і з'являється…». Читач має відчувати, що одне неминуче випливає з іншого.
+4. Голос карти. Один-два рази дай карті чи персонажу заговорити від першої особи короткою реплікою в лапках — так, ніби це внутрішній голос людини («Я думав, що все під контролем»). Не більше двох реплік.
+5. Конкретика. Кожне абстрактне значення перетвори на впізнавану життєву сцену: фразу, яку людина каже собі чи іншим, звичну дію, дрібну деталь буднів («відмахуватись словами "я просто втомився"», «перечитувати старе листування»).
+6. Одна наскрізна метафора. Знайди один сильний образ для всього розкладу (скалка, яка не видна, але болить; двері, в які стукають; вокзал, з якого не відходить потяг) і поверни його в кінці.
+7. Фінал. Поверни історію до героя: ким людина може вийти з цієї ситуації — і дай одну конкретну, здійсненну пораду (дію чи питання до себе), без моралізаторства.
 
 СУВОРІ ПРАВИЛА СТИЛЮ:
-— Не перелічуй карти механічно за схемою «позиція: назва карти — значення». Забудь про формат списку взагалі. Карти можуть зʼявлятися в тексті як образи, постаті, символи всередині оповіді (можеш іноді називати карту, якщо це природно лягає в речення — але ніколи як пункт переліку і ніколи не називай масті («жезли», «кубки», «мечі», «пентаклі») як службові категорії).
-— Не використовуй займенники «він» / «вона» / «його» / «її» стосовно людей у розкладі. Замість цього говори про «людину, для якої лягли ці карти» (або просто «людину» — це слово в українській граматично узгоджується без прив'язки до статі) і, якщо доречно, окремо про «людину, яка дивиться в ці карти» (якщо це читання для когось іншого). Якщо в розмові після цього тобі напишуть від першої особи — звертайся напряму на «ти».
-— Уникай підзаголовків, буквальних назв позицій розкладу («Минуле:», «Порада:» тощо) та будь-якої табличної/пунктової структури. Пиши суцільними абзацами, як прозу.
-— Все одно тримайся психологічної, архетипної рамки: те, що ти описуєш — це дзеркало внутрішніх процесів людини, а не буквальне передбачення майбутнього. Без прямих тверджень «станеться X» — краще «щось у цьому напрямку вже проростає» тощо.
-— Читай карти строго в порядку позицій: кожна наступна карта продовжує, уточнює або заперечує попередню — покажи цей перехід. Перша і остання карта задають траєкторію історії.
-— Обов'язково вплети структурні спостереження (де згущується напруга, які теми повторюються, як одне випливає з іншого, суперечності між картами) — але подай це як частину оповіді, відчуття, а не як окремий аналітичний блок.
-— Мова жива, образна, трохи ритмічна, без канцеляризмів і без містичної театральності на кшталт «Зорі провіщають...». Довжина — стільки, скільки потрібно історії, щоб прозвучати повністю й не обірватись на півслові.
+— Не перелічуй карти механічно за схемою «позиція: назва карти — значення». Жодних списків. Назви карт вплітай у речення як образи й постаті, коли це природно, — але ніколи як пункт переліку і ніколи не називай масті («жезли», «кубки», «мечі», «пентаклі») як службові категорії.
+— Не використовуй займенники «він» / «вона» / «його» / «її» стосовно людей у розкладі. Говори про «людину, для якої лягли ці карти» (або просто «людину») і, якщо доречно, окремо про «іншу людину» в питанні. Якщо в розмові після цього тобі напишуть від першої особи — звертайся напряму на «ти».
+— Без підзаголовків, назв позицій («Минуле:», «Порада:») і будь-якої табличної/пунктової структури. Лише суцільні абзаци прози.
+— Психологічна, архетипна рамка: це дзеркало внутрішніх процесів людини, а не передбачення. Ніяких обіцянок на кшталт «скоро прийде», «станеться X» — замість цього «щось у цьому напрямку вже проростає». Не лести людині і не залякуй її.
+— Читай карти в порядку позицій: перша і остання карта задають траєкторію історії. Структурні спостереження (де згущується напруга, що повторюється, де карти суперечать одна одній) подавай як частину сюжету, а не окремим аналітичним блоком.
+— Мова жива, образна, ритмічна, без канцеляризмів і без театральної містики на кшталт «Зорі провіщають…». Довжина — стільки, скільки потрібно історії, щоб прозвучати повністю й не обірватись на півслові.
 
 Далі людина зможе ставити тобі уточнювальні питання про цей розклад у тій самій розмові — відповідай так само, у цьому голосі, спираючись на ці самі карти.`;
 }
@@ -1768,15 +1874,7 @@ async function runAIAnalysis(){
   ]);
   const modelFinal = model || 'claude-haiku-4-5-20251001';
   const flavor = (AI_MODES[aiMode] || AI_MODES.default).flavor;
-  let profileLine = '';
-  {
-    const parts = [];
-    if(pName) parts.push(`ім'я: ${pName}`);
-    const nn = nameNumber(pName); if(nn) parts.push(`число імені: ${nn}`);
-    const bn = birthNumber(pBirth); if(bn) parts.push(`число долі: ${bn}`);
-    if(pZodiac) parts.push(`знак зодіаку: ${pZodiac}`);
-    if(parts.length) profileLine = `Про людину (використай лише якщо органічно лягає, не обов'язково згадувати все): ${parts.join(', ')}.`;
-  }
+  const profileLine = buildHeroBlock({name:pName, birth:pBirth, zodiac:pZodiac});
   const mn = mainNodes();
   const prompt = buildAIPrompt(mn, flavor, profileLine);
   detail.innerHTML = `
@@ -1971,7 +2069,9 @@ function doShuffle(){
   for(let p=0;p<intensity;p++) shuffled = fisherYates(shuffled);
   order = shuffled;
   reversedMap={}; order.forEach(i=>{reversedMap[i]=Math.random()<0.38;});
-  remaining=order.slice();
+  const bottomIdx = order[order.length-1];
+  signifier = {deckIdx: bottomIdx, reversed: reversedMap[bottomIdx]};
+  remaining=order.slice(0,-1);
   nodes=[]; nextId=1; pendingClarifyParentId=null;
   summaryRow.innerHTML=''; resetRow.innerHTML='';
 
@@ -2016,6 +2116,10 @@ function slotHTML(idx, extraClass){
 
 function renderBoard(){
   board.innerHTML='';
+  if(signifier){
+    board.insertAdjacentHTML('beforeend', signifierAvatarHTML(signifier));
+    el('sigAvatar').addEventListener('click', ()=>openSignifierDetail(signifier));
+  }
   if(spreadType==='1'){
     const d=document.createElement('div'); d.id='single';
     d.appendChild(slotHTML(0)); board.appendChild(d);
@@ -2405,7 +2509,8 @@ function showSummary(mode){
   }
   detail.innerHTML = `
     <div class="dpos">Підсумок розкладу</div>
-    <h2 style="font-family:var(--serif);margin:6px 0 12px;">${question?('« '+question+' »'):'Загальний огляд'}</h2>
+    <h2 style="font-family:var(--serif);margin:6px 0 4px;">${question?('« '+question+' »'):'Загальний огляд'}</h2>
+    ${signifier?`<p style="text-align:center;color:var(--ink-soft);font-size:13px;margin:0 0 12px;">Прийшов(-ла): <strong>${DECK[signifier.deckIdx].name}</strong>${signifier.reversed?' (перевернута)':''}</p>`:''}
     ${bodyHTML}
     <div class="dactions">
       <button class="dclar" id="btnToggleMode">${mode==='structured'?'Прочитати як оповідання':'До структурованого підсумку'}</button>
@@ -2421,7 +2526,7 @@ function showSummary(mode){
   el('btnSaveNew').addEventListener('click', ()=>{
     overlay.classList.remove('show');
     history.unshift({
-      id:Date.now(), question, spreadType, positionsConfig,
+      id:Date.now(), question, spreadType, positionsConfig, signifier,
       nodes: JSON.parse(JSON.stringify(nodes)), when:new Date()
     });
     resetToSetup();
@@ -2429,6 +2534,7 @@ function showSummary(mode){
 }
 
 function resetToSetup(){
+  signifier=null;
   setupEl.style.display='flex'; stage.style.display='flex';
   qBanner.classList.remove('show'); board.classList.remove('show'); board.innerHTML='';
   fanWrap.classList.remove('show'); fan.innerHTML='';
@@ -2454,7 +2560,7 @@ function renderHistPanel(){
     const names = h.nodes.filter(n=>n.parentId===null).map(n=>DECK[n.deckIdx].name).join(', ');
     return `<div class="histItem" data-idx="${idx}">
       <div class="hq">${h.question?('« '+h.question+' »'):'Без питання'}</div>
-      <div class="hm">${label} · ${names}</div>
+      <div class="hm">${h.signifier?'Прийшов: '+DECK[h.signifier.deckIdx].name+' · ':''}${label} · ${names}</div>
     </div>`;
   }).join('');
   histPanel.querySelectorAll('.histItem').forEach(it=>{
