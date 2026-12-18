@@ -403,7 +403,7 @@
   body.sp-nine #board .board-slot:nth-of-type(5){box-shadow:0 0 0 2px var(--gold), 0 0 22px rgba(201,162,75,.35);border-radius:10px;}
   #nineRow .gchip.active{background:var(--gold);color:#231b0e;border-color:var(--gold);}
 
-  footer.note{text-align:center;font-size:10.5px;color:#635b7c;margin-top:24px;line-height:1.6;}
+  footer.note{text-align:center;font-size:10.5px;color:#8f86ab;margin-top:24px;line-height:1.6;}
 </style>
 </head>
 <body>
@@ -1860,7 +1860,7 @@ function renderChatUI(loading){
     const bodyHTML = isReading ? wrapWordsForHighlight(speechSanitize(m.content)) : escapeHtml(m.content);
     return `<div style="margin-bottom:10px;display:flex;${isUser?'justify-content:flex-end;':''}">
       <div style="max-width:85%;">
-        <div class="msgbubble" data-msg="${i}" style="padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;
+        <div class="msgbubble ${isUser?'me':'ai'}" data-msg="${i}" style="padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;
           background:${isUser?'var(--ink)':'#efe6cf'};color:${isUser?'var(--parchment)':'var(--ink)'};">${bodyHTML}</div>
         ${!isUser?`<div style="display:flex;gap:6px;margin-top:4px;">
           <button class="speakBtn" data-i="${i}" style="background:none;border:1px solid var(--gold-dim);color:var(--gold-dim);font-size:11px;border-radius:10px;padding:4px 9px;cursor:pointer;">${isReading?'⏸ Читає…':'🔊 Озвучити'}</button>
@@ -1888,7 +1888,7 @@ function renderChatUI(loading){
   detail.querySelectorAll('.speakBtn').forEach(b=>{
     b.addEventListener('click', ()=>{
       const i = parseInt(b.dataset.i,10);
-      if(currentSpeakMsgIndex===i){ ttsCancelledByUser=true; window.speechSynthesis.cancel(); currentSpeakMsgIndex=null; renderChatUI(false); }
+      if(currentSpeakMsgIndex===i){ ttsCancelledByUser=true; (window.ttsStopAll?ttsStopAll():window.speechSynthesis.cancel()); currentSpeakMsgIndex=null; renderChatUI(false); }
       else speakMessage(i);
     });
   });
@@ -1912,8 +1912,8 @@ function renderChatUI(loading){
   el('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChatFromInput(); } });
   const micBtn = el('btnMic');
   if(micBtn) micBtn.addEventListener('click', toggleMic);
-  el('btnBackSum2').addEventListener('click', ()=>{ window.speechSynthesis.cancel(); currentSpeakMsgIndex=null; showSummary('structured'); });
-  el('btnCloseChat').addEventListener('click', ()=>{ window.speechSynthesis.cancel(); currentSpeakMsgIndex=null; overlay.classList.remove('show'); if(recognizer) recognizer.abort(); });
+  el('btnBackSum2').addEventListener('click', ()=>{ (window.ttsStopAll?ttsStopAll():window.speechSynthesis.cancel()); currentSpeakMsgIndex=null; showSummary('structured'); });
+  el('btnCloseChat').addEventListener('click', ()=>{ (window.ttsStopAll?ttsStopAll():window.speechSynthesis.cancel()); currentSpeakMsgIndex=null; overlay.classList.remove('show'); if(recognizer) recognizer.abort(); });
 }
 
 function highlightWordAt(msgIndex, charIndex){
@@ -2900,6 +2900,27 @@ idbLoadAll().then(saved=>{
     45%{box-shadow:0 -12px 52px rgba(255,170,80,.20), inset 0 1px 0 rgba(255,225,160,.45), inset 0 0 54px rgba(0,0,0,.40);}
     55%{box-shadow:0 -9px 36px rgba(255,170,80,.10), inset 0 1px 0 rgba(255,220,150,.30), inset 0 0 62px rgba(0,0,0,.47);}}
   #overlay.cardMode.flipped #detail{animation:ffBack .5s cubic-bezier(.2,.9,.3,1), lampFlicker 4.5s ease-in-out .5s infinite !important;}
+  /* ===== контраст у темному аркуші: поля, чат, чипи ===== */
+  #detail input, #detail textarea, #detail select{
+    background:rgba(10,7,16,.6) !important;color:#f1e6cc !important;border:1px solid rgba(201,162,75,.45) !important;
+    -webkit-text-fill-color:#f1e6cc;caret-color:#e2b866;}
+  #detail input::placeholder, #detail textarea::placeholder{color:#9d93b3 !important;-webkit-text-fill-color:#9d93b3;}
+  #detail input:focus, #detail textarea:focus, #detail select:focus{outline:none;border-color:#e2b866 !important;box-shadow:0 0 0 3px rgba(226,184,102,.15);}
+  #detail select option{background:#1b1428;color:#f1e6cc;}
+  #detail input, #detail select, #detail textarea{color-scheme:dark;}
+  #detail input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.85) sepia(.4) saturate(2) hue-rotate(5deg);opacity:.9;}
+  #detail input[type=checkbox], #detail input[type=range]{background:none !important;border:none !important;}
+  #detail .msgbubble{font-size:14px !important;}
+  #detail .msgbubble.ai{background:rgba(10,7,16,.62) !important;color:#f1e6cc !important;border:1px solid rgba(201,162,75,.38);}
+  #detail .msgbubble.me{background:linear-gradient(180deg,#f6dc98,#d9a94f) !important;color:#231708 !important;}
+  #detail .speakBtn, #detail .copyBtn{color:#e2b866 !important;border-color:rgba(201,162,75,.55) !important;}
+  #detail #btnMic{background:rgba(10,7,16,.6) !important;border-color:rgba(201,162,75,.55) !important;}
+  #detail #btnChatSend{background:linear-gradient(180deg,#f6dc98,#d9a94f) !important;color:#231708 !important;}
+  #detail .choice-btn{color:#f1e2bb;background:rgba(201,162,75,.08);border-color:rgba(201,162,75,.4);}
+  #detail .choice-btn.active{background:linear-gradient(180deg,#f6dc98,#d9a94f);color:#231708;border-color:#f3d38a;}
+  #detail .dsym{background:rgba(10,7,16,.55);border-color:rgba(201,162,75,.4);}
+  #detail .dsym p{color:#eadfc6;} #detail .dsym .dmir{color:#b8aecb;} #detail .dsym .dmir b{color:#f3cf7a;} #detail .dsym .dnote{color:#9d93b3;}
+  #detail .ffBackBtn, #detail .rsToggle button{border-color:rgba(201,162,75,.45);color:#d9cfe6;}
   @media (prefers-reduced-motion: reduce){ #detail, #overlay.cardMode.flipped #detail{animation:none !important;} }
 </style>
 <script>
@@ -3337,5 +3358,434 @@ detail.addEventListener('click', e=>{
 });
 </script>
 <script data-goatcounter="https://snettaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ================= Озвучка: Piper (нейронний голос у браузері) + фонова музика ================= -->
+<style>
+  #ttsBox{margin-top:6px;}
+  #ttsEngine{width:100%;border-radius:8px;padding:11px;font-family:var(--sans);font-size:13px;box-sizing:border-box;}
+  #ttsBox .ttsRow{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:12.5px;color:#eadfc6;}
+  #ttsBox .ttsRow input[type=range]{flex:1;accent-color:#e2b866;}
+  #ttsBox .ttsRow input[type=checkbox]{width:18px;height:18px;accent-color:#e2b866;}
+  #ttsStatus{font-size:11.5px;color:#b8aecb;margin:6px 0 2px;line-height:1.45;}
+  #ttsStatus b{color:#f3cf7a;font-weight:600;}
+  #ttsBar{height:4px;border-radius:2px;background:rgba(201,162,75,.18);overflow:hidden;margin:6px 0;display:none;}
+  #ttsBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b9852f,#f6dc98);transition:width .3s;}
+  #ttsBox .ttsBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  #ttsBox .ttsBtns button{flex:1;min-width:120px;font-size:12px;border-radius:999px;padding:9px 12px;cursor:pointer;
+    color:#f1e2bb;border:1px solid rgba(201,162,75,.55);background:rgba(201,162,75,.08);}
+</style>
+<script>
+(function(){
+/* ---------- налаштування озвучки (кеш у пам'яті) ---------- */
+const TTS = { engine:'auto', music:true, musicVol:0.5, mode:'default' };
+window.TTS_CFG = TTS;
+try{
+  Promise.all([idbGetSetting('ttsEngine'), idbGetSetting('ttsMusic'), idbGetSetting('ttsMusicVol'), idbGetSetting('aiMode')])
+    .then(([e,m,v,a])=>{ if(e) TTS.engine=e; if(m!==undefined && m!==null) TTS.music=!!m; if(typeof v==='number') TTS.musicVol=v; if(a) TTS.mode=a; })
+    .catch(()=>{});
+}catch(e){}
+
+/* голос і манера для кожного «голосу тлумачення» */
+const SPK = { lada:0, mykyta:1, tetiana:2 };
+const PERSONA = {
+  default:  { spk:'tetiana', len:1.10, noise:0.667, nw:0.80 },
+  child:    { spk:'lada',    len:0.98, noise:0.70,  nw:0.85 },
+  romantic: { spk:'tetiana', len:1.18, noise:0.60,  nw:0.75 },
+  brutal:   { spk:'mykyta',  len:1.02, noise:0.75,  nw:0.90 },
+  witch:    { spk:'lada',    len:1.24, noise:0.80,  nw:0.95 },
+};
+function voiceParams(){
+  const p = Object.assign({}, PERSONA[TTS.mode] || PERSONA.default);
+  if(SPK[TTS.engine]!==undefined) p.spk = TTS.engine;
+  p.sid = SPK[p.spk];
+  return p;
+}
+
+/* ---------- Web Worker з Piper (ONNX + espeak фонемізатор) ---------- */
+const MODEL_URL = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx';
+const WORKER_SRC = `
+const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
+const PH='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
+const MODEL='${MODEL_URL}';
+const SIZES={model:76735663,data:18077249,wasm:635212,ort:10595041};
+const TOTAL=SIZES.model+SIZES.data+SIZES.wasm+SIZES.ort;
+let session=null,cfg=null,phWasm=null,phData=null,initP=null;
+const got={model:0,data:0,wasm:0,ort:0};
+function prog(){ const l=got.model+got.data+got.wasm+got.ort; postMessage({type:'progress',loaded:l,total:TOTAL}); }
+async function load(url,key){
+  let cache=null; try{ cache=await caches.open('piper-v1'); }catch(e){}
+  if(cache){ const hit=await cache.match(url); if(hit){ const b=await hit.arrayBuffer(); got[key]=SIZES[key]||b.byteLength; prog(); return b; } }
+  const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status+' '+url);
+  const rd=res.body.getReader(); const parts=[]; let n=0, last=0;
+  for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); n+=value.length; got[key]=n;
+    if(n-last>400000){ last=n; prog(); } }
+  const out=new Uint8Array(n); let o=0; for(const p of parts){ out.set(p,o); o+=p.length; }
+  got[key]=SIZES[key]||n; prog();
+  if(cache){ try{ await cache.put(url,new Response(out.slice(0))); }catch(e){} }
+  return out.buffer;
+}
+async function init(){
+  importScripts(ORT+'ort.wasm.min.js', PH+'piper_phonemize.js');
+  ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=ORT;
+  const [m,j,w,d]=await Promise.all([load(MODEL,'model'), fetch(MODEL+'.json').then(r=>r.json()), load(PH+'piper_phonemize.wasm','wasm'), load(PH+'piper_phonemize.data','data')]);
+  cfg=j; phWasm=w; phData=d;
+  session=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']});
+  got.ort=SIZES.ort; prog();
+}
+function phonemize(text){
+  return new Promise((resolve,reject)=>{
+    let done=false;
+    createPiperPhonemize({
+      print:(s)=>{ if(done) return; try{ const ids=JSON.parse(s).phoneme_ids; done=true; resolve(ids); }catch(e){} },
+      printErr:()=>{},
+      wasmBinary:phWasm,
+      getPreloadedPackage:()=>phData,
+      locateFile:(u)=>PH+u
+    }).then(mod=>{
+      mod.callMain(['-l',cfg.espeak.voice,'--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);
+      setTimeout(()=>{ if(!done) reject(new Error('phonemize timeout')); },8000);
+    }).catch(reject);
+  });
+}
+async function synth(text,p){
+  const ids=await phonemize(text);
+  const L=ids.length;
+  const feeds={
+    input:new ort.Tensor('int64',BigInt64Array.from(ids,x=>BigInt(x)),[1,L]),
+    input_lengths:new ort.Tensor('int64',BigInt64Array.from([BigInt(L)]),[1]),
+    scales:new ort.Tensor('float32',Float32Array.from([p.noise,p.len,p.nw]),[3])
+  };
+  if((cfg.num_speakers||1)>1) feeds.sid=new ort.Tensor('int64',BigInt64Array.from([BigInt(p.sid||0)]),[1]);
+  const r=await session.run(feeds);
+  return new Float32Array(r.output.data);
+}
+onmessage=async(e)=>{
+  const msg=e.data;
+  try{
+    if(!initP) initP=init();
+    await initP;
+    if(msg.type==='init'){ postMessage({type:'ready'}); return; }
+    if(msg.type==='synth'){
+      const pcm=await synth(msg.text,msg.p);
+      postMessage({type:'audio',id:msg.id,pcm,sr:cfg.audio.sample_rate},[pcm.buffer]);
+    }
+  }catch(err){ initP=initP&&session?initP:null; postMessage({type:'error',id:msg.id,error:String(err&&err.message||err)}); }
+};
+`;
+
+const Piper = {
+  worker:null, state:'none', loaded:0, total:1, listeners:new Set(), pend:new Map(), seq:0, readyP:null,
+  emit(){ this.listeners.forEach(f=>{ try{ f(this); }catch(e){} }); },
+  spawn(){
+    if(this.worker) return;
+    const url = URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'}));
+    this.worker = new Worker(url);
+    this.worker.onmessage = (e)=>{
+      const m=e.data;
+      if(m.type==='progress'){ this.loaded=m.loaded; this.total=m.total; this.emit(); }
+      else if(m.type==='ready'){ this.state='ready'; this.emit(); this._resolve && this._resolve(); }
+      else if(m.type==='audio'){ const p=this.pend.get(m.id); if(p){ this.pend.delete(m.id); p.res(m); } }
+      else if(m.type==='error'){
+        if(m.id && this.pend.has(m.id)){ const p=this.pend.get(m.id); this.pend.delete(m.id); p.rej(new Error(m.error)); }
+        else { this.state='error'; this.err=m.error; this.emit(); this._reject && this._reject(new Error(m.error)); }
+      }
+    };
+    this.worker.onerror = (e)=>{ this.state='error'; this.err=e.message||'worker error'; this.emit(); this._reject && this._reject(new Error(this.err)); };
+  },
+  ensure(){
+    if(this.state==='ready') return Promise.resolve();
+    if(this.readyP && this.state==='loading') return this.readyP;
+    this.spawn(); this.state='loading'; this.emit();
+    this.readyP = new Promise((res,rej)=>{ this._resolve=res; this._reject=rej; });
+    this.readyP.catch(()=>{ this.readyP=null; try{ this.worker.terminate(); }catch(e){} this.worker=null; });
+    this.worker.postMessage({type:'init'});
+    return this.readyP;
+  },
+  synth(text,p){
+    const id=++this.seq;
+    return new Promise((res,rej)=>{ this.pend.set(id,{res,rej}); this.worker.postMessage({type:'synth',id,text,p}); });
+  },
+  async isCached(){
+    try{ const c=await caches.open('piper-v1'); return !!(await c.match(MODEL_URL)); }catch(e){ return false; }
+  },
+  async remove(){ try{ await caches.delete('piper-v1'); }catch(e){} try{ this.worker && this.worker.terminate(); }catch(e){} this.worker=null; this.state='none'; this.readyP=null; this.emit(); }
+};
+window.PiperTTS = Piper;
+
+/* ---------- аудіо-граф: голос + музика ---------- */
+let AC=null, master=null, voiceBus=null;
+function audio(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    master = AC.createDynamicsCompressor();
+    master.threshold.value=-14; master.ratio.value=3; master.attack.value=.01; master.release.value=.25;
+    master.connect(AC.destination);
+    voiceBus = AC.createGain(); voiceBus.gain.value=1.0;
+    // легка «кімната»: короткий відгук на голосі
+    const dly=AC.createDelay(1); dly.delayTime.value=.09;
+    const fb=AC.createGain(); fb.gain.value=.18; const wet=AC.createGain(); wet.gain.value=.12;
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+    voiceBus.connect(master); voiceBus.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(master);
+  }
+  if(AC.state==='suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+
+/* Генерована ембієнт-музика: пад + вітер + рідкі дзвіночки. Тональність залежить від голосу тлумачення. */
+const MOOD = {
+  default:  { root:55.00,  chord:[1,1.5,2,2.4],   wave:'triangle', cut:700,  bells:true  },
+  child:    { root:65.41,  chord:[1,1.25,1.5,2],  wave:'sine',     cut:1100, bells:true  },
+  romantic: { root:43.65,  chord:[1,1.25,1.5,2.5],wave:'sine',     cut:800,  bells:true  },
+  brutal:   { root:41.20,  chord:[1,1.5,2,2.8284],wave:'sawtooth', cut:420,  bells:false },
+  witch:    { root:38.89,  chord:[1,1.189,1.4142,2],wave:'triangle',cut:520, bells:true  },
+};
+const Music = {
+  out:null, nodes:[], timer:null, playing:false, base:0,
+  level(){ return 0.32*TTS.musicVol; },
+  start(){
+    if(!TTS.music || this.playing) return;
+    const ctx=audio(); const mood=MOOD[TTS.mode]||MOOD.default; const now=ctx.currentTime;
+    this.playing=true; this.base=this.level();
+    this.out=ctx.createGain(); this.out.gain.setValueAtTime(0,now); this.out.gain.linearRampToValueAtTime(this.base,now+3);
+    this.out.connect(master);
+    const filt=ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=mood.cut; filt.Q.value=.7; filt.connect(this.out);
+    const lfo=ctx.createOscillator(); lfo.frequency.value=.06; const lg=ctx.createGain(); lg.gain.value=mood.cut*.45; lfo.connect(lg); lg.connect(filt.frequency); lfo.start();
+    this.nodes.push(lfo);
+    mood.chord.forEach((r,k)=>{
+      [-7,7].forEach(det=>{
+        const o=ctx.createOscillator(); o.type=mood.wave; o.frequency.value=mood.root*r; o.detune.value=det+(k*1.3);
+        const g=ctx.createGain(); g.gain.value=(k===0?.16:.09)/(mood.wave==='sawtooth'?2.2:1);
+        // повільне «дихання» кожного голосу акорду
+        const al=ctx.createOscillator(); al.frequency.value=.03+k*.017; const ag=ctx.createGain(); ag.gain.value=g.gain.value*.6;
+        al.connect(ag); ag.connect(g.gain); al.start();
+        o.connect(g); g.connect(filt); o.start(); this.nodes.push(o,al);
+      });
+    });
+    // вітер
+    const nb=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate); const d=nb.getChannelData(0);
+    let b=0; for(let i=0;i<d.length;i++){ b=(b+.02*(Math.random()*2-1))/1.02; d[i]=b*3.5; }
+    const ns=ctx.createBufferSource(); ns.buffer=nb; ns.loop=true;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=420; bp.Q.value=.6;
+    const wl=ctx.createOscillator(); wl.frequency.value=.045; const wg=ctx.createGain(); wg.gain.value=260; wl.connect(wg); wg.connect(bp.frequency); wl.start();
+    const ng=ctx.createGain(); ng.gain.value=.22; ns.connect(bp); bp.connect(ng); ng.connect(this.out); ns.start();
+    this.nodes.push(ns,wl);
+    // дзвіночки з відлунням
+    if(mood.bells){
+      const echo=ctx.createDelay(2); echo.delayTime.value=.42; const efb=ctx.createGain(); efb.gain.value=.38;
+      const elp=ctx.createBiquadFilter(); elp.type='lowpass'; elp.frequency.value=3000;
+      echo.connect(elp); elp.connect(efb); efb.connect(echo); elp.connect(this.out);
+      const scale=[1,1.125,1.25,1.5,1.6667,2];
+      const ring=()=>{
+        if(!this.playing) return;
+        const t=ctx.currentTime+.05; const f=mood.root*8*scale[Math.floor(Math.random()*scale.length)];
+        const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+        const o2=ctx.createOscillator(); o2.type='sine'; o2.frequency.value=f*2.76;
+        const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+3.5);
+        const g2=ctx.createGain(); g2.gain.value=.25;
+        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.out); g.connect(echo);
+        o.start(t); o2.start(t); o.stop(t+3.6); o2.stop(t+3.6);
+        this.timer=setTimeout(ring, 3500+Math.random()*6000);
+      };
+      this.timer=setTimeout(ring, 2500);
+    }
+  },
+  duck(a,b){ if(!this.playing||!this.out) return; const g=this.out.gain; g.setTargetAtTime(this.base*.55,a,.18); g.setTargetAtTime(this.base,b+.05,.5); },
+  hold(){ if(!this.playing||!this.out) return; this.out.gain.setTargetAtTime(this.base*.6,AC.currentTime,.4); },
+  stop(fade){
+    if(!this.playing) return; this.playing=false; clearTimeout(this.timer);
+    const ctx=AC, now=ctx.currentTime, f=fade==null?2.5:fade, out=this.out, nodes=this.nodes;
+    try{ out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(out.gain.value,now); out.gain.linearRampToValueAtTime(0,now+f); }catch(e){}
+    setTimeout(()=>{ nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); try{ out.disconnect(); }catch(e){} }, f*1000+200);
+    this.nodes=[]; this.out=null;
+  }
+};
+window.TTSMusic = Music;
+
+/* ---------- розбивка тексту: речення + паузи за пунктуацією ---------- */
+function segment(clean){
+  const segs=[]; const re=/[^.!?…\n]+(?:[.!?…]+|\n|$)/g; let m;
+  while((m=re.exec(clean))){
+    let s=m[0], start=m.index;
+    const lead=s.length-s.trimStart().length; start+=lead; s=s.trim();
+    if(!s || !/[\p{L}\p{N}]/u.test(s)) continue;
+    const end=s.slice(-1);
+    let pause = end==='…'?0.75 : (end==='?'||end==='!')?0.5 : end==='.'?0.42 : 0.7;
+    if(s.length>230){
+      // довге речення — ріжемо по комах/крапках з комою
+      const parts=s.match(/[^,;:]+[,;:]?/g)||[s]; let cur='', cs=start, pos=start;
+      parts.forEach((p,k)=>{
+        if(cur && (cur+p).length>200){ segs.push({text:cur.trim(),start:cs,pause:0.16}); cs=pos; cur=''; }
+        cur+=p; pos+=p.length;
+      });
+      if(cur.trim()) segs.push({text:cur.trim(),start:cs,pause});
+    } else segs.push({text:s,start,pause});
+  }
+  return segs;
+}
+
+/* ---------- плеєр ---------- */
+let token=0, sources=[], raf=0, finishTimer=0;
+function stopAll(){
+  token++; cancelAnimationFrame(raf); clearTimeout(finishTimer);
+  sources.forEach(s=>{ try{ s.stop(); }catch(e){} }); sources=[];
+  try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+  Music.stop(1.2);
+}
+window.ttsStopAll = stopAll;
+
+function setBtn(i,txt){ const b=detail.querySelector(`.speakBtn[data-i="${i}"]`); if(b) b.textContent=txt; }
+function finish(i,tk){
+  if(tk!==token) return;
+  cancelAnimationFrame(raf); Music.stop(2.5);
+  if(currentSpeakMsgIndex===i){ currentSpeakMsgIndex=null; renderChatUI(false); }
+}
+let lastWord=null;
+function hl(i,charIndex){
+  const box=detail.querySelector(`.msgbubble[data-msg="${i}"]`); if(!box) return;
+  let best=null;
+  for(const w of box.querySelectorAll('.word')){ if(+w.dataset.start<=charIndex) best=w; else break; }
+  if(best && best!==lastWord){ lastWord && lastWord.classList.remove('reading'); best.classList.add('reading'); lastWord=best; best.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+}
+
+async function speakPiper(i){
+  const m=aiChatHistory[i]; if(!m) return;
+  const clean=speechSanitize(m.content); if(!clean) return;
+  stopAll(); const tk=token;
+  const ctx=audio();
+  currentSpeakMsgIndex=i; ttsCancelledByUser=false; lastWord=null; renderChatUI(false);
+  if(Piper.state!=='ready'){
+    const upd=(p)=>{ if(tk===token) setBtn(i,`⏳ Голос ${Math.min(99,Math.round(p.loaded/p.total*100))}%`); };
+    Piper.listeners.add(upd); upd(Piper);
+    try{ await Piper.ensure(); }catch(e){ Piper.listeners.delete(upd); if(tk!==token) return; console.warn('Piper:',e); fallback(i); return; }
+    Piper.listeners.delete(upd);
+    if(tk!==token) return;
+    setBtn(i,'⏸ Читає…');
+  }
+  const p=voiceParams(); const segs=segment(clean); if(!segs.length){ finish(i,tk); return; }
+  Music.start();
+  const timeline=[]; let t=ctx.currentTime+0.25;
+  const loop=()=>{
+    if(tk!==token) return;
+    const now=ctx.currentTime;
+    for(const e of timeline){ if(now>=e.t0 && now<e.t1){ hl(i, e.cs + Math.floor((now-e.t0)/(e.t1-e.t0)*e.cl)); break; } }
+    raf=requestAnimationFrame(loop);
+  };
+  raf=requestAnimationFrame(loop);
+  for(let k=0;k<segs.length;k++){
+    let a;
+    try{ a=await Piper.synth(segs[k].text,p); }catch(e){ console.warn('Piper synth:',e); continue; }
+    if(tk!==token) return;
+    const buf=ctx.createBuffer(1,a.pcm.length,a.sr); buf.copyToChannel(a.pcm,0);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.connect(voiceBus);
+    const t0=Math.max(t, ctx.currentTime+0.06); src.start(t0); sources.push(src);
+    timeline.push({t0,t1:t0+buf.duration,cs:segs[k].start,cl:segs[k].text.length});
+    Music.duck(t0,t0+buf.duration);
+    t=t0+buf.duration+segs[k].pause;
+  }
+  const wait=Math.max(0,(t-ctx.currentTime))*1000;
+  finishTimer=setTimeout(()=>finish(i,tk), wait);
+}
+
+function fallback(i){
+  TTS._fallbackOnce=true;
+  sysSpeak(i);
+}
+
+/* ---------- підміна speakMessage ---------- */
+const sysSpeakRaw = speakMessage;
+function sysSpeak(i){
+  stopAll(); const tk=token;
+  Music.start(); Music.hold();
+  sysSpeakRaw(i);
+  const watch=setInterval(()=>{ if(tk!==token){ clearInterval(watch); return; } if(currentSpeakMsgIndex!==i){ clearInterval(watch); Music.stop(2.5); } }, 400);
+}
+speakMessage = function(i){
+  // auto-читання одразу після відповіді ШІ не повинно саме запускати завантаження ~100 МБ
+  const usePiper = TTS.engine!=='system' && !!window.WebAssembly && !!window.Worker;
+  if(!usePiper){ sysSpeak(i); return; }
+  if(Piper.state==='ready' || Piper.state==='loading'){ speakPiper(i); return; }
+  Piper.isCached().then(cached=>{
+    if(cached){ speakPiper(i); return; }
+    if(TTS._askedDownload){ sysSpeak(i); return; }
+    TTS._askedDownload=true;
+    const ok=confirm('Завантажити гарний нейронний голос (≈105 МБ, один раз)?\n\nДалі він працюватиме навіть без інтернету. Якщо скасуєш — читатиме системний голос.');
+    if(ok) speakPiper(i); else sysSpeak(i);
+  });
+};
+
+/* ---------- розділ «Озвучка» в налаштуваннях ШІ ---------- */
+function mb(n){ return (n/1048576).toFixed(0); }
+function injectSettings(){
+  if(!el('modelSelect') || el('ttsBox')) return;
+  const grid=el('modeGrid'); if(!grid) return;
+  const box=document.createElement('div'); box.id='ttsBox';
+  box.innerHTML=`
+    <h4>Озвучка</h4>
+    <select id="ttsEngine">
+      <option value="auto">✨ Нейронний — під голос тлумачення</option>
+      <option value="tetiana">✨ Нейронний — Тетяна</option>
+      <option value="lada">✨ Нейронний — Лада</option>
+      <option value="mykyta">✨ Нейронний — Микита</option>
+      <option value="system">📱 Системний голос телефону</option>
+    </select>
+    <div id="ttsStatus"></div>
+    <div id="ttsBar"><i></i></div>
+    <div class="ttsBtns"><button id="ttsDl">⬇ Завантажити голос</button><button id="ttsTest">▶ Прослухати</button></div>
+    <div class="ttsRow"><input type="checkbox" id="ttsMusic"><label for="ttsMusic">Фонова мелодія під час читання</label></div>
+    <div class="ttsRow"><span>🎵</span><input type="range" id="ttsVol" min="0" max="1" step="0.05"><span id="ttsVolV"></span></div>`;
+  grid.insertAdjacentElement('afterend', box);
+  const sel=el('ttsEngine'), st=el('ttsStatus'), bar=el('ttsBar'), dl=el('ttsDl'), test=el('ttsTest'), mus=el('ttsMusic'), vol=el('ttsVol'), vv=el('ttsVolV');
+  sel.value=TTS.engine; mus.checked=TTS.music; vol.value=TTS.musicVol; vv.textContent=Math.round(TTS.musicVol*100)+'%';
+  const paint=async()=>{
+    if(!document.body.contains(box)) { Piper.listeners.delete(paint); return; }
+    if(TTS.engine==='system'){ st.innerHTML='Читає вбудований синтезатор Android. Безкоштовно, без завантажень, але рівно й без виразу.'; bar.style.display='none'; dl.style.display='none'; return; }
+    dl.style.display='';
+    if(Piper.state==='loading'){ const pc=Math.round(Piper.loaded/Piper.total*100); bar.style.display='block'; bar.firstChild.style.width=pc+'%'; st.innerHTML=`Завантажую голос… <b>${pc}%</b> (${mb(Piper.loaded)} з ${mb(Piper.total)} МБ)`; dl.textContent='⏳ Завантаження…'; dl.disabled=true; return; }
+    bar.style.display='none'; dl.disabled=false;
+    if(Piper.state==='error'){ st.innerHTML='Не вдалося завантажити голос: '+escapeHtml(Piper.err||'')+'. Перевір інтернет і спробуй ще.'; dl.textContent='↻ Спробувати ще'; return; }
+    const cached = Piper.state==='ready' || await Piper.isCached();
+    if(cached){ st.innerHTML='<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення.'; dl.textContent='🗑 Видалити голос'; dl.dataset.act='rm'; }
+    else { st.innerHTML='Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈105 МБ — краще через Wi-Fi.'; dl.textContent='⬇ Завантажити голос'; dl.dataset.act='dl'; }
+  };
+  Piper.listeners.add(paint); paint();
+  sel.addEventListener('change',()=>{ TTS.engine=sel.value; idbSetSetting('ttsEngine',sel.value); paint(); });
+  mus.addEventListener('change',()=>{ TTS.music=mus.checked; idbSetSetting('ttsMusic',mus.checked); if(!mus.checked) Music.stop(.8); });
+  vol.addEventListener('input',()=>{ TTS.musicVol=+vol.value; vv.textContent=Math.round(TTS.musicVol*100)+'%'; if(Music.playing&&Music.out){ Music.base=Music.level(); Music.out.gain.setTargetAtTime(Music.base,AC.currentTime,.2); } });
+  vol.addEventListener('change',()=>idbSetSetting('ttsMusicVol',TTS.musicVol));
+  dl.addEventListener('click',async()=>{
+    if(dl.dataset.act==='rm'){ if(confirm('Видалити завантажений голос з телефону?')){ await Piper.remove(); paint(); } return; }
+    Piper.ensure().catch(()=>{}); paint();
+  });
+  grid.addEventListener('click',e=>{ const b=e.target.closest('.mchip'); if(b){ TTS.mode=b.dataset.mode; } });
+  test.addEventListener('click',async()=>{
+    if(test.dataset.on){ stopAll(); test.textContent='▶ Прослухати'; delete test.dataset.on; return; }
+    const mode=(detail.querySelector('.mchip.active')||{}).dataset; if(mode&&mode.mode) TTS.mode=mode.mode;
+    const sample='Сядь ближче до свічки… Карти вже лягли на стіл. Подивимось, що вони шепочуть саме тобі?';
+    stopAll(); const tk=token; test.dataset.on='1'; test.textContent='⏹ Стоп';
+    const done=()=>{ if(tk===token){ test.textContent='▶ Прослухати'; delete test.dataset.on; Music.stop(2); } };
+    if(TTS.engine==='system'){
+      Music.start(); Music.hold();
+      try{ const u=new SpeechSynthesisUtterance(sample); u.lang='uk-UA'; const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('uk')); if(v) u.voice=v; u.onend=done; u.onerror=done; speechSynthesis.speak(u); }catch(e){ done(); }
+      return;
+    }
+    try{ await Piper.ensure(); }catch(e){ done(); return; }
+    if(tk!==token) return;
+    const ctx=audio(); Music.start(); let t=ctx.currentTime+.2;
+    for(const s of segment(sample)){
+      const a=await Piper.synth(s.text,voiceParams()); if(tk!==token) return;
+      const buf=ctx.createBuffer(1,a.pcm.length,a.sr); buf.copyToChannel(a.pcm,0);
+      const src=ctx.createBufferSource(); src.buffer=buf; src.connect(voiceBus); const t0=Math.max(t,ctx.currentTime+.05); src.start(t0); sources.push(src);
+      Music.duck(t0,t0+buf.duration); t=t0+buf.duration+s.pause;
+    }
+    finishTimer=setTimeout(done, Math.max(0,t-ctx.currentTime)*1000+600);
+  });
+}
+new MutationObserver(injectSettings).observe(detail,{childList:true});
+
+/* зупинка озвучки при закритті аркуша */
+new MutationObserver(()=>{ if(!overlay.classList.contains('show') && (sources.length||Music.playing)){ stopAll(); } })
+  .observe(overlay,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
 </body>
 </html>

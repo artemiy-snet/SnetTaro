@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tarot-veer-v16';
+const CACHE_NAME = 'tarot-veer-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const ASSETS = [
   './icon-512.png',
   './icon-512-maskable.png'
 ];
+/* Кеш нейронного голосу (piper-*) не чіпаємо при оновленні версії —
+   інакше користувач щоразу заново качав би ~105 МБ. */
+const KEEP = k => k === CACHE_NAME || k.startsWith('piper-');
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -17,16 +20,19 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => !KEEP(k)).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
-/* Network-first: always tries to fetch the latest version first, so updates
-   (like a new index.html) are picked up immediately when online. Falls back
-   to the cached copy only when offline or the network request fails. */
+/* Network-first для власних файлів і бібліотек з jsDelivr.
+   Моделі з HuggingFace кешує сам застосунок (piper-v1), тут їх пропускаємо. */
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const own = url.origin === self.location.origin;
+  const cdn = url.hostname === 'cdn.jsdelivr.net';
+  if (!own && !cdn) return;
   event.respondWith(
     fetch(event.request).then(networkResponse => {
       if (networkResponse && networkResponse.status === 200) {
