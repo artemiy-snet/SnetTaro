@@ -385,6 +385,21 @@
   .ffBackBtn{display:block;margin:0 auto 10px;font-size:12px;color:var(--ink-soft);background:none;border:1px solid #d9cfb4;
     border-radius:16px;padding:5px 12px;cursor:pointer;}
 
+  /* ---- символи Уейта на звороті ---- */
+  .dsym{background:#f3ead3;border:1px solid #e0d2ad;border-radius:12px;padding:10px 12px;margin:12px 0 4px;}
+  .dsym h4{margin:0 0 4px !important;}
+  .dsym p{margin:0;font-size:14px;line-height:1.5;}
+  .dsym .dmir{margin-top:8px;font-size:13px;color:var(--ink-soft);}
+  .dsym .dmir b{color:#5b4520;cursor:pointer;text-decoration:underline dotted;}
+  .dsym .dnote{font-size:10.5px;color:#9a8e73;margin-top:6px;}
+  /* ---- перемикач стилю трактування ---- */
+  .rsToggle{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0 2px;font-size:12px;color:var(--ink-soft);width:100%;}
+  .rsToggle button{border:1px solid #d9cfb4;background:none;border-radius:14px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--ink-soft);}
+  .rsToggle button.on{background:#3a2f58;color:#f3ead3;border-color:#3a2f58;}
+  /* ---- дев'ятка: центр-тема ---- */
+  body.sp-nine #board .board-slot:nth-of-type(5){box-shadow:0 0 0 2px var(--gold), 0 0 22px rgba(201,162,75,.35);border-radius:10px;}
+  #nineRow .gchip.active{background:var(--gold);color:#231b0e;border-color:var(--gold);}
+
   footer.note{text-align:center;font-size:10.5px;color:#635b7c;margin-top:24px;line-height:1.6;}
 </style>
 </head>
@@ -415,6 +430,11 @@
       <div class="pickTitle">Обери розклад</div>
       <div class="spread-row" id="spreadRow"></div>
       <div class="spreadHint" id="spreadHint"></div>
+    </div>
+    <div class="pickBox" id="ninePick" style="display:none;">
+      <div class="pickTitle">Обери аркан-тему (стане в центр)</div>
+      <div class="goalRow" id="nineRow"></div>
+      <div class="spreadHint" id="nineHint"></div>
     </div>
     <div id="shakeBox">
       <div class="shTitle" id="shTitle">📳 Струсни телефон, щоб перетасувати</div>
@@ -1331,6 +1351,10 @@ const SPREADS = {
  '8-week':[P('Загальна тема тижня','Яка головна енергія тижня?'),P('Понеділок','Що принесе понеділок?'),P('Вівторок','Що принесе вівторок?'),P('Середа','Що принесе середа?'),P('Четвер','Що принесе четвер?'),P('Пʼятниця','Що принесе пʼятниця?'),P('Субота','Що принесе субота?'),P('Неділя','Що принесе неділя?')],
  '8-month':[P('Тиждень 1','Головне першого тижня'),P('Тиждень 2','Головне другого тижня'),P('Тиждень 3','Головне третього тижня'),P('Тиждень 4','Головне четвертого тижня'),P('Тиждень 1 — доповнення','Що ще важливо в перший тиждень?'),P('Тиждень 2 — доповнення','Що ще важливо в другий тиждень?'),P('Тиждень 3 — доповнення','Що ще важливо в третій тиждень?'),P('Тиждень 4 — доповнення','Що ще важливо в четвертий тиждень?')],
  'year13':[P('Тема року','Яка головна тема цього року?'), ...Array.from({length:12},(_,i)=>P(`${i+1}-й місяць`,`Яка енергія ${i+1}-го місяця від сьогодні?`))],
+ 'steps5':[P('Де я зараз','Яка моя точка старту?'),P('Що заважає','Що стримує рух уперед?'),P('Ресурс','Яка сила чи навичка допоможе подолати перешкоду?'),P('Наступний крок','Що конкретно зробити далі?'),P('Результат','Якого результату можна досягти?')],
+ 'nine':[P('Думки · I','Що крутиться в думках?'),P('Думки · II','Що крутиться в думках?'),P('Думки · III','Що крутиться в думках?'),
+         P('Дії · I','Що я роблю?'),P('Тема','Обраний аркан — тема розкладу'),P('Дії · II','Що я роблю?'),
+         P('Почуття · I','Що я відчуваю?'),P('Почуття · II','Що я відчуваю?'),P('Почуття · III','Що я відчуваю?')],
  '10':[P('Суть питання','Що відбувається зараз?'),P('Виклик','Що протидіє або доповнює?'),P('Коріння (причина)','Що лежить в основі?'),P('Минуле','Що щойно минуло?'),P('Можливий розвиток','Найкраще, чого можна досягти'),P('Найближче майбутнє','Що буде найближчим часом?'),P('Твоя позиція','Як я ставлюся до ситуації?'),P('Оточення','Як впливають люди й обставини?'),P('Надії та страхи','На що я сподіваюся і чого боюся?'),P('Підсумок','Чим це закінчиться?')],
 };
 /* Мета → розклади; підказка за кількістю карт */
@@ -1351,6 +1375,8 @@ const SPREAD_META = [
  ['7-chakra','7 карт — Чакровий',['self']],
  ['8-week','8 карт — Тиждень (тема + 7 днів)',['future']],
  ['8-month','8 карт — Місяць (по 2 на тиждень)',['future']],
+ ['steps5','5 карт — Сходи до мети',['decision','future','self']],
+ ['nine','9 карт — Дев\'ятка навколо аркана',['self','situation']],
  ['10','10 карт — Кельтський хрест',['situation']],
  ['year13','13 карт — Рік (тема + 12 місяців)',['future']],
 ];
@@ -1359,6 +1385,7 @@ function spreadHint(n){ return n<=3 ? `${n} ${n===1?'карта':'карти'} �
 
 /* ================= STATE ================= */
 let order=[], reversedMap={}, remaining=[];
+let nineArcana=6; /* обраний аркан-тема для «Дев'ятки» (за замовч. Закохані) */
 let signifier=null; /* {deckIdx, reversed} — нижня карта колоди після тасування: «хто прийшов на розклад» */
 let question='';
 let spreadType='1';
@@ -1692,6 +1719,7 @@ function buildHeroBlock(prof){
     const times = (history||[]).slice(0,10).filter(h=>h.signifier && h.signifier.deckIdx===signifier.deckIdx).length;
     out.push(`Хто прийшов на розклад (нижня карта колоди після тасування — у самому розкладі її немає): ${c.name}${signifier.reversed?' (перевернута — енергія заблокована або повернута всередину)':''}. Тип: ${role.kind} — ${role.text}. Значення: ${signifier.reversed?c.rev:c.up}${times?` Ця ж карта вже приходила сигніфікатором у ${times===1?'одному з останніх розкладів':times+' з останніх розкладів'} — людина ходить по колу в цьому стані.`:''}`);
   }
+  if(spreadType==='nine') out.push(`Тему розкладу людина обрала свідомо: ${DECK[nineArcana].name}. Ця карта стоїть у центрі — навколо неї думки, дії й почуття.`);
   const nat = [];
   if(prof.name) nat.push(`ім'я: ${prof.name}`);
   const z = prof.zodiac ? ZODIAC.find(x=>x.name===prof.zodiac) : null;
@@ -1708,8 +1736,8 @@ function buildHeroBlock(prof){
 }
 
 function buildAIPrompt(mn, flavorText, profileLine){
-  const btn = spreadRow.querySelector(`[data-spread="${spreadType}"]`);
-  const spreadLabel = btn ? btn.textContent : `${positionsConfig.length} карт`;
+  const meta = SPREAD_META.find(m=>m[0]===spreadType);
+  const spreadLabel = meta ? meta[1] : `${positionsConfig.length} карт`;
   const lines = mn.map(n=>{
     const c=DECK[n.deckIdx];
     const meaning = n.reversed?c.rev:c.up;
@@ -1729,13 +1757,15 @@ function buildAIPrompt(mn, flavorText, profileLine){
 ВНУТРІШНІ ДАНІ РОЗКЛАДУ (це лише сировина для тебе, людина цього тексту не побачить і не повинна побачити цю розмітку):
 Розклад: ${spreadLabel}.
 ${question?`Питання: «${question}»`:'Питання не вказане — загальний огляд.'}
-${profileLine?profileLine+'\n':''}${lines}
+${profileLine?profileLine+'\n':''}${SPREAD_READING[spreadType]?'ЯК ЧИТАТИ ЦЕЙ РОЗКЛАД: '+SPREAD_READING[spreadType]+'\n':''}${lines}
 
 ЗВ'ЯЗКИ МІЖ КАРТАМИ (карти перелічені в порядку читання; це структурні спостереження — обов'язково спирайся на них):
 ${synthesize(mn, positionsConfig).slice(0,-1).map(l=>'— '+l).join('\n')}
 
 ЗАВДАННЯ:
 Напиши цілісну, літературну оповідь-прочитання цього розкладу українською мовою — так, як говорить жива людина з даром, а не звіт. Це одна безперервна історія з героєм, конфліктом і розв'язкою, а не розбір по пунктах. Мета — щоб людина впізнала в ній себе і запам'ятала її.
+
+${READ_STYLES[readStyle]||READ_STYLES.chain}
 
 ЯК ПОБУДУВАТИ ІСТОРІЮ:
 1. Перше речення — теза. Одним реченням назви, хто прийшов і про що вся історія (наприклад: «На розклад прийшов Відлюдник — людина, яка давно все зрозуміла, але досі не дозволила собі піти»). Далі карти цю тезу розгортають.
@@ -2221,6 +2251,7 @@ function doShuffle(){
   signifier = {deckIdx: bottomIdx, reversed: reversedMap[bottomIdx]};
   remaining=order.slice(0,-1);
   nodes=[]; nextId=1; pendingClarifyParentId=null;
+  if(spreadType==='nine') dealNine();
   summaryRow.innerHTML=''; resetRow.innerHTML='';
 
   const animDuration = window.fxShuffleMs ? fxShuffleMs(intensity) : 500 + intensity*70;
@@ -2363,6 +2394,7 @@ function openDetail(nodeId, isFreshDraw){
       <h2 style="margin:2px 0;">${c.name}</h2>
       <div class="delem">${c.elem}</div>
     </div>
+    ${symbolsHTML(node.deckIdx)}
     <div class="dorient ${node.reversed?'rv':'up'}">${node.reversed?'Перевернуте положення':'Пряме положення'}</div>
     <div class="dbigimg ${node.reversed?'flip':''}">${cardVisualHTML(c, node.deckIdx)}</div>
     <h4>Сюжет карти</h4><p>${c.img}</p>
@@ -2662,6 +2694,9 @@ function showSummary(mode){
     ${bodyHTML}
     <div class="dactions">
       <button class="dclar" id="btnToggleMode">${mode==='structured'?'Прочитати як оповідання':'До структурованого підсумку'}</button>
+      <div class="rsToggle" id="rsToggle"><span>Як читати:</span>
+        <button data-rs="chain" class="${readStyle==='chain'?'on':''}">🔗 Ланцюжком</button>
+        <button data-rs="mix" class="${readStyle==='mix'?'on':''}">🎨 Міксом</button></div>
       <button class="dclar" id="btnAIAnalysis">🔮 Глибокий аналіз (ШІ)</button>
       <button class="dclar" id="btnCloseSum">Закрити</button>
       <button class="dclose" id="btnSaveNew">Зберегти в історію та почати нову</button>
@@ -2670,6 +2705,9 @@ function showSummary(mode){
   overlay.classList.add('show');
   el('btnToggleMode').addEventListener('click', ()=>showSummary(mode==='structured'?'narrative':'structured'));
   el('btnAIAnalysis').addEventListener('click', runAIAnalysis);
+  el('rsToggle').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+    readStyle=b.dataset.rs; try{ idbSetSetting('readStyle', readStyle); }catch(_){}
+    el('rsToggle').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); });
   el('btnCloseSum').addEventListener('click', ()=>overlay.classList.remove('show'));
   el('btnSaveNew').addEventListener('click', ()=>{
     overlay.classList.remove('show');
@@ -2867,6 +2905,8 @@ addEventListener('pointermove', e=>{ setFoil(e.clientX/innerWidth, e.clientY/inn
 /* [колонка, рядок] — початок сітки; кожна карта займає 2 колонки × 2 пів-рядки */
 const H7 = [[3,4],[3,4],[3,6],[1,4],[3,2],[5,4],[7,7],[7,5],[7,3],[7,1]];
 const LAYOUTS = {
+  'steps5':{cols:10,rows:6,pairs:[[0,1],[1,2],[2,3],[3,4]],slots:[[1,5],[3,4],[5,3],[7,2],[9,1]]},
+  'nine':{cols:6,rows:6,slots:[[1,1],[3,1],[5,1],[1,3],[3,3],[5,3],[1,5],[3,5],[5,5]]},
   '5-choice':{cols:8,rows:6,slots:[[4,5],[2,2],[6,2],[4,3],[4,1]]},
   '6-relationship':{cols:8,rows:6,slots:[[2,1],[6,1],[4,5],[4,2],[2,4],[6,4]]},
   '7-horseshoe':{cols:8,rows:7,slots:[[1,1],[1,3],[2,5],[4,6],[6,5],[7,3],[7,1]]},
@@ -3155,6 +3195,88 @@ try{ Promise.resolve(idbGetSetting('fxSound')).then(v=>{ fx.sound=!!v; paint(); 
     .observe(det, {childList:true});
   new MutationObserver(()=>{ if(!ov.classList.contains('show')) exitMode(); }).observe(ov, {attributes:true, attributeFilter:['class']});
 })();
+</script>
+<script>
+/* ================= Нові розклади, символи Уейта, стиль трактування ================= */
+let readStyle='chain';
+try{ idbGetSetting('readStyle').then(v=>{ if(v==='mix'||v==='chain') readStyle=v; }); }catch(e){}
+const READ_STYLES = {
+  chain:`СТИЛЬ ТРАКТУВАННЯ — ЛАНЦЮЖОК: читай карти строго в порядку позицій як послідовність подій. Кожна наступна карта — наслідок попередньої («і саме тому…», «через це…»). Історія рухається від першої карти до останньої, як маршрут.`,
+  mix:`СТИЛЬ ТРАКТУВАННЯ — МІКС: не йди строго по порядку. Спершу знайди наскрізні теми, що об'єднують карти (повтори мастей, чисел, образів), контрасти й несподівані пари, і збудуй історію довкола них. Карти можна згадувати в тому порядку, якого потребує сюжет, а не розклад. Але всі позиції мають прозвучати.`
+};
+const SPREAD_READING = {
+  steps5:`це сходи до мети — читай знизу вгору як покроковий маршрут: де людина стоїть → що заважає → яка сила допоможе подолати перешкоду → який конкретний крок зробити → куди це приведе. Кожна сходинка спирається на попередню.`,
+  nine:`квадрат 3×3 навколо обраного аркана. Центр — тема, яку людина обрала сама. Верхній ряд — думки, середній — дії, нижній — почуття. Прочитай не лише ряди, а й стовпці (лівий, центральний, правий — як три лінії, що з'єднують думку, дію й почуття), а також кути (чотири кутові карти — рамка ситуації). Карти взято з колоди поруч із центральним арканом — це його найближче оточення. Якщо знаєш, куди дивляться персонажі на класичних картах Уейта, використай це: до кого чи від кого повернутий погляд.`
+};
+const NINE_SUGGEST = [[6,'стосунки'],[7,'мета'],[8,'самоконтроль'],[15,'залежність'],[9,'пошук себе'],[13,'зміни'],[16,'криза'],[17,'надія'],[10,'поворот долі'],[4,'контроль'],[2,'інтуїція'],[1,'початок справи']];
+function renderNinePick(){
+  const box=el('ninePick'); box.style.display = spreadType==='nine' ? '' : 'none';
+  document.body.classList.toggle('sp-nine', spreadType==='nine');
+  if(spreadType!=='nine') return;
+  const seen=new Set(NINE_SUGGEST.map(x=>x[0]));
+  const all=[...NINE_SUGGEST, ...Array.from({length:22},(_,i)=>[i,'']).filter(x=>!seen.has(x[0]))];
+  el('nineRow').innerHTML = all.map(([i,t])=>`<button class="gchip ${i===nineArcana?'active':''}" data-arc="${i}">${DECK[i].name}${t?' · '+t:''}</button>`).join('');
+  el('nineHint').textContent = `Колода перемішається разом із «${DECK[nineArcana].name}». Потім візьмемо 4 карти перед ним і 4 після — його найближче оточення.`;
+}
+el('nineRow').addEventListener('click', e=>{ const b=e.target.closest('[data-arc]'); if(!b) return; nineArcana=+b.dataset.arc; renderNinePick(); });
+spreadRow.addEventListener('click', ()=>setTimeout(renderNinePick,0));
+el('goalRow').addEventListener('click', ()=>setTimeout(renderNinePick,0));
+renderNinePick();
+
+/* Чесна механіка: обраний аркан уже десь у перетасованій колоді — знаходимо його і беремо сусідів */
+function dealNine(){
+  if(signifier && signifier.deckIdx===nineArcana){            // обраний опинився на дні — дно бере сусід
+    const prev=remaining.pop(); remaining.push(nineArcana);
+    signifier={deckIdx:prev, reversed:reversedMap[prev]}; remaining=remaining.filter(i=>i!==nineArcana);
+    remaining.splice(Math.floor(Math.random()*remaining.length),0,nineArcana);
+  }
+  reversedMap[nineArcana]=false;                              // обраний свідомо — лежить прямо
+  const L=remaining.length, at=remaining.indexOf(nineArcana);
+  const picked=[-4,-3,-2,-1,0,1,2,3,4].map(k=>remaining[(at+k+L)%L]);
+  picked.forEach((deckIdx,i)=>nodes.push({id:nextId++, parentId:null, posIndex:i, deckIdx, reversed:reversedMap[deckIdx], note:''}));
+  remaining=remaining.filter(i=>!picked.includes(i));
+}
+
+/* ---- Символи Уейта (класичний Rider–Waite–Smith) і дзеркальні пари ---- */
+const WAITE_SYMBOLS = {
+  0:{s:'Біла троянда в руці — чистота намірів; собачка біля ніг — інстинкт, що попереджає про урвище. Вузлик на палиці — увесь досвід, який мандрівник несе з собою.', m:[21,'початок і завершення одного кола']},
+  1:{s:'Знак нескінченності над головою; на столі — символи всіх чотирьох мастей. Одна рука вгору, друга вниз: «як угорі, так і внизу» — небесне втілюється в земному.', m:[2,'дія і знання: Маг робить, Жриця знає']},
+  2:{s:'Між колонами Боаз (темна) і Яхін (світла) — як у храмі Соломона. Сувій TORA напівприхований, біля ніг — місяць. Гранати на завісі — таємниця, яку не відкривають випадковим.', m:[5,'таємне знання і знання для всіх']},
+  3:{s:'Пшениця біля ніг і потік води — родючість; на щиті знак Венери. Вінок із дванадцяти зірок — як у Жінки з Одкровення.', m:[4,'та, що плекає, і той, хто встановлює порядок']},
+  4:{s:'Трон із головами баранів — знак Овна; за ним голі гори. Скіпетр-анкх і держава — влада над світом форм.', m:[3,'порядок і родючість — батьківське й материнське']},
+  5:{s:'Папська тіара, потрійний хрест, жест благословення і схрещені ключі біля ніг — ключі від неба й землі. Двоє послушників у ризах із лиліями й трояндами.', m:[15,'дві фігури біля підніжжя: у Ієрофанта — учні, у Диявола — полонені']},
+  6:{s:'Адам і Єва в Едемі. За жінкою — дерево пізнання добра і зла, навколо якого обвився змій; за чоловіком — дерево з дванадцятьма вогнями. Над ними — архангел Рафаїл.', m:[15,'Уейт описував фігури Диявола як Адама і Єву після гріхопадіння']},
+  7:{s:'Сфінкси — чорний і білий — тягнуть колісницю без віжок: керують волею, а не руками. Над головою — зоряний балдахін.', m:[8,'перемога силою волі й перемога м\'якою силою']},
+  8:{s:'Жінка м\'яко закриває пащу лева; над головою — знак нескінченності, як у Мага. Ланцюжок із квітів — приборкання без насилля.', m:[7,'дві перемоги: волею і лагідністю']},
+  9:{s:'Ліхтар із шестикутною зіркою — світло, яке освітлює лише наступний крок. Сніжна вершина — самотність того, хто вже піднявся.', m:[2,'внутрішнє знання: Жриця береже його, Відлюдник шукає']},
+  10:{s:'По кутах — ангел, орел, лев і бик: символи чотирьох євангелістів (і чотирьох знаків зодіаку). На колесі — літери TARO / ROTA і давньоєврейське ім\'я Бога.', m:[21,'ті самі чотири істоти — в Колесі вони читають, у Світі вже спокійні']},
+  11:{s:'Меч і терези — як у Феміди; одна нога з-під мантії — готовність до дії. Між колонами, як у Жриці, але завіса пурпурна.', m:[20,'людський суд і суд останній']},
+  12:{s:'Чоловік висить догори ногами на дереві у формі букви Т, ноги складено хрестом. Сяйво над головою — прозріння через зупинку.', m:[13,'добровільна пауза і неминучий кінець']},
+  13:{s:'Скелет у чорних обладунках на білому коні; перед ним падають король, а дитина й дівчина стоять. На прапорі — біла троянда. Між вежами на обрії сходить сонце — кінець не останній.', m:[12,'кінець, до якого ведуть пауза й відпускання']},
+  14:{s:'Ангел — одна нога у воді, друга на землі — переливає воду з чаші в чашу. Трикутник у квадраті на грудях; на обрії — стежка до корони.', m:[17,'обидві карти — про воду, що переливається: міра і надія']},
+  15:{s:'Ті самі чоловік і жінка, що в Закоханих, — тепер у ланцюгах, з ріжками й хвостами. Ланцюги на шиях вільні: їх можна зняти самим. Перевернута пентаграма над головою.', m:[6,'Адам і Єва до і після гріхопадіння']},
+  16:{s:'Блискавка збиває корону з вежі; дві фігури падають. Двадцять два вогники — за кількістю Старших Арканів.', m:[17,'після руйнування Вежі — тиша Зорі']},
+  17:{s:'Оголена жінка ллє воду в озеро і на землю — віддає без страху втратити. Над нею велика восьмипроменева зірка і сім малих; на дереві — птах ібіс, символ мудрості.', m:[14,'вода, що переливається: надія і міра']},
+  18:{s:'Пес і вовк виють на місяць — приручене й дике в людині. З води виповзає рак — несвідоме, що підіймається. Стежка між двома вежами веде в невідоме.', m:[19,'ніч і день однієї дороги']},
+  19:{s:'Дитина на білому коні під великим сонцем, позаду — соняшники за муром. Червоний стяг — радість, якої не треба ховати.', m:[18,'світло, що розвіює нічні страхи Місяця']},
+  20:{s:'Ангел сурмить у трубу, а люди піднімаються з могил — біблійний сюжет Страшного суду та воскресіння мертвих. На стязі — хрест.', m:[11,'суд людський і пробудження']},
+  21:{s:'Танцівниця у вінку з двома жезлами; по кутах — ті самі ангел, орел, лев і бик, що й у Колесі Фортуни. Вінок — завершене коло.', m:[0,'Блазень починає шлях, Світ його завершує']},
+  36:{s:'Голуб тримає у дзьобі гостію — обрядовий хліб причастя. З чаші б\'ють п\'ять струменів, як п\'ять почуттів; літера W (або перевернута M) на чаші.', m:null},
+  22:{s:'Рука з хмари тримає жезл, що пускає листя — живе, а не мертве дерево. Вдалині замок на пагорбі — мета, до якої тягнеться ця сила.', m:null},
+  50:{s:'Рука з хмари тримає меч, на вістрі — корона з оливковою й пальмовою гілками: перемога і мир. Шість жовтих крапель — частки світла.', m:null},
+  64:{s:'Рука з хмари тримає пентакль над садом з аркою з троянд і лілій — вхід до плодючого світу.', m:null},
+};
+function symbolsHTML(deckIdx){
+  const w=WAITE_SYMBOLS[deckIdx]; if(!w) return '';
+  const mir = w.m ? `<div class="dmir">Дзеркальна пара: <b data-mirror="${w.m[0]}">${DECK[w.m[0]].name}</b> — ${w.m[1]}.</div>` : '';
+  return `<div class="dsym"><h4>Прихований символ</h4><p>${w.s}</p>${mir}<div class="dnote">За класичною колодою Райдера–Уейта — на картинці SnetTaro деталі можуть бути інакшими.</div></div>`;
+}
+detail.addEventListener('click', e=>{
+  const b=e.target.closest('[data-mirror]'); if(!b) return;
+  const i=+b.dataset.mirror, c=DECK[i], w=WAITE_SYMBOLS[i];
+  b.closest('.dmir').insertAdjacentHTML('afterend', `<div class="dmir" style="border-top:1px dashed #d9cfb4;padding-top:6px;"><strong>${c.name}:</strong> ${w?w.s:c.up}</div>`);
+  b.removeAttribute('data-mirror');
+});
 </script>
 <script data-goatcounter="https://snettaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
