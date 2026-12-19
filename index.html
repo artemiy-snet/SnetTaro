@@ -3362,7 +3362,7 @@ detail.addEventListener('click', e=>{
 <!-- ================= Озвучка: Piper (нейронний голос у браузері) + фонова музика ================= -->
 <style>
   #ttsBox{margin-top:6px;}
-  #sumSpeak{display:block;margin:6px auto 12px;font-size:12.5px;border-radius:999px;padding:8px 16px;cursor:pointer;color:#f1e2bb;border:1px solid rgba(201,162,75,.55);background:rgba(201,162,75,.10);}
+  #detail #sumSpeak{flex:1 1 100%;width:100%;font-size:14px;color:#f6dfa4;border-color:#e2b866;background:linear-gradient(180deg, rgba(255,210,140,.22), rgba(40,26,58,.55));}
   #ttsEngine{width:100%;border-radius:8px;padding:11px;font-family:var(--sans);font-size:13px;box-sizing:border-box;}
   #ttsBox .ttsRow{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:12.5px;color:#eadfc6;}
   #ttsBox .ttsRow input[type=range]{flex:1;accent-color:#e2b866;}
@@ -3795,10 +3795,11 @@ const _sumTTS = showSummary;
 showSummary = function(){
   stopAll();
   _sumTTS.apply(this, arguments);
-  const h2=detail.querySelector('h2'); if(!h2 || el('sumSpeak')) return;
+  if(el('sumSpeak')) return;
+  const acts=detail.querySelector('.dactions'); if(!acts) return;
   const label='🔊 Озвучити підсумок';
-  const b=document.createElement('button'); b.id='sumSpeak'; b.type='button'; b.textContent=label;
-  h2.insertAdjacentElement('afterend', b);
+  const b=document.createElement('button'); b.id='sumSpeak'; b.type='button'; b.className='dclar'; b.textContent=label;
+  acts.insertBefore(b, acts.firstChild);
   b.addEventListener('click',()=>{
     if(b.onclick) return; // йде читання — onclick зупиняє
     const parts=[...detail.querySelectorAll('h2,h3,h4,p,li,blockquote')]
