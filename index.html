@@ -3361,6 +3361,7 @@ detail.addEventListener('click', e=>{
 <!-- ================= Озвучка: Piper (нейронний голос у браузері) + фонова музика ================= -->
 <style>
   #ttsBox{margin-top:6px;}
+  #sumSpeak{display:block;margin:6px auto 12px;font-size:12.5px;border-radius:999px;padding:8px 16px;cursor:pointer;color:#f1e2bb;border:1px solid rgba(201,162,75,.55);background:rgba(201,162,75,.10);}
   #ttsEngine{width:100%;border-radius:8px;padding:11px;font-family:var(--sans);font-size:13px;box-sizing:border-box;}
   #ttsBox .ttsRow{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:12.5px;color:#eadfc6;}
   #ttsBox .ttsRow input[type=range]{flex:1;accent-color:#e2b866;}
@@ -3376,11 +3377,11 @@ detail.addEventListener('click', e=>{
 <script>
 (function(){
 /* ---------- налаштування озвучки (кеш у пам'яті) ---------- */
-const TTS = { engine:'auto', music:true, musicVol:0.5, mode:'default' };
+const TTS = { engine:'auto', music:true, musicVol:0.5, mode:'default', stress:true };
 window.TTS_CFG = TTS;
 try{
-  Promise.all([idbGetSetting('ttsEngine'), idbGetSetting('ttsMusic'), idbGetSetting('ttsMusicVol'), idbGetSetting('aiMode')])
-    .then(([e,m,v,a])=>{ if(e) TTS.engine=e; if(m!==undefined && m!==null) TTS.music=!!m; if(typeof v==='number') TTS.musicVol=v; if(a) TTS.mode=a; })
+  Promise.all([idbGetSetting('ttsEngine'), idbGetSetting('ttsMusic'), idbGetSetting('ttsMusicVol'), idbGetSetting('aiMode'), idbGetSetting('ttsStress')])
+    .then(([e,m,v,a,st])=>{ if(st!==undefined && st!==null) TTS.stress=!!st; if(e) TTS.engine=e; if(m!==undefined && m!==null) TTS.music=!!m; if(typeof v==='number') TTS.musicVol=v; if(a) TTS.mode=a; })
     .catch(()=>{});
 }catch(e){}
 
@@ -3404,13 +3405,12 @@ function voiceParams(){
 const MODEL_URL = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx';
 const WORKER_SRC = `
 const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
-const PH='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
 const MODEL='${MODEL_URL}';
-const SIZES={model:76735663,data:18077249,wasm:635212,ort:10595041};
-const TOTAL=SIZES.model+SIZES.data+SIZES.wasm+SIZES.ort;
-let session=null,cfg=null,phWasm=null,phData=null,initP=null;
-const got={model:0,data:0,wasm:0,ort:0};
-function prog(){ const l=got.model+got.data+got.wasm+got.ort; postMessage({type:'progress',loaded:l,total:TOTAL}); }
+const SIZES={model:76735663,ort:10595041};
+const TOTAL=SIZES.model+SIZES.ort;
+let session=null,cfg=null,initP=null;
+const got={model:0,ort:0};
+function prog(){ const l=got.model+got.ort; postMessage({type:'progress',loaded:l,total:TOTAL}); }
 async function load(url,key){
   let cache=null; try{ cache=await caches.open('piper-v1'); }catch(e){}
   if(cache){ const hit=await cache.match(url); if(hit){ const b=await hit.arrayBuffer(); got[key]=SIZES[key]||b.byteLength; prog(); return b; } }
@@ -3424,30 +3424,24 @@ async function load(url,key){
   return out.buffer;
 }
 async function init(){
-  importScripts(ORT+'ort.wasm.min.js', PH+'piper_phonemize.js');
+  importScripts(ORT+'ort.wasm.min.js');
   ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=ORT;
-  const [m,j,w,d]=await Promise.all([load(MODEL,'model'), fetch(MODEL+'.json').then(r=>r.json()), load(PH+'piper_phonemize.wasm','wasm'), load(PH+'piper_phonemize.data','data')]);
-  cfg=j; phWasm=w; phData=d;
+  const [m,j]=await Promise.all([load(MODEL,'model'), load(MODEL+'.json','cfg').then(b=>JSON.parse(new TextDecoder().decode(b)))]);
+  cfg=j;
   session=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']});
   got.ort=SIZES.ort; prog();
 }
-function phonemize(text){
-  return new Promise((resolve,reject)=>{
-    let done=false;
-    createPiperPhonemize({
-      print:(s)=>{ if(done) return; try{ const ids=JSON.parse(s).phoneme_ids; done=true; resolve(ids); }catch(e){} },
-      printErr:()=>{},
-      wasmBinary:phWasm,
-      getPreloadedPackage:()=>phData,
-      locateFile:(u)=>PH+u
-    }).then(mod=>{
-      mod.callMain(['-l',cfg.espeak.voice,'--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);
-      setTimeout(()=>{ if(!done) reject(new Error('phonemize timeout')); },8000);
-    }).catch(reject);
-  });
+/* Модель українська «текстова»: вона приймає самі літери (NFD), а не фонеми espeak.
+   Наголос — комбінований знак U+0301 після голосної. */
+function textToIds(text){
+  const M=cfg.phoneme_id_map, pad=M['_'][0];
+  const t=text.toLowerCase().replace(/[’ʼ‘]/g,"'").replace(/–/g,'—').normalize('NFD');
+  const ids=[...M['^'],pad]; let sp=false;
+  for(let ch of t){ if(ch===String.fromCharCode(10)||ch===String.fromCharCode(9)||ch===String.fromCharCode(160)) ch=' '; if(ch===' '&&sp) continue; const v=M[ch]; if(!v) continue; ids.push(...v,pad); sp=(ch===' '); }
+  ids.push(...M['$']); return ids;
 }
 async function synth(text,p){
-  const ids=await phonemize(text);
+  const ids=textToIds(text);
   const L=ids.length;
   const feeds={
     input:new ort.Tensor('int64',BigInt64Array.from(ids,x=>BigInt(x)),[1,L]),
@@ -3622,6 +3616,38 @@ function segment(clean){
   return segs;
 }
 
+/* ---------- наголоси через ШІ: модель без них часто ставить наголос навмання ---------- */
+const STRESS_CACHE = new Map();
+const ACUTE = String.fromCharCode(0x301);
+const stripAcute = t => t.split(ACUTE).join('');
+async function stressLines(lines){
+  const src=lines.join('\n');
+  if(STRESS_CACHE.has(src)) return STRESS_CACHE.get(src);
+  const key=await idbGetSetting('apiKey'); if(!key) return null;
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),25000);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,
+      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:4000,temperature:0,
+        system:'Ти коректор наголосів української мови для синтезатора мовлення. Отримуєш рядки тексту. Поверни ТІ САМІ рядки, у тій самій кількості й порядку, символ у символ, лише додавши знак наголосу (комбінований акут U+0301) одразу після наголошеної голосної в кожному слові з двома і більше складами. Нічого не виправляй, не перекладай, не додавай і не пояснюй.',
+        messages:[{role:'user',content:'Ся́дь бли́жче до сві́чки.\nЦе не про си́лу м’я́зів.'.split(ACUTE).join('')},{role:'assistant',content:'Сядь бли́жче до сві́чки.\nЦе не про си́лу м’я́зів.'},{role:'user',content:src}]})});
+    const data=await res.json(); clearTimeout(to);
+    const out=(data&&data.content&&data.content[0]&&data.content[0].text||'').replace(/\r/g,'').trim().split('\n');
+    if(out.length!==lines.length) return null;
+    const ok=out.map((l,k)=> stripAcute(l).replace(/\s+/g,' ').trim()===lines[k].replace(/\s+/g,' ').trim() ? l.trim() : null);
+    STRESS_CACHE.set(src,ok); return ok;
+  }catch(e){ clearTimeout(to); return null; }
+}
+function stressPlan(segs){
+  // групи ~350 символів, запити паралельно — перша група приходить швидко
+  if(!TTS.stress) return segs.map(()=>Promise.resolve(null));
+  const res=new Array(segs.length); let g=[], len=0;
+  const flush=()=>{ if(!g.length) return; const idx=g.slice(); const pr=stressLines(idx.map(k=>segs[k].text));
+    idx.forEach((k,j)=>{ res[k]=pr.then(a=>a?a[j]:null).catch(()=>null); }); g=[]; len=0; };
+  segs.forEach((sg,k)=>{ if(len+sg.text.length>350) flush(); g.push(k); len+=sg.text.length; });
+  flush(); return res;
+}
+
 /* ---------- плеєр ---------- */
 let token=0, sources=[], raf=0, finishTimer=0;
 function stopAll(){
@@ -3661,6 +3687,7 @@ async function speakPiper(i){
     setBtn(i,'⏸ Читає…');
   }
   const p=voiceParams(); const segs=segment(clean); if(!segs.length){ finish(i,tk); return; }
+  const stressed=stressPlan(segs);
   Music.start();
   const timeline=[]; let t=ctx.currentTime+0.25;
   const loop=()=>{
@@ -3672,7 +3699,9 @@ async function speakPiper(i){
   raf=requestAnimationFrame(loop);
   for(let k=0;k<segs.length;k++){
     let a;
-    try{ a=await Piper.synth(segs[k].text,p); }catch(e){ console.warn('Piper synth:',e); continue; }
+    let txt=segs[k].text; try{ const st=await stressed[k]; if(st) txt=st; }catch(e){}
+    if(tk!==token) return;
+    try{ a=await Piper.synth(txt,p); }catch(e){ console.warn('Piper synth:',e); continue; }
     if(tk!==token) return;
     const buf=ctx.createBuffer(1,a.pcm.length,a.sr); buf.copyToChannel(a.pcm,0);
     const src=ctx.createBufferSource(); src.buffer=buf; src.connect(voiceBus);
@@ -3707,8 +3736,75 @@ speakMessage = function(i){
     if(cached){ speakPiper(i); return; }
     if(TTS._askedDownload){ sysSpeak(i); return; }
     TTS._askedDownload=true;
-    const ok=confirm('Завантажити гарний нейронний голос (≈105 МБ, один раз)?\n\nДалі він працюватиме навіть без інтернету. Якщо скасуєш — читатиме системний голос.');
+    const ok=confirm('Завантажити гарний нейронний голос (≈90 МБ, один раз)?\n\nДалі він працюватиме навіть без інтернету. Якщо скасуєш — читатиме системний голос.');
     if(ok) speakPiper(i); else sysSpeak(i);
+  });
+};
+
+/* ---------- озвучка будь-якого тексту (підсумок розкладу) ---------- */
+async function speakPlain(text, btn, label){
+  const clean=speechSanitize(text); if(!clean) return;
+  stopAll(); const tk=token;
+  const reset=()=>{ if(btn){ btn.onclick=null; if(btn.isConnected) btn.textContent=label; } };
+  const done=()=>{ if(tk!==token) return; Music.stop(2.5); reset(); };
+  if(btn) btn.textContent='⏹ Зупинити';
+  btn && (btn.onclick=()=>{ stopAll(); reset(); btn.onclick=null; });
+  let usePiper = TTS.engine!=='system' && !!window.WebAssembly && !!window.Worker;
+  if(usePiper && Piper.state!=='ready' && Piper.state!=='loading'){
+    const cached=await Piper.isCached();
+    if(!cached){
+      if(TTS._askedDownload) usePiper=false;
+      else { TTS._askedDownload=true; usePiper=confirm('Завантажити гарний нейронний голос (≈90 МБ, один раз)?\n\nДалі він працюватиме навіть без інтернету. Якщо скасуєш — читатиме системний голос.'); }
+    }
+  }
+  if(tk!==token) return;
+  if(!usePiper){
+    Music.start(); Music.hold();
+    const chunks=splitIntoChunks(clean,200); let k=0;
+    const next=()=>{ if(tk!==token) return; if(k>=chunks.length){ done(); return; }
+      try{ const u=new SpeechSynthesisUtterance(chunks[k++]); u.lang='uk-UA'; const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('uk')); if(v) u.voice=v; u.onend=next; u.onerror=next; speechSynthesis.speak(u); }catch(e){ done(); } };
+    setTimeout(next,150); return;
+  }
+  const ctx=audio();
+  if(Piper.state!=='ready'){
+    const upd=(pp)=>{ if(tk===token && btn) btn.textContent=`⏳ Голос ${Math.min(99,Math.round(pp.loaded/pp.total*100))}%`; };
+    Piper.listeners.add(upd); upd(Piper);
+    try{ await Piper.ensure(); }catch(e){ Piper.listeners.delete(upd); TTS.engine='system'; speakPlain(text,btn,label); TTS.engine='auto'; return; }
+    Piper.listeners.delete(upd); if(tk!==token) return;
+    if(btn) btn.textContent='⏹ Зупинити';
+  }
+  const p=voiceParams(); const segs=segment(clean); const stressed=stressPlan(segs);
+  Music.start(); let t=ctx.currentTime+0.25;
+  for(let k=0;k<segs.length;k++){
+    let txt=segs[k].text; try{ const st=await stressed[k]; if(st) txt=st; }catch(e){}
+    if(tk!==token) return;
+    let a; try{ a=await Piper.synth(txt,p); }catch(e){ continue; }
+    if(tk!==token) return;
+    const buf=ctx.createBuffer(1,a.pcm.length,a.sr); buf.copyToChannel(a.pcm,0);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.connect(voiceBus);
+    const t0=Math.max(t,ctx.currentTime+0.06); src.start(t0); sources.push(src);
+    Music.duck(t0,t0+buf.duration); t=t0+buf.duration+segs[k].pause;
+  }
+  finishTimer=setTimeout(done, Math.max(0,t-ctx.currentTime)*1000+300);
+}
+window.ttsSpeakPlain = speakPlain;
+
+/* кнопка «Озвучити» у підсумку розкладу (структурований і оповідання) */
+const _sumTTS = showSummary;
+showSummary = function(){
+  stopAll();
+  _sumTTS.apply(this, arguments);
+  const h2=detail.querySelector('h2'); if(!h2 || el('sumSpeak')) return;
+  const label='🔊 Озвучити підсумок';
+  const b=document.createElement('button'); b.id='sumSpeak'; b.type='button'; b.textContent=label;
+  h2.insertAdjacentElement('afterend', b);
+  b.addEventListener('click',()=>{
+    if(b.onclick) return; // йде читання — onclick зупиняє
+    const parts=[...detail.querySelectorAll('h2,h3,h4,p,li,blockquote')]
+      .filter(n=>!n.closest('.dactions,.rsToggle,button') && !n.querySelector('p,li'))
+      .map(n=>{ let t=(n.innerText||'').trim(); if(t && !/[.!?…:]$/.test(t)) t+='.'; return t; }).filter(Boolean);
+    const text=parts.join('\n');
+    speakPlain(text,b,label);
   });
 };
 
@@ -3730,10 +3826,12 @@ function injectSettings(){
     <div id="ttsStatus"></div>
     <div id="ttsBar"><i></i></div>
     <div class="ttsBtns"><button id="ttsDl">⬇ Завантажити голос</button><button id="ttsTest">▶ Прослухати</button></div>
+    <div class="ttsRow"><input type="checkbox" id="ttsStress"><label for="ttsStress">Правильні наголоси через ШІ (потрібен ключ, копійки)</label></div>
     <div class="ttsRow"><input type="checkbox" id="ttsMusic"><label for="ttsMusic">Фонова мелодія під час читання</label></div>
     <div class="ttsRow"><span>🎵</span><input type="range" id="ttsVol" min="0" max="1" step="0.05"><span id="ttsVolV"></span></div>`;
   grid.insertAdjacentElement('afterend', box);
   const sel=el('ttsEngine'), st=el('ttsStatus'), bar=el('ttsBar'), dl=el('ttsDl'), test=el('ttsTest'), mus=el('ttsMusic'), vol=el('ttsVol'), vv=el('ttsVolV');
+  const strs=el('ttsStress'); strs.checked=TTS.stress; strs.addEventListener('change',()=>{ TTS.stress=strs.checked; idbSetSetting('ttsStress',strs.checked); });
   sel.value=TTS.engine; mus.checked=TTS.music; vol.value=TTS.musicVol; vv.textContent=Math.round(TTS.musicVol*100)+'%';
   const paint=async()=>{
     if(!document.body.contains(box)) { Piper.listeners.delete(paint); return; }
@@ -3743,8 +3841,8 @@ function injectSettings(){
     bar.style.display='none'; dl.disabled=false;
     if(Piper.state==='error'){ st.innerHTML='Не вдалося завантажити голос: '+escapeHtml(Piper.err||'')+'. Перевір інтернет і спробуй ще.'; dl.textContent='↻ Спробувати ще'; return; }
     const cached = Piper.state==='ready' || await Piper.isCached();
-    if(cached){ st.innerHTML='<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення.'; dl.textContent='🗑 Видалити голос'; dl.dataset.act='rm'; }
-    else { st.innerHTML='Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈105 МБ — краще через Wi-Fi.'; dl.textContent='⬇ Завантажити голос'; dl.dataset.act='dl'; }
+    if(cached){ st.innerHTML='<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, наголоси розставляє ШІ.'; dl.textContent='🗑 Видалити голос'; dl.dataset.act='rm'; }
+    else { st.innerHTML='Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'; dl.textContent='⬇ Завантажити голос'; dl.dataset.act='dl'; }
   };
   Piper.listeners.add(paint); paint();
   sel.addEventListener('change',()=>{ TTS.engine=sel.value; idbSetSetting('ttsEngine',sel.value); paint(); });
@@ -3759,7 +3857,7 @@ function injectSettings(){
   test.addEventListener('click',async()=>{
     if(test.dataset.on){ stopAll(); test.textContent='▶ Прослухати'; delete test.dataset.on; return; }
     const mode=(detail.querySelector('.mchip.active')||{}).dataset; if(mode&&mode.mode) TTS.mode=mode.mode;
-    const sample='Сядь ближче до свічки… Карти вже лягли на стіл. Подивимось, що вони шепочуть саме тобі?';
+    const sample='Сядь бли'+ACUTE+'жче до сві'+ACUTE+'чки… Ка'+ACUTE+'рти вже ля'+ACUTE+'гли на сті'+ACUTE+'л. Подиві'+ACUTE+'мось, що вони'+ACUTE+' шепо'+ACUTE+'чуть са'+ACUTE+'ме тобі'+ACUTE+'?';
     stopAll(); const tk=token; test.dataset.on='1'; test.textContent='⏹ Стоп';
     const done=()=>{ if(tk===token){ test.textContent='▶ Прослухати'; delete test.dataset.on; Music.stop(2); } };
     if(TTS.engine==='system'){
