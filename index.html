@@ -414,6 +414,7 @@
       <button id="userProfileBtn" class="hdrBtn">Ти</button>
       <button id="aiSettingsBtn" class="hdrBtn hdrBtnAccent">ШІ</button>
       <button id="histBtn" class="hdrBtn">Історія</button>
+      <button id="spreadMusicBtn" class="hdrBtn" aria-label="Музика під час розкладу">🔇</button>
     </div>
     <h1>SnetTaro</h1>
     <p class="sub">Сформулюй питання, обери розклад, перетасуй колоду —<br>і потягни пальцем по віялу, щоб витягнути карту.</p>
@@ -3878,6 +3879,56 @@ function injectSettings(){
   });
 }
 new MutationObserver(injectSettings).observe(detail,{childList:true});
+
+/* ---------- музика під час розкладу (Suno-трек), кнопка зверху, за замовчуванням вимкнено ---------- */
+const SM_LIST = ['spread-music.mp3','spread-music-2.mp3'];
+const SM = { on:false, idx:Math.floor(Math.random()*SM_LIST.length), a:[new Audio(), new Audio()], cur:0, vol:0, target:0 };
+SM.a[0].src = SM_LIST[SM.idx];
+SM.a.forEach(x=>{ x.preload='none'; x.volume=0; });
+const smBtn = el('spreadMusicBtn');
+const smPaint = ()=>{ if(smBtn){ smBtn.textContent = SM.on ? '🎵' : '🔇'; smBtn.classList.toggle('hdrBtnAccent', SM.on); smBtn.title = SM.on ? 'Музика розкладу: увімкнена' : 'Музика розкладу: вимкнена'; } };
+try{ Promise.resolve(idbGetSetting('spreadMusic')).then(v=>{ SM.on=!!v; smPaint(); }).catch(()=>{}); }catch(e){}
+smPaint();
+smBtn && smBtn.addEventListener('click', ()=>{
+  SM.on=!SM.on; smPaint(); try{ idbSetSetting('spreadMusic', SM.on); }catch(e){}
+  if(SM.on){ const x=SM.a[SM.cur]; x.preload='auto'; x.play().then(()=>{ if(!smShould()) x.pause(); }).catch(()=>{}); }
+  smTick();
+});
+function smShould(){
+  if(!SM.on || !board.classList.contains('show')) return false;
+  if(overlay.classList.contains('show')){
+    const pos=(detail.querySelector('.dpos')||{}).textContent||'';
+    if(/Підсумок|Розмова|аналіз/i.test(pos)) return false;   // з підсумку — тиша, говорить голос
+  }
+  if(Music.playing) return false;
+  if(currentSpeakMsgIndex!==null) return false;
+  try{ if(window.speechSynthesis && speechSynthesis.speaking) return false; }catch(e){}
+  return true;
+}
+function smTick(){
+  const want=smShould();
+  SM.target = want ? 0.55*Math.min(1,TTS.musicVol*2) : 0;
+  const x=SM.a[SM.cur], y=SM.a[1-SM.cur];
+  if(want && x.paused){ x.preload='auto'; x.play().catch(()=>{}); }
+  // м'який перехід гучності
+  const step=0.04;
+  SM.vol += Math.max(-step, Math.min(step, SM.target-SM.vol));
+  if(SM.vol<=0.001 && !want){ SM.vol=0; if(!x.paused) x.pause(); if(!y.paused) y.pause(); }
+  // безшовне коло: за 6 с до кінця вмикаємо другу копію з початку
+  const d=x.duration||0, left=d?d-x.currentTime:99, XF=6;
+  if(want && d && left<XF){
+    if(y.paused){ const nx=(SM.idx+1)%SM_LIST.length; if(!y.src.endsWith(SM_LIST[nx])){ y.src=SM_LIST[nx]; } try{ y.currentTime=0; }catch(e){} y.volume=0; y.play().catch(()=>{}); }
+    const k=Math.max(0,left/XF);
+    x.volume=Math.max(0,Math.min(1,SM.vol*k)); y.volume=Math.max(0,Math.min(1,SM.vol*(1-k)));
+    if(left<0.15 || x.ended){ x.pause(); x.currentTime=0; SM.cur=1-SM.cur; SM.idx=(SM.idx+1)%SM_LIST.length; }
+  } else {
+    x.volume=Math.max(0,Math.min(1,SM.vol));
+    if(!y.paused && !(d && left<XF)){ y.volume=Math.max(0,y.volume-step); if(y.volume<=0.01) y.pause(); }
+  }
+}
+setInterval(smTick, 120);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ SM.a.forEach(x=>x.pause()); SM.vol=0; } });
+window.SpreadMusic = SM;
 
 /* зупинка озвучки при закритті аркуша */
 new MutationObserver(()=>{ if(!overlay.classList.contains('show') && (sources.length||Music.playing)){ stopAll(); } })
