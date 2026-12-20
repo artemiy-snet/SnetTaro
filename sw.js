@@ -5,7 +5,9 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-512-maskable.png'
+  './icon-512-maskable.png',
+  './i18n/en.js',
+  './i18n/de.js'
 ];
 /* Кеш нейронного голосу (piper-*) не чіпаємо при оновленні версії —
    інакше користувач щоразу заново качав би ~105 МБ. */

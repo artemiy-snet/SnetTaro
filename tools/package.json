@@ -1,0 +1,8 @@
+{
+  "name": "snettaro-tools",
+  "private": true,
+  "type": "module",
+  "description": "Службові скрипти SnetTaro (перевірка перекладів)",
+  "scripts": { "i18n": "node i18n-check.mjs" },
+  "devDependencies": { "acorn": "^8.12.0" }
+}
