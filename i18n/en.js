@@ -1792,5 +1792,6 @@ window.SNET_I18N={lang:"en",s:{
 "k1smh1av": "Tap to shuffle",
 "k1hfeq8z": "🤖 Download for Android (APK, 54 MB)",
 "k1rp03v8": "After downloading, open the file and allow installation from this source.",
-"k1reu5d2": "All versions"
+"k1reu5d2": "All versions",
+"k1crnapd": "Privacy Policy"
 }};
