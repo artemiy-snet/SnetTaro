@@ -1789,5 +1789,8 @@ window.SNET_I18N={lang:"en",s:{
 "k2x7zdt": "Music during the spread",
 "kjto7yd": "Language",
 "k9jssr5": "Your question (optional) — for example: what should I pay attention to right now?",
-"k1smh1av": "Tap to shuffle"
+"k1smh1av": "Tap to shuffle",
+"k1hfeq8z": "🤖 Download for Android (APK, 54 MB)",
+"k1rp03v8": "After downloading, open the file and allow installation from this source.",
+"k1reu5d2": "All versions"
 }};

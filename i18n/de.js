@@ -1789,5 +1789,8 @@ window.SNET_I18N={lang:"de",s:{
 "k2x7zdt": "Musik während der Legung",
 "kjto7yd": "Sprache",
 "k9jssr5": "Deine Frage (optional) — zum Beispiel: Worauf sollte ich jetzt achten?",
-"k1smh1av": "Tippen zum Mischen"
+"k1smh1av": "Tippen zum Mischen",
+"k1hfeq8z": "🤖 Für Android herunterladen (APK, 54 MB)",
+"k1rp03v8": "Öffne die Datei nach dem Herunterladen und erlaube die Installation aus dieser Quelle.",
+"k1reu5d2": "Alle Versionen"
 }};
