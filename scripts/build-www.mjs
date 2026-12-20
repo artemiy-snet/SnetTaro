@@ -27,12 +27,14 @@ for (const d of DIRS) cpSync(join(root, d), join(out, d), { recursive: true });
 cpSync(join(root, 'node_modules/@capacitor/core/dist/capacitor.js'), join(out, 'capacitor.js'));
 cpSync(join(root, 'android-shim/native-shim.js'), join(out, 'native-shim.js'));
 
+// Канал поширення: 'apk' (сайт/GitHub) або 'play' (Google Play). Від нього залежить кнопка «Оновити застосунок».
+const dist = process.env.SNET_DIST === 'play' ? 'play' : 'apk';
 const indexPath = join(out, 'index.html');
 let html = readFileSync(indexPath, 'utf8');
 const marker = '<meta charset="utf-8"/>';
 if (!html.includes(marker)) throw new Error('Не знайшов <meta charset> в index.html');
 html = html.replace(marker,
-  `${marker}\n<script src="capacitor.js"></script>\n<script src="native-shim.js"></script>`);
+  `${marker}\n<script>window.SNET_DIST=${JSON.stringify(dist)};</script>\n<script src="capacitor.js"></script>\n<script src="native-shim.js"></script>`);
 writeFileSync(indexPath, html);
 
-console.log('www/ готова');
+console.log(`www/ готова (SNET_DIST=${dist})`);
