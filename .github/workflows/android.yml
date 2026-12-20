@@ -76,11 +76,12 @@ jobs:
           path: SnetTaro-*.apk
           if-no-files-found: error
 
-      - name: Опублікувати реліз (лише з main)
-        if: github.ref == 'refs/heads/main'
+      - name: Опублікувати реліз
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v1.0.${{ github.run_number }}
-          name: SnetTaro для Android 1.0.${{ github.run_number }}
+          name: SnetTaro для Android 1.0.${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (тестова)' || '' }}
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          target_commitish: ${{ github.sha }}
           body: Встановлення — скачай APK нижче на телефон і відкрий його.
           files: SnetTaro-*.apk
