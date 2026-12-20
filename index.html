@@ -480,6 +480,17 @@
 
   <div id="resetRow"></div>
 
+  <div id="apkDl" style="display:none;text-align:center;margin:18px auto 4px;max-width:420px;">
+    <a class="ghost-btn" href="https://github.com/artemiy-snet/SnetTaro/releases/download/android-v1.0.5/SnetTaro-1.0.5.apk" style="display:inline-block;text-decoration:none;">🤖 Завантажити для Android (APK, 54 МБ)</a>
+    <div style="font-size:12px;opacity:.7;margin-top:6px;line-height:1.4;">Після завантаження відкрий файл і дозволь встановлення з цього джерела.<br><a href="https://github.com/artemiy-snet/SnetTaro/releases" style="color:inherit;">Усі версії</a></div>
+  </div>
+  <script>
+    (function(){ try{
+      var inApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if(!inApp && /Android/i.test(navigator.userAgent)) document.getElementById('apkDl').style.display='block';
+    }catch(e){} })();
+  </script>
+
   <footer class="note">Тлумачення тут — інструмент для структурованої саморефлексії й роботи з архетипами,<br>а не спосіб передбачити майбутнє.</footer>
 </div>
 
