@@ -3,6 +3,12 @@ name: Android APK
 on:
   push:
     branches: ['**']
+    # Docs and Play Store materials don't change the app: no new build/release for them.
+    paths-ignore:
+      - 'store/**'
+      - '**.md'
+      - 'tools/**'
+      - '.gitignore'
   workflow_dispatch:
 
 concurrency:
