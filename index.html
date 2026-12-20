@@ -3617,19 +3617,41 @@ function voiceParams(){
 
 /* ---------- Web Worker з Piper (ONNX + espeak фонемізатор) ---------- */
 const PIPER_HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
+/* Голоси для кожної мови. Українська — одна модель із трьома дикторами (Тетяна, Лада, Микита);
+   англійська й німецька — окремі моделі, кожна завантажується окремо (≈60 МБ). */
 const PIPER_VOICES = {
-  uk:{ path:'uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx', size:76735663 },
-  en:{ path:'en/en_US/lessac/medium/en_US-lessac-medium.onnx', size:63201294 },
-  de:{ path:'de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx', size:63104526 },
+  uk:[ {id:'uk', path:'uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx', size:76735663} ],
+  en:[ {id:'lessac',   name:'Lessac',   g:'f', path:'en/en_US/lessac/medium/en_US-lessac-medium.onnx', size:63201294},
+       {id:'amy',      name:'Amy',      g:'f', path:'en/en_US/amy/medium/en_US-amy-medium.onnx', size:63201294},
+       {id:'ryan',     name:'Ryan',     g:'m', path:'en/en_US/ryan/medium/en_US-ryan-medium.onnx', size:63201294} ],
+  de:[ {id:'thorsten', name:'Thorsten', g:'m', path:'de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx', size:63104526},
+       {id:'kerstin',  name:'Kerstin',  g:'f', path:'de/de_DE/kerstin/low/de_DE-kerstin-low.onnx', size:63104526},
+       {id:'ramona',   name:'Ramona',   g:'f', path:'de/de_DE/ramona/low/de_DE-ramona-low.onnx', size:63104526} ],
 };
-const MODEL_URL = PIPER_HF + (PIPER_VOICES[LANG]||PIPER_VOICES.uk).path;
-const MODEL_SIZE = (PIPER_VOICES[LANG]||PIPER_VOICES.uk).size;
+/* «під голос тлумачення»: який голос бере кожна манера */
+const PERSONA_VOICE = {
+  en:{ default:'lessac', child:'amy', romantic:'lessac', brutal:'ryan', witch:'amy' },
+  de:{ default:'thorsten', child:'ramona', romantic:'kerstin', brutal:'thorsten', witch:'ramona' },
+};
+const LANG_VOICES = PIPER_VOICES[LANG] || PIPER_VOICES.uk;
+LANG_VOICES.forEach(v=>{ v.url = PIPER_HF + v.path; });
+async function voiceCached(v){ try{ const c=await caches.open('piper-v1'); return !!(await c.match(v.url)); }catch(e){ return false; } }
+/* Який голос потрібен зараз: явно обраний, або за манерою тлумачення (а якщо його ще немає — уже завантажений) */
+async function wantedVoice(){
+  if(LANG_VOICES.length===1) return LANG_VOICES[0];
+  const byId=id=>LANG_VOICES.find(v=>v.id===id);
+  const picked=byId(TTS.engine); if(picked) return picked;
+  const pref=byId((PERSONA_VOICE[LANG]||{})[TTS.mode]) || LANG_VOICES[0];
+  if(await voiceCached(pref)) return pref;
+  for(const v of LANG_VOICES) if(await voiceCached(v)) return v;
+  return pref;
+}
 const WORKER_SRC = `
 const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
-const MODEL='${MODEL_URL}';
+let MODEL='';
 const PH='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
 const ESPEAK=${LANG!=='uk'};
-const SIZES={model:${MODEL_SIZE},ort:10595041,phw:635212,phd:18077249};
+const SIZES={model:63000000,ort:10595041,phw:635212,phd:18077249};
 const KEYS=ESPEAK?['model','ort','phw','phd']:['model','ort'];
 let session=null,cfg=null,initP=null,phW=null,phD=null;
 const got={model:0,ort:0,phw:0,phd:0};
@@ -3691,6 +3713,7 @@ async function synth(text,p){
 onmessage=async(e)=>{
   const msg=e.data;
   try{
+    if(msg.type==='init' && msg.model && !initP){ MODEL=msg.model; SIZES.model=msg.size||SIZES.model; }
     if(!initP) initP=init();
     await initP;
     if(msg.type==='init'){ postMessage({type:'ready'}); return; }
@@ -3721,23 +3744,34 @@ const Piper = {
     };
     this.worker.onerror = (e)=>{ this.state='error'; this.err=e.message||'worker error'; this.emit(); this._reject && this._reject(new Error(this.err)); };
   },
-  ensure(){
-    if(this.state==='ready') return Promise.resolve();
+  url:null,
+  reset(){ try{ this.worker && this.worker.terminate(); }catch(e){} this.worker=null; this.state='none'; this.readyP=null; this.url=null; },
+  /* якщо потрібен інший голос, ніж завантажений у воркер, — скидаємо воркер */
+  async sync(){ const v=await wantedVoice(); if(this.url && this.url!==v.url && this.state!=='loading'){ this.reset(); this.emit(); } return v; },
+  async ensure(){
+    const v=await this.sync();
+    if(this.state==='ready') return;
     if(this.readyP && this.state==='loading') return this.readyP;
-    this.spawn(); this.state='loading'; this.emit();
+    this.url=v.url; this.spawn(); this.state='loading'; this.loaded=0; this.emit();
     this.readyP = new Promise((res,rej)=>{ this._resolve=res; this._reject=rej; });
-    this.readyP.catch(()=>{ this.readyP=null; try{ this.worker.terminate(); }catch(e){} this.worker=null; });
-    this.worker.postMessage({type:'init'});
+    this.readyP.catch(()=>{ this.readyP=null; this.url=null; try{ this.worker.terminate(); }catch(e){} this.worker=null; });
+    this.worker.postMessage({type:'init', model:v.url, size:v.size});
     return this.readyP;
   },
   synth(text,p){
     const id=++this.seq;
     return new Promise((res,rej)=>{ this.pend.set(id,{res,rej}); this.worker.postMessage({type:'synth',id,text,p}); });
   },
-  async isCached(){
-    try{ const c=await caches.open('piper-v1'); return !!(await c.match(MODEL_URL)); }catch(e){ return false; }
-  },
-  async remove(){ try{ await caches.delete('piper-v1'); }catch(e){} try{ this.worker && this.worker.terminate(); }catch(e){} this.worker=null; this.state='none'; this.readyP=null; this.emit(); }
+  async isCached(){ return voiceCached(await wantedVoice()); },
+  async remove(){
+    const v=await wantedVoice();
+    try{
+      if(LANG_VOICES.length===1) await caches.delete('piper-v1');
+      else { const c=await caches.open('piper-v1'); await c.delete(v.url); await c.delete(v.url+'.json'); }
+    }catch(e){}
+    if(this.url===v.url || LANG_VOICES.length===1) this.reset();
+    this.emit();
+  }
 };
 window.PiperTTS = Piper;
 
@@ -3921,6 +3955,7 @@ async function speakPiper(i){
   stopAll(); const tk=token;
   const ctx=audio();
   currentSpeakMsgIndex=i; ttsCancelledByUser=false; lastWord=null; renderChatUI(false);
+  await Piper.sync(); if(tk!==token) return;
   if(Piper.state!=='ready'){
     const upd=(p)=>{ if(tk===token) setBtn(i,T`⏳ Голос ${Math.min(99,Math.round(p.loaded/p.total*100))}%`); };
     Piper.listeners.add(upd); upd(Piper);
@@ -3993,6 +4028,7 @@ async function speakPlain(text, btn, label){
   if(btn) btn.textContent=t('⏹ Зупинити');
   btn && (btn.onclick=()=>{ stopAll(); reset(); btn.onclick=null; });
   let usePiper = TTS.engine!=='system' && !!window.WebAssembly && !!window.Worker;
+  if(usePiper) await Piper.sync();
   if(usePiper && Piper.state!=='ready' && Piper.state!=='loading'){
     const cached=await Piper.isCached();
     if(!cached){
@@ -4077,7 +4113,14 @@ function injectSettings(){
   const sel=el('ttsEngine'), st=el('ttsStatus'), bar=el('ttsBar'), dl=el('ttsDl'), test=el('ttsTest'), mus=el('ttsMusic'), vol=el('ttsVol'), vv=el('ttsVolV');
   const strs=el('ttsStress'); strs.checked=TTS.stress; strs.addEventListener('change',()=>{ TTS.stress=strs.checked; idbSetSetting('ttsStress',strs.checked); });
   if(!PIPER_OK){ [...sel.options].forEach(o=>{ if(o.value!=='system') o.remove(); }); }
-  if(LANG!=='uk'){ [...sel.options].forEach(o=>{ if(SPK[o.value]!==undefined) o.remove(); }); strs.closest('.ttsRow').style.display='none'; if(SPK[TTS.engine]!==undefined) TTS.engine='auto'; }
+  if(LANG!=='uk'){
+    [...sel.options].forEach(o=>{ if(SPK[o.value]!==undefined) o.remove(); });
+    strs.closest('.ttsRow').style.display='none';
+    // свої голоси для цієї мови — після «під голос тлумачення»
+    const sys=sel.querySelector('option[value="system"]');
+    if(PIPER_OK) LANG_VOICES.forEach(v=>{ const o=document.createElement('option'); o.value=v.id; o.textContent=T`✨ Нейронний — ${v.name} (${v.g==='f'?t('жіночий'):t('чоловічий')})`; sel.insertBefore(o,sys); });
+  }
+  if(![...sel.options].some(o=>o.value===TTS.engine)) TTS.engine = PIPER_OK ? 'auto' : 'system';
   sel.value=TTS.engine; mus.checked=TTS.music; vol.value=TTS.musicVol; vv.textContent=Math.round(TTS.musicVol*100)+'%';
   const paint=async()=>{
     if(!document.body.contains(box)) { Piper.listeners.delete(paint); return; }
@@ -4089,9 +4132,10 @@ function injectSettings(){
     const cached = Piper.state==='ready' || await Piper.isCached();
     if(cached){ st.innerHTML=LANG==='uk'?t('<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, наголоси — зі словника «Словників України».'):t('<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, вимову й наголоси ставить фонемізатор espeak-ng.'); dl.textContent=t('🗑 Видалити голос'); dl.dataset.act='rm'; }
     else { st.innerHTML=LANG==='uk'?t('Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'):t('Безкоштовний нейронний голос Piper з правильною вимовою. Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'); dl.textContent=t('⬇ Завантажити голос'); dl.dataset.act='dl'; }
+    if(LANG!=='uk'){ const v=await wantedVoice(); st.innerHTML=T`Голос: <b>${v.name}</b>. `+st.innerHTML; }
   };
   Piper.listeners.add(paint); paint();
-  sel.addEventListener('change',()=>{ TTS.engine=sel.value; idbSetSetting('ttsEngine',sel.value); paint(); });
+  sel.addEventListener('change',async()=>{ TTS.engine=sel.value; idbSetSetting('ttsEngine',sel.value); await Piper.sync(); paint(); });
   mus.addEventListener('change',()=>{ TTS.music=mus.checked; idbSetSetting('ttsMusic',mus.checked); if(!mus.checked) Music.stop(.8); });
   vol.addEventListener('input',()=>{ TTS.musicVol=+vol.value; vv.textContent=Math.round(TTS.musicVol*100)+'%'; if(Music.playing&&Music.out){ Music.base=Music.level(); Music.out.gain.setTargetAtTime(Music.base,AC.currentTime,.2); } });
   vol.addEventListener('change',()=>idbSetSetting('ttsMusicVol',TTS.musicVol));
@@ -4099,7 +4143,7 @@ function injectSettings(){
     if(dl.dataset.act==='rm'){ if(confirm(t('Видалити завантажений голос з телефону?'))){ await Piper.remove(); paint(); } return; }
     Piper.ensure().catch(()=>{}); paint();
   });
-  grid.addEventListener('click',e=>{ const b=e.target.closest('.mchip'); if(b){ TTS.mode=b.dataset.mode; } });
+  grid.addEventListener('click',async e=>{ const b=e.target.closest('.mchip'); if(b){ TTS.mode=b.dataset.mode; await Piper.sync(); paint(); } });
   test.addEventListener('click',async()=>{
     if(test.dataset.on){ stopAll(); test.textContent=t('▶ Прослухати'); delete test.dataset.on; return; }
     const mode=(detail.querySelector('.mchip.active')||{}).dataset; if(mode&&mode.mode) TTS.mode=mode.mode;

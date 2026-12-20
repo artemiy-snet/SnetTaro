@@ -1818,5 +1818,9 @@ window.SNET_I18N={lang:"en",s:{
 "k1mev3p1": "Version {0}. Couldn't check for updates — check your internet connection.",
 "kendrm1": "🔄 Try again",
 "kdgp3kh": "<b>Voice downloaded</b> — works on the phone, even offline. Pauses follow punctuation, the manner follows the reading voice, and pronunciation and stress come from the espeak-ng phonemizer.",
-"k1iw4lp1": "A free Piper neural voice with correct pronunciation. You need to download ≈90 MB <b>once</b> — Wi-Fi is better."
+"k1iw4lp1": "A free Piper neural voice with correct pronunciation. You need to download ≈90 MB <b>once</b> — Wi-Fi is better.",
+"k1uk19u1": "✨ Neural — {0} ({1})",
+"k1011618": "female",
+"kv32h7h": "male",
+"k15b4bt3": "Voice: <b>{0}</b>. "
 }};

@@ -1818,5 +1818,9 @@ window.SNET_I18N={lang:"de",s:{
 "k1mev3p1": "Version {0}. Updates konnten nicht geprüft werden — prüfe deine Internetverbindung.",
 "kendrm1": "🔄 Erneut versuchen",
 "kdgp3kh": "<b>Stimme heruntergeladen</b> — funktioniert auf dem Handy, sogar offline. Pausen folgen der Zeichensetzung, die Sprechweise der Deutungsstimme, Aussprache und Betonung setzt der Phonemisierer espeak-ng.",
-"k1iw4lp1": "Eine kostenlose neuronale Piper-Stimme mit korrekter Aussprache. Einmalig <b>≈90 MB</b> herunterladen — am besten per WLAN."
+"k1iw4lp1": "Eine kostenlose neuronale Piper-Stimme mit korrekter Aussprache. Einmalig <b>≈90 MB</b> herunterladen — am besten per WLAN.",
+"k1uk19u1": "✨ Neuronal — {0} ({1})",
+"k1011618": "weiblich",
+"kv32h7h": "männlich",
+"k15b4bt3": "Stimme: <b>{0}</b>. "
 }};
