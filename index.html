@@ -3588,7 +3588,9 @@ window.StressDict = { load, lookup, stressText, get ready(){ return !!data; } };
 (function(){
 /* ---------- налаштування озвучки (кеш у пам'яті) ---------- */
 const TTS = { engine:'auto', music:true, musicVol:0.5, mode:'default', stress:true };
-const PIPER_OK = LANG==='uk'; /* нейронна модель Piper — лише українська */
+/* нейронні голоси Piper: українська — «текстова» модель зі словником наголосів;
+   англійська й німецька — фонемні моделі, вимову й наголоси ставить espeak-ng (piper-wasm) */
+const PIPER_OK = ['uk','en','de'].includes(LANG);
 window.TTS_CFG = TTS;
 if(!PIPER_OK){ TTS.engine='system'; TTS.stress=false; }
 try{
@@ -3614,19 +3616,29 @@ function voiceParams(){
 }
 
 /* ---------- Web Worker з Piper (ONNX + espeak фонемізатор) ---------- */
-const MODEL_URL = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx';
+const PIPER_HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
+const PIPER_VOICES = {
+  uk:{ path:'uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx', size:76735663 },
+  en:{ path:'en/en_US/lessac/medium/en_US-lessac-medium.onnx', size:63201294 },
+  de:{ path:'de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx', size:63104526 },
+};
+const MODEL_URL = PIPER_HF + (PIPER_VOICES[LANG]||PIPER_VOICES.uk).path;
+const MODEL_SIZE = (PIPER_VOICES[LANG]||PIPER_VOICES.uk).size;
 const WORKER_SRC = `
 const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
 const MODEL='${MODEL_URL}';
-const SIZES={model:76735663,ort:10595041};
-const TOTAL=SIZES.model+SIZES.ort;
-let session=null,cfg=null,initP=null;
-const got={model:0,ort:0};
-function prog(){ const l=got.model+got.ort; postMessage({type:'progress',loaded:l,total:TOTAL}); }
+const PH='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
+const ESPEAK=${LANG!=='uk'};
+const SIZES={model:${MODEL_SIZE},ort:10595041,phw:635212,phd:18077249};
+const KEYS=ESPEAK?['model','ort','phw','phd']:['model','ort'];
+let session=null,cfg=null,initP=null,phW=null,phD=null;
+const got={model:0,ort:0,phw:0,phd:0};
+function prog(){ let l=0,tot=0; for(const k of KEYS){ l+=got[k]; tot+=SIZES[k]; } postMessage({type:'progress',loaded:Math.min(l,tot),total:tot}); }
 async function load(url,key){
   let cache=null; try{ cache=await caches.open('piper-v1'); }catch(e){}
   if(cache){ const hit=await cache.match(url); if(hit){ const b=await hit.arrayBuffer(); got[key]=SIZES[key]||b.byteLength; prog(); return b; } }
   const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status+' '+url);
+  const cl=+res.headers.get('content-length'); if(cl && SIZES[key]) SIZES[key]=cl;
   const rd=res.body.getReader(); const parts=[]; let n=0, last=0;
   for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); n+=value.length; got[key]=n;
     if(n-last>400000){ last=n; prog(); } }
@@ -3638,7 +3650,8 @@ async function load(url,key){
 async function init(){
   importScripts(ORT+'ort.wasm.min.js');
   ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=ORT;
-  const [m,j]=await Promise.all([load(MODEL,'model'), load(MODEL+'.json','cfg').then(b=>JSON.parse(new TextDecoder().decode(b)))]);
+  const [m,j]=await Promise.all([load(MODEL,'model'), load(MODEL+'.json','cfg').then(b=>JSON.parse(new TextDecoder().decode(b))),
+    ESPEAK ? Promise.all([load(PH+'.wasm','phw'), load(PH+'.data','phd')]).then(([w,d])=>{ phW=w; phD=d; importScripts(PH+'.js'); }) : null]);
   cfg=j;
   session=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']});
   got.ort=SIZES.ort; prog();
@@ -3652,8 +3665,19 @@ function textToIds(text){
   for(let ch of t){ if(ch===String.fromCharCode(10)||ch===String.fromCharCode(9)||ch===String.fromCharCode(160)) ch=' '; if(ch===' '&&sp) continue; const v=M[ch]; if(!v) continue; ids.push(...v,pad); sp=(ch===' '); }
   ids.push(...M['$']); return ids;
 }
+/* Англійська/німецька: espeak-ng (piper-wasm) перетворює текст на фонеми з правильною вимовою й наголосами.
+   Модуль emscripten одноразовий (callMain), тому для кожного речення — новий екземпляр із уже завантаженими wasm і даними. */
+async function espeakIds(text){
+  const ids=[];
+  const mod=await createPiperPhonemize({ wasmBinary:phW, getPreloadedPackage:()=>phD, noInitialRun:true,
+    locateFile:f=>PH+f.slice(f.lastIndexOf('.')), print:l=>{ try{ ids.push(...JSON.parse(l).phoneme_ids); }catch(e){} }, printErr:()=>{} });
+  try{ mod.callMain(['-l',(cfg.espeak&&cfg.espeak.voice)||'en-us','--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']); }
+  catch(e){ if(!(e&&(e.name==='ExitStatus'||e.status===0))) throw e; }
+  if(!ids.length) throw new Error('espeak: no phonemes');
+  return ids;
+}
 async function synth(text,p){
-  const ids=textToIds(text);
+  const ids=ESPEAK ? await espeakIds(text) : textToIds(text);
   const L=ids.length;
   const feeds={
     input:new ort.Tensor('int64',BigInt64Array.from(ids,x=>BigInt(x)),[1,L]),
@@ -3851,6 +3875,7 @@ async function stressLines(lines){
   }catch(e){ clearTimeout(to); return null; }
 }
 function stressPlan(segs){
+  if(LANG!=='uk') return segs.map(()=>Promise.resolve(null));   // словник і ШІ-наголоси — лише для української
   // Словник наголосів ставить однозначні наголоси; ШІ (якщо ввімкнено) — омографи й незнайомі слова
   const ai = stressPlanAI(segs);
   const dict = window.StressDict ? StressDict.load().then(()=>true, ()=>false) : Promise.resolve(false);
@@ -4051,18 +4076,19 @@ function injectSettings(){
   grid.insertAdjacentElement('afterend', box);
   const sel=el('ttsEngine'), st=el('ttsStatus'), bar=el('ttsBar'), dl=el('ttsDl'), test=el('ttsTest'), mus=el('ttsMusic'), vol=el('ttsVol'), vv=el('ttsVolV');
   const strs=el('ttsStress'); strs.checked=TTS.stress; strs.addEventListener('change',()=>{ TTS.stress=strs.checked; idbSetSetting('ttsStress',strs.checked); });
-  if(!PIPER_OK){ [...sel.options].forEach(o=>{ if(o.value!=='system') o.remove(); }); strs.closest('.ttsRow').style.display='none'; }
+  if(!PIPER_OK){ [...sel.options].forEach(o=>{ if(o.value!=='system') o.remove(); }); }
+  if(LANG!=='uk'){ [...sel.options].forEach(o=>{ if(SPK[o.value]!==undefined) o.remove(); }); strs.closest('.ttsRow').style.display='none'; if(SPK[TTS.engine]!==undefined) TTS.engine='auto'; }
   sel.value=TTS.engine; mus.checked=TTS.music; vol.value=TTS.musicVol; vv.textContent=Math.round(TTS.musicVol*100)+'%';
   const paint=async()=>{
     if(!document.body.contains(box)) { Piper.listeners.delete(paint); return; }
-    if(TTS.engine==='system'){ st.innerHTML=PIPER_OK?t('Читає вбудований синтезатор Android. Безкоштовно, без завантажень, але рівно й без виразу.'):t('Читає вбудований синтезатор мовлення телефону — безкоштовно, без завантажень. Голос можна змінити в налаштуваннях телефону (синтез мовлення).'); bar.style.display='none'; dl.style.display='none'; return; }
+    if(TTS.engine==='system'){ st.innerHTML=LANG==='uk'?t('Читає вбудований синтезатор Android. Безкоштовно, без завантажень, але рівно й без виразу.'):t('Читає вбудований синтезатор мовлення телефону — безкоштовно, без завантажень. Голос можна змінити в налаштуваннях телефону (синтез мовлення).'); bar.style.display='none'; dl.style.display='none'; return; }
     dl.style.display='';
     if(Piper.state==='loading'){ const pc=Math.round(Piper.loaded/Piper.total*100); bar.style.display='block'; bar.firstChild.style.width=pc+'%'; st.innerHTML=`${T`Завантажую голос…`} <b>${pc}%</b> ${T`(${mb(Piper.loaded)} з ${mb(Piper.total)} МБ)`}`; dl.textContent=t('⏳ Завантаження…'); dl.disabled=true; return; }
     bar.style.display='none'; dl.disabled=false;
     if(Piper.state==='error'){ st.innerHTML=t('Не вдалося завантажити голос: ')+escapeHtml(Piper.err||'')+t('. Перевір інтернет і спробуй ще.'); dl.textContent=t('↻ Спробувати ще'); return; }
     const cached = Piper.state==='ready' || await Piper.isCached();
-    if(cached){ st.innerHTML=t('<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, наголоси — зі словника «Словників України».'); dl.textContent=t('🗑 Видалити голос'); dl.dataset.act='rm'; }
-    else { st.innerHTML=t('Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'); dl.textContent=t('⬇ Завантажити голос'); dl.dataset.act='dl'; }
+    if(cached){ st.innerHTML=LANG==='uk'?t('<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, наголоси — зі словника «Словників України».'):t('<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, вимову й наголоси ставить фонемізатор espeak-ng.'); dl.textContent=t('🗑 Видалити голос'); dl.dataset.act='rm'; }
+    else { st.innerHTML=LANG==='uk'?t('Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'):t('Безкоштовний нейронний голос Piper з правильною вимовою. Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'); dl.textContent=t('⬇ Завантажити голос'); dl.dataset.act='dl'; }
   };
   Piper.listeners.add(paint); paint();
   sel.addEventListener('change',()=>{ TTS.engine=sel.value; idbSetSetting('ttsEngine',sel.value); paint(); });
@@ -4082,13 +4108,14 @@ function injectSettings(){
     const done=()=>{ if(tk===token){ test.textContent=t('▶ Прослухати'); delete test.dataset.on; Music.stop(2); } };
     if(TTS.engine==='system'){
       Music.start(); Music.hold();
-      try{ const u=new SpeechSynthesisUtterance(PIPER_OK ? sample : t('Сядь ближче до свічки… Карти вже лягли на стіл. Подивимось, що вони шепочуть саме тобі?')); u.lang=LOCALE; const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG)); if(v) u.voice=v; u.onend=done; u.onerror=done; speechSynthesis.speak(u); }catch(e){ done(); }
+      try{ const u=new SpeechSynthesisUtterance(LANG==='uk' ? sample : t('Сядь ближче до свічки… Карти вже лягли на стіл. Подивимось, що вони шепочуть саме тобі?')); u.lang=LOCALE; const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG)); if(v) u.voice=v; u.onend=done; u.onerror=done; speechSynthesis.speak(u); }catch(e){ done(); }
       return;
     }
     try{ await Piper.ensure(); }catch(e){ done(); return; }
     if(tk!==token) return;
     const ctx=audio(); Music.start(); let tt=ctx.currentTime+.2;
-    for(const s of segment(sample)){
+    const sampleTxt = LANG==='uk' ? sample : t('Сядь ближче до свічки… Карти вже лягли на стіл. Подивимось, що вони шепочуть саме тобі?');
+    for(const s of segment(sampleTxt)){
       const a=await Piper.synth(s.text,voiceParams()); if(tk!==token) return;
       const buf=ctx.createBuffer(1,a.pcm.length,a.sr); buf.copyToChannel(a.pcm,0);
       const src=ctx.createBufferSource(); src.buffer=buf; src.connect(voiceBus); const t0=Math.max(tt,ctx.currentTime+.05); src.start(t0); sources.push(src);
