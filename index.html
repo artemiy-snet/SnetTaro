@@ -1545,18 +1545,18 @@ const COURT_ROLES = {
   [t('Король')]:t('той, хто керує стихією назовні — контроль, відповідальність, влада')
 };
 function signifierRole(c){
-  if(c.arcana==='major') return {kind:t('архетип'), text:t('людина посеред великого життєвого етапу')};
+  if(c.arcana==='major') return {kind:t('архетип'), text:t('ти зараз проживаєш великий життєвий етап — енергію цієї карти')};
   const rank = Object.keys(COURT_ROLES).find(r=>c.name.startsWith(r+' '));
-  if(rank) return {kind:t('персонаж'), text:COURT_ROLES[rank]};
-  return {kind:t('стан'), text:t('людина приходить із цим станом на душі')};
+  if(rank) return {kind:t('персонаж'), text:t('ти зараз дієш як ')+COURT_ROLES[rank]};
+  return {kind:t('стан'), text:t('ти приходиш із цим станом на душі — він забарвлює всі карти розкладу')};
 }
 function openSignifierDetail(sig){
   if(!sig) return;
   const c=DECK[sig.deckIdx];
   const role=signifierRole(c);
   detail.innerHTML = `
-    <div class="dpos">${T`Хто прийшов на розклад`}</div>
-    <div class="dposq">${T`Нижня карта колоди після тасування — енергія, в якій ти прийшов(-ла) з цим питанням. У розклад вона не потрапляє.`}</div>
+    <div class="dpos">${T`Твоя енергія сьогодні`}</div>
+    <div class="dposq">${T`Нижня карта колоди після тасування. Вона не про те, хто ти, а про енергію й стан, у яких ти прийшов(-ла) з цим питанням: крізь них читаються всі карти розкладу. У сам розклад вона не потрапляє.`}</div>
     <div class="dtitle" style="margin-bottom:10px;">
       <div class="dnum">${c.arcana==='major'?t('Старший Аркан ')+c.n:c.n} · ${role.kind}</div>
       <h2 style="margin:2px 0;">${c.name}</h2>
@@ -1564,7 +1564,7 @@ function openSignifierDetail(sig){
     </div>
     <div class="dorient ${sig.reversed?'rv':'up'}">${sig.reversed?t('Перевернута — енергія заблокована або повернута всередину'):t('Пряма — енергія відкрита назовні')}</div>
     <div class="dbigimg ${sig.reversed?'flip':''}">${cardVisualHTML(c, sig.deckIdx)}</div>
-    <h4>${T`Роль у розкладі`}</h4><p>${role.text[0].toUpperCase()+role.text.slice(1)}.</p>
+    <h4>${T`Що це за енергія`}</h4><p>${role.text[0].toUpperCase()+role.text.slice(1)}.</p>
     <h4>${sig.reversed?t('Перевернуте значення'):t('Пряме значення')}</h4><p>${sig.reversed?c.rev:c.up}</p>
     <div class="dactions"><button class="dclose" id="btnCloseSig">${T`Закрити`}</button></div>
   `;
@@ -1574,11 +1574,11 @@ function openSignifierDetail(sig){
 function signifierAvatarHTML(sig){
   if(!sig) return '';
   const c=DECK[sig.deckIdx];
-  return `<div class="sigAvatar" id="sigAvatar" title="${T`Хто прийшов на розклад`}">
+  return `<div class="sigAvatar" id="sigAvatar" title="${T`Твоя енергія сьогодні`}">
     <div class="sigPic ${sig.reversed?'flip':''}">${cardVisualHTML(c, sig.deckIdx)}</div>
-    <div class="sigTxt"><div class="sigLbl">${T`Сьогодні прийшов(-ла)`}</div>
+    <div class="sigTxt"><div class="sigLbl">${T`Твоя енергія сьогодні`}</div>
       <div class="sigName">${c.name}${sig.reversed?' ↺':''}</div>
-      <div class="sigRole">${T`${signifierRole(c).kind} · торкнись, щоб прочитати`}</div></div>
+      <div class="sigRole">${T`${c.elem.replace(/^[^:]*:\s*/,'')} · ${sig.reversed?t('прихована'):t('відкрита')} · торкнись`}</div></div>
   </div>`;
 }
 
@@ -1746,7 +1746,7 @@ function buildHeroBlock(prof){
     const c = DECK[signifier.deckIdx];
     const role = signifierRole(c);
     const times = (history||[]).slice(0,10).filter(h=>h.signifier && h.signifier.deckIdx===signifier.deckIdx).length;
-    out.push(T`Хто прийшов на розклад (нижня карта колоди після тасування — у самому розкладі її немає): ${c.name}${signifier.reversed?t(' (перевернута — енергія заблокована або повернута всередину)'):''}. Тип: ${role.kind} — ${role.text}. Значення: ${signifier.reversed?c.rev:c.up}${times?T` Ця ж карта вже приходила сигніфікатором у ${times===1?t('одному з останніх розкладів'):times+t(' з останніх розкладів')} — людина ходить по колу в цьому стані.`:''}`);
+    out.push(T`Енергія, з якою людина прийшла на розклад (нижня карта колоди після тасування — у самому розкладі її немає): ${c.name}${signifier.reversed?t(' (перевернута — енергія заблокована або повернута всередину)'):''}. Це не відповідь на питання «хто прийшов» — людина й так знає, що прийшла вона сама; це її теперішній стан, крізь який читається весь розклад. Тип: ${role.kind} — ${role.text}. Значення: ${signifier.reversed?c.rev:c.up}${times?T` Ця ж карта вже приходила сигніфікатором у ${times===1?t('одному з останніх розкладів'):times+t(' з останніх розкладів')} — людина ходить по колу в цьому стані.`:''}`);
   }
   if(spreadType==='nine') out.push(T`Тему розкладу людина обрала свідомо: ${DECK[nineArcana].name}. Ця карта стоїть у центрі — навколо неї думки, дії й почуття.`);
   const nat = [];
@@ -1797,8 +1797,8 @@ ${synthesize(mn, positionsConfig).slice(0,-1).map(l=>'— '+l).join('\n')}
 ${READ_STYLES[readStyle]||READ_STYLES.chain}
 
 ЯК ПОБУДУВАТИ ІСТОРІЮ:
-1. Перше речення — теза. Одним реченням назви, хто прийшов і про що вся історія (наприклад: «На розклад прийшов Відлюдник — людина, яка давно все зрозуміла, але досі не дозволила собі піти»). Далі карти цю тезу розгортають.
-2. Герой. Якщо є блок «Герой історії» — карта, що прийшла, і є головна дійова особа: її характер і стан — призма, через яку читаються всі інші карти. Якщо є дані профілю (знак, карта народження, карта року) — поєднай їх із картою, що прийшла, у портрет: «за природою — одне, а прийшла сьогодні в іншому стані». Не перелічуй цифри і розрахунки — лише суть. Якщо питання стосується іншої людини, а якась карта розкладу явно її описує (придворна карта чи Старший Аркан), зроби її другим персонажем і покажи контраст двох.
+1. Перше речення — теза. Одним реченням назви, в якій енергії людина прийшла, і про що вся історія. Не пиши «на розклад прийшов …» — людина й так знає, що це вона (наприклад: «Сьогодні в тобі енергія Відлюдника — ти давно все зрозумів(-ла), але досі не дозволяєш собі піти»). Далі карти цю тезу розгортають.
+2. Герой. Якщо є блок «Герой історії» — головна дійова особа — сама людина, а карта, що прийшла, — енергія й стан, у яких вона зараз: це призма, через яку читаються всі інші карти. Якщо є дані профілю (знак, карта народження, карта року) — поєднай їх із цією енергією в портрет: «за природою — одне, а сьогодні в тобі інша енергія». Не перелічуй цифри і розрахунки — лише суть. Якщо питання стосується іншої людини, а якась карта розкладу явно її описує (придворна карта чи Старший Аркан), зроби її другим персонажем і покажи контраст двох.
 3. Ланцюжок причин. Кожна карта — подія або поворот сюжету, а не окреме значення. Зшивай їх причиною і наслідком: «і саме тому…», «через це…», «а коли це сталося…», «тут і з'являється…». Читач має відчувати, що одне неминуче випливає з іншого.
 4. Голос карти. Один-два рази дай карті чи персонажу заговорити від першої особи короткою реплікою в лапках — так, ніби це внутрішній голос людини («Я думав, що все під контролем»). Не більше двох реплік.
 5. Конкретика. Кожне абстрактне значення перетвори на впізнавану життєву сцену: фразу, яку людина каже собі чи іншим, звичну дію, дрібну деталь буднів («відмахуватись словами "я просто втомився"», «перечитувати старе листування»).
@@ -2742,7 +2742,7 @@ function showSummary(mode){
   detail.innerHTML = `
     <div class="dpos">${T`Підсумок розкладу`}</div>
     <h2 style="font-family:var(--serif);margin:6px 0 4px;">${question?('« '+question+' »'):t('Загальний огляд')}</h2>
-    ${signifier?`<p style="text-align:center;color:var(--ink-soft);font-size:13px;margin:0 0 12px;">${T`Прийшов(-ла):`} <strong>${DECK[signifier.deckIdx].name}</strong>${signifier.reversed?t(' (перевернута)'):''}</p>`:''}
+    ${signifier?`<p style="text-align:center;color:var(--ink-soft);font-size:13px;margin:0 0 12px;">${T`Твоя енергія:`} <strong>${DECK[signifier.deckIdx].name}</strong>${signifier.reversed?t(' (перевернута)'):''}</p>`:''}
     ${bodyHTML}
     <div class="dactions">
       <button class="dclar" id="btnToggleMode">${mode==='structured'?t('Прочитати як оповідання'):t('До структурованого підсумку')}</button>
@@ -2798,7 +2798,7 @@ function renderHistPanel(){
     const names = h.nodes.filter(n=>n.parentId===null).map(n=>DECK[n.deckIdx].name).join(', ');
     return `<div class="histItem" data-idx="${idx}">
       <div class="hq">${h.question?('« '+h.question+' »'):t('Без питання')}</div>
-      <div class="hm">${h.signifier?t('Прийшов: ')+DECK[h.signifier.deckIdx].name+' · ':''}${label} · ${names}</div>
+      <div class="hm">${h.signifier?t('Енергія: ')+DECK[h.signifier.deckIdx].name+' · ':''}${label} · ${names}</div>
     </div>`;
   }).join('');
   histPanel.querySelectorAll('.histItem').forEach(it=>{
