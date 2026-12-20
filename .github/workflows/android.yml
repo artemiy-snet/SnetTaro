@@ -46,16 +46,21 @@ jobs:
       - name: Ключ підпису з секретів (якщо задано)
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
             echo "Підписую ключем із секретів"
+            # Перевірка, що ключ читається і має потрібний alias
+            keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storetype pkcs12 \
+              -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | grep -iE "alias|PrivateKeyEntry|Entry type"
           else
             echo "::warning::Секрет ANDROID_KEYSTORE_BASE64 не задано — APK підписано тестовим ключем із репозиторію"
           fi
 
-      - name: Зібрати APK
+      - name: Зібрати APK і AAB
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -67,13 +72,18 @@ jobs:
           [ -z "$ANDROID_KEY_ALIAS" ] && unset ANDROID_KEY_ALIAS
           [ -z "$ANDROID_KEY_PASSWORD" ] && unset ANDROID_KEY_PASSWORD
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.aab"
+          # Чим підписано (SHA-256 сертифіката — для звірки в Play Console)
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.apk" | grep -E "Owner|SHA256"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: SnetTaro-apk
-          path: SnetTaro-*.apk
+          name: SnetTaro-android
+          path: |
+            SnetTaro-*.apk
+            SnetTaro-*.aab
           if-no-files-found: error
 
       - name: Опублікувати реліз
@@ -83,5 +93,9 @@ jobs:
           name: SnetTaro для Android 1.0.${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (тестова)' || '' }}
           prerelease: ${{ github.ref != 'refs/heads/main' }}
           target_commitish: ${{ github.sha }}
-          body: Встановлення — скачай APK нижче на телефон і відкрий його.
-          files: SnetTaro-*.apk
+          body: |
+            **APK** — для встановлення на телефон: скачай і відкрий.
+            **AAB** — для завантаження в Google Play Console (Випуск → Створити новий випуск).
+          files: |
+            SnetTaro-*.apk
+            SnetTaro-*.aab

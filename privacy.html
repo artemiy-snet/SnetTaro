@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnetTaro — Політика конфіденційності · Privacy Policy · Datenschutzerklärung</title>
+<meta name="theme-color" content="#120f1c">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--bg:#120f1c;--card:#1b1630;--ink:#e6def5;--soft:#b8afd0;--gold:#d8b46a;--line:#362c52;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  main{max-width:760px;margin:0 auto;padding:24px 18px 60px;}
+  h1{font-family:Georgia,serif;color:var(--gold);font-size:26px;margin:8px 0 4px;}
+  h2{font-size:18px;color:var(--gold);margin:28px 0 8px;}
+  p,li{color:var(--ink);} .muted{color:var(--soft);font-size:14px;}
+  ul{padding-left:22px;} li{margin:4px 0;}
+  a{color:var(--gold);}
+  .tabs{display:flex;gap:8px;margin:10px 0 18px;}
+  .tabs button{background:none;border:1px solid var(--line);color:var(--soft);border-radius:16px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;}
+  .tabs button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);}
+  section[lang]{display:none;} section[lang].on{display:block;}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0;}
+</style>
+</head>
+<body>
+<main>
+<div class="tabs" role="group" aria-label="Language">
+  <button data-l="uk">Українська</button><button data-l="en">English</button><button data-l="de">Deutsch</button>
+</div>
+
+<!-- ===================== УКРАЇНСЬКА ===================== -->
+<section lang="uk">
+<h1>Політика конфіденційності SnetTaro</h1>
+<p class="muted">Набуває чинності: 20 грудня 2026 р. · Застосунок: SnetTaro (веб-версія та застосунок для Android) · Розробник: artemiy-snet</p>
+
+<div class="box">Коротко: у SnetTaro немає облікових записів і власного сервера. Усе, що ви вводите, зберігається лише на вашому пристрої. Дані покидають пристрій тільки тоді, коли ви самі вмикаєте ШІ-аналіз зі своїм ключем Anthropic, а також для анонімного підрахунку відвідувань.</div>
+
+<h2>1. Що зберігається на вашому пристрої</h2>
+<ul>
+  <li><b>Профіль «Ти»</b> (необов'язково): ім'я, дата народження, знак зодіаку.</li>
+  <li><b>Ключ Anthropic API</b>, якщо ви його ввели, а також вибрана модель і стиль тлумачення.</li>
+  <li><b>Налаштування</b>: мова, голос, звук, музика, стиль читання.</li>
+  <li><b>Власні фото карт</b>, які ви обрали для оформлення колоди.</li>
+  <li><b>Завантажений нейронний голос</b> (якщо ви його завантажили).</li>
+</ul>
+<p>Ці дані зберігаються в сховищі браузера або застосунку (IndexedDB, localStorage, Cache Storage) і нікуди не надсилаються розробнику. Історія розкладів, нотатки й уточнення існують лише під час поточного сеансу.</p>
+
+<h2>2. ШІ-аналіз через Anthropic (лише за вашою дією)</h2>
+<p>Функції «Глибокий аналіз», розмова про розклад і «Правильні наголоси через ШІ» працюють, лише якщо ви ввели <b>власний</b> ключ Anthropic. Запит іде напряму з вашого пристрою до Anthropic (api.anthropic.com), минаючи розробника. Надсилається:</p>
+<ul>
+  <li>ваше питання, назви карт, їхні позиції та значення, ваші нотатки й уточнення, ваші повідомлення в розмові;</li>
+  <li>якщо профіль заповнено: ім'я, знак зодіаку, карта народження, карта року та числа нумерології (сама дата народження не надсилається);</li>
+  <li>для корекції наголосів: текст, який зачитується.</li>
+</ul>
+<p>Ці дані обробляє Anthropic згідно зі своєю політикою конфіденційності: <a href="https://www.anthropic.com/legal/privacy" rel="noopener">anthropic.com/legal/privacy</a>. Використання оплачується з вашого облікового запису Anthropic. Ключ можна будь-коли видалити кнопкою «Видалити ключ» у налаштуваннях ШІ.</p>
+
+<h2>3. Анонімна статистика відвідувань</h2>
+<p>Ми використовуємо <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>, щоб рахувати кількість відкриттів. GoatCounter не використовує файли cookie, не відстежує вас між сайтами й не зберігає IP-адресу. Він отримує адресу сторінки, джерело переходу, розмір екрана, тип браузера чи пристрою та приблизну країну.</p>
+
+<h2>4. Інші мережеві запити</h2>
+<ul>
+  <li><b>Хостинг</b>: сайт розміщено на GitHub Pages. GitHub може вести технічні журнали запитів, зокрема з IP-адресою (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">політика GitHub</a>).</li>
+  <li><b>Нейронний голос</b>: лише якщо ви натиснете «Завантажити голос», файли моделі завантажуються з Hugging Face і jsDelivr. Ці сервіси бачать звичайні дані запиту, як-от IP-адресу.</li>
+</ul>
+
+<h2>5. Дозволи та датчики</h2>
+<ul>
+  <li><b>Мікрофон</b>: лише коли ви натискаєте 🎤 у розмові з ШІ. Розпізнавання мовлення виконує служба вашого пристрою чи браузера (наприклад, Google). SnetTaro аудіо не зберігає й не надсилає.</li>
+  <li><b>Датчик руху</b>: для тасування струшуванням телефону. Обробляється лише на пристрої.</li>
+  <li><b>Фото</b>: лише ті зображення, які ви самі обрали для карт. Вони лишаються на пристрої.</li>
+</ul>
+
+<h2>6. Чого ми не робимо</h2>
+<ul>
+  <li>Не продаємо й не передаємо ваші дані третім особам, окрім описаних вище випадків, які ви самі ініціюєте.</li>
+  <li>Не показуємо рекламу й не використовуємо рекламні ідентифікатори.</li>
+  <li>Не створюємо профілів користувачів на сервері.</li>
+</ul>
+
+<h2>7. Як видалити дані</h2>
+<p>Усі дані зберігаються на вашому пристрої. Видалити їх можна так: очистити дані сайту в браузері; або в Android відкрити «Налаштування → Застосунки → SnetTaro → Пам'ять → Очистити дані»; або видалити застосунок. Ключ Anthropic видаляється кнопкою «Видалити ключ», завантажений голос — кнопкою «Видалити голос».</p>
+
+<h2>8. Діти</h2>
+<p>SnetTaro не призначений для дітей до 13 років і свідомо не збирає їхніх даних. Режим «Для дітей» — це стиль мовлення ШІ для дорослих, які читають розклад разом із дитиною.</p>
+
+<h2>9. Застереження</h2>
+<p>Тлумачення в SnetTaro — інструмент для саморефлексії та роботи з архетипами, а не передбачення майбутнього і не заміна медичної, психологічної, юридичної чи фінансової допомоги. Тексти ШІ генеруються автоматично й можуть бути неточними. Під кожною відповіддю ШІ є кнопка «⚑ Поскаржитися»: вона відкриває лист на нашу пошту з фрагментом відповіді, і ви самі вирішуєте, чи надсилати його.</p>
+
+<h2>10. Зміни та контакти</h2>
+<p>Якщо політика зміниться, оновлена версія з'явиться на цій сторінці з новою датою. Питання щодо конфіденційності, скарги на відповіді ШІ та запити щодо даних: <a href="mailto:snettaro.support@gmail.com">snettaro.support@gmail.com</a> або <a href="https://github.com/artemiy-snet/SnetTaro/issues" rel="noopener">github.com/artemiy-snet/SnetTaro/issues</a>.</p>
+</section>
+
+<!-- ===================== ENGLISH ===================== -->
+<section lang="en">
+<h1>SnetTaro Privacy Policy</h1>
+<p class="muted">Effective date: 20 December 2026 · App: SnetTaro (web version and Android app) · Developer: artemiy-snet</p>
+
+<div class="box">In short: SnetTaro has no accounts and no server of its own. Everything you enter stays on your device. Data leaves the device only when you choose to use AI analysis with your own Anthropic key, and for anonymous visit counting.</div>
+
+<h2>1. What is stored on your device</h2>
+<ul>
+  <li><b>“You” profile</b> (optional): name, date of birth, zodiac sign.</li>
+  <li><b>Anthropic API key</b>, if you enter one, plus the chosen model and reading style.</li>
+  <li><b>Settings</b>: language, voice, sound, music, reading style.</li>
+  <li><b>Your own card photos</b> chosen to customise the deck.</li>
+  <li><b>The downloaded neural voice</b> (if you downloaded it).</li>
+</ul>
+<p>This data is kept in browser/app storage (IndexedDB, localStorage, Cache Storage) and is never sent to the developer. Reading history, notes and clarifications exist only during the current session.</p>
+
+<h2>2. AI analysis via Anthropic (only when you act)</h2>
+<p>“Deep analysis”, the conversation about a spread and “Correct stress via AI” work only if you enter <b>your own</b> Anthropic key. Requests go directly from your device to Anthropic (api.anthropic.com), never through the developer. What is sent:</p>
+<ul>
+  <li>your question, the card names, positions and meanings, your notes and clarifications, and your messages in the conversation;</li>
+  <li>if the profile is filled in: name, zodiac sign, birth card, year card and numerology numbers (the date of birth itself is not sent);</li>
+  <li>for stress correction: the text being read aloud.</li>
+</ul>
+<p>Anthropic processes this data under its own privacy policy: <a href="https://www.anthropic.com/legal/privacy" rel="noopener">anthropic.com/legal/privacy</a>. Usage is billed to your Anthropic account. You can remove the key at any time with “Remove key” in the AI settings.</p>
+
+<h2>3. Anonymous visit statistics</h2>
+<p>We use <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a> to count how often the app is opened. GoatCounter uses no cookies, does not track you across sites and does not store your IP address. It receives the page address, referrer, screen size, browser/device type and approximate country.</p>
+
+<h2>4. Other network requests</h2>
+<ul>
+  <li><b>Hosting</b>: the site is hosted on GitHub Pages. GitHub may keep technical request logs, including IP addresses (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub's policy</a>).</li>
+  <li><b>Neural voice</b>: only if you tap “Download the voice”, model files are downloaded from Hugging Face and jsDelivr. These services see ordinary request data such as your IP address.</li>
+</ul>
+
+<h2>5. Permissions and sensors</h2>
+<ul>
+  <li><b>Microphone</b>: only when you tap 🎤 in the AI conversation. Speech recognition is performed by your device's or browser's service (for example, Google). SnetTaro does not store or send audio.</li>
+  <li><b>Motion sensor</b>: for shuffling by shaking the phone. Processed on the device only.</li>
+  <li><b>Photos</b>: only images you choose for cards. They stay on the device.</li>
+</ul>
+
+<h2>6. What we don't do</h2>
+<ul>
+  <li>We do not sell or share your data with third parties, other than the user-initiated cases described above.</li>
+  <li>We show no ads and use no advertising identifiers.</li>
+  <li>We do not build user profiles on any server.</li>
+</ul>
+
+<h2>7. Deleting your data</h2>
+<p>All data is stored on your device. To delete it, clear the site data in your browser, or on Android open Settings → Apps → SnetTaro → Storage → Clear data, or uninstall the app. The Anthropic key is removed with “Remove key”, the downloaded voice with “Delete the voice”.</p>
+
+<h2>8. Children</h2>
+<p>SnetTaro is not intended for children under 13 and does not knowingly collect their data. The “For kids” mode is an AI speaking style for adults reading a spread together with a child.</p>
+
+<h2>9. Disclaimer</h2>
+<p>Interpretations in SnetTaro are a tool for self-reflection and working with archetypes, not a prediction of the future, and not a substitute for medical, psychological, legal or financial advice. AI texts are generated automatically and may be inaccurate. Under every AI answer there is a “⚑ Report” button: it opens an email to us with an excerpt of the answer, and you decide whether to send it.</p>
+
+<h2>10. Changes and contact</h2>
+<p>If this policy changes, the updated version will appear on this page with a new date. Privacy questions, reports about AI answers and data requests: <a href="mailto:snettaro.support@gmail.com">snettaro.support@gmail.com</a> or <a href="https://github.com/artemiy-snet/SnetTaro/issues" rel="noopener">github.com/artemiy-snet/SnetTaro/issues</a>.</p>
+</section>
+
+<!-- ===================== DEUTSCH ===================== -->
+<section lang="de">
+<h1>Datenschutzerklärung für SnetTaro</h1>
+<p class="muted">Gültig ab: 20. Dezember 2026 · App: SnetTaro (Webversion und Android-App) · Entwickler: artemiy-snet</p>
+
+<div class="box">Kurz gesagt: SnetTaro hat keine Benutzerkonten und keinen eigenen Server. Alles, was du eingibst, bleibt auf deinem Gerät. Daten verlassen das Gerät nur, wenn du selbst die KI-Analyse mit deinem eigenen Anthropic-Schlüssel nutzt, sowie für eine anonyme Besucherzählung.</div>
+
+<h2>1. Was auf deinem Gerät gespeichert wird</h2>
+<ul>
+  <li><b>Profil „Du“</b> (optional): Name, Geburtsdatum, Sternzeichen.</li>
+  <li><b>Anthropic-API-Schlüssel</b>, falls du ihn eingibst, sowie das gewählte Modell und der Deutungsstil.</li>
+  <li><b>Einstellungen</b>: Sprache, Stimme, Klang, Musik, Lesestil.</li>
+  <li><b>Eigene Kartenfotos</b>, die du für die Gestaltung des Decks gewählt hast.</li>
+  <li><b>Die heruntergeladene neuronale Stimme</b> (falls heruntergeladen).</li>
+</ul>
+<p>Diese Daten liegen im Speicher des Browsers bzw. der App (IndexedDB, localStorage, Cache Storage) und werden nie an den Entwickler übertragen. Verlauf, Notizen und Präzisierungen existieren nur während der aktuellen Sitzung.</p>
+
+<h2>2. KI-Analyse über Anthropic (nur auf deine Aktion hin)</h2>
+<p>„Tiefenanalyse“, das Gespräch über die Legung und „Richtige Betonung per KI“ funktionieren nur, wenn du <b>deinen eigenen</b> Anthropic-Schlüssel eingibst. Anfragen gehen direkt von deinem Gerät an Anthropic (api.anthropic.com), nie über den Entwickler. Übertragen werden:</p>
+<ul>
+  <li>deine Frage, Kartennamen, Positionen und Bedeutungen, deine Notizen und Präzisierungen sowie deine Nachrichten im Gespräch;</li>
+  <li>falls das Profil ausgefüllt ist: Name, Sternzeichen, Geburtskarte, Jahreskarte und Zahlen der Numerologie (das Geburtsdatum selbst wird nicht übertragen);</li>
+  <li>für die Betonungskorrektur: der vorgelesene Text.</li>
+</ul>
+<p>Anthropic verarbeitet diese Daten gemäß seiner eigenen Datenschutzerklärung: <a href="https://www.anthropic.com/legal/privacy" rel="noopener">anthropic.com/legal/privacy</a>. Die Nutzung wird über dein Anthropic-Konto abgerechnet. Den Schlüssel kannst du jederzeit mit „Schlüssel entfernen“ in den KI-Einstellungen löschen.</p>
+
+<h2>3. Anonyme Besucherstatistik</h2>
+<p>Wir nutzen <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>, um zu zählen, wie oft die App geöffnet wird. GoatCounter verwendet keine Cookies, verfolgt dich nicht über Websites hinweg und speichert keine IP-Adressen. Übermittelt werden Seitenadresse, Referrer, Bildschirmgröße, Browser-/Gerätetyp und das ungefähre Land.</p>
+
+<h2>4. Weitere Netzwerkanfragen</h2>
+<ul>
+  <li><b>Hosting</b>: Die Website wird auf GitHub Pages gehostet. GitHub kann technische Zugriffsprotokolle einschließlich IP-Adressen führen (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutz bei GitHub</a>).</li>
+  <li><b>Neuronale Stimme</b>: Nur wenn du auf „Stimme herunterladen“ tippst, werden Modelldateien von Hugging Face und jsDelivr geladen. Diese Dienste sehen übliche Anfragedaten wie die IP-Adresse.</li>
+</ul>
+
+<h2>5. Berechtigungen und Sensoren</h2>
+<ul>
+  <li><b>Mikrofon</b>: nur wenn du im KI-Gespräch auf 🎤 tippst. Die Spracherkennung übernimmt der Dienst deines Geräts bzw. Browsers (zum Beispiel Google). SnetTaro speichert oder überträgt keine Audiodaten.</li>
+  <li><b>Bewegungssensor</b>: zum Mischen durch Schütteln des Handys. Die Verarbeitung erfolgt nur auf dem Gerät.</li>
+  <li><b>Fotos</b>: nur Bilder, die du selbst für Karten auswählst. Sie bleiben auf dem Gerät.</li>
+</ul>
+
+<h2>6. Was wir nicht tun</h2>
+<ul>
+  <li>Wir verkaufen deine Daten nicht und geben sie nicht an Dritte weiter, außer in den oben beschriebenen, von dir ausgelösten Fällen.</li>
+  <li>Wir zeigen keine Werbung und nutzen keine Werbe-IDs.</li>
+  <li>Wir legen keine Nutzerprofile auf einem Server an.</li>
+</ul>
+
+<h2>7. Daten löschen</h2>
+<p>Alle Daten liegen auf deinem Gerät. Zum Löschen: Websitedaten im Browser löschen, oder unter Android Einstellungen → Apps → SnetTaro → Speicher → Daten löschen, oder die App deinstallieren. Den Anthropic-Schlüssel entfernst du mit „Schlüssel entfernen“, die heruntergeladene Stimme mit „Stimme löschen“.</p>
+
+<h2>8. Kinder</h2>
+<p>SnetTaro richtet sich nicht an Kinder unter 13 Jahren und erhebt wissentlich keine Daten von ihnen. Der Modus „Für Kinder“ ist ein Sprechstil der KI für Erwachsene, die eine Legung gemeinsam mit einem Kind lesen.</p>
+
+<h2>9. Hinweis</h2>
+<p>Die Deutungen in SnetTaro sind ein Werkzeug zur Selbstreflexion und zur Arbeit mit Archetypen, keine Vorhersage der Zukunft und kein Ersatz für medizinische, psychologische, rechtliche oder finanzielle Beratung. KI-Texte werden automatisch erzeugt und können ungenau sein. Unter jeder KI-Antwort gibt es die Schaltfläche „⚑ Melden“: Sie öffnet eine E-Mail an uns mit einem Ausschnitt der Antwort, und du entscheidest selbst, ob du sie sendest.</p>
+
+<h2>10. Änderungen und Kontakt</h2>
+<p>Ändert sich diese Erklärung, erscheint die neue Fassung mit neuem Datum auf dieser Seite. Fragen zum Datenschutz, Meldungen zu KI-Antworten und Anfragen zu Daten: <a href="mailto:snettaro.support@gmail.com">snettaro.support@gmail.com</a> oder <a href="https://github.com/artemiy-snet/SnetTaro/issues" rel="noopener">github.com/artemiy-snet/SnetTaro/issues</a>.</p>
+</section>
+</main>
+<script>
+(function(){
+  var SUP=['uk','en','de'], l=null;
+  var q=/[?&]lang=([a-z]{2})/.exec(location.search); if(q&&SUP.indexOf(q[1])>=0) l=q[1];
+  if(!l){ try{ l=localStorage.getItem('snettaro-lang'); }catch(e){} }
+  if(!l||SUP.indexOf(l)<0){ var n=(navigator.languages||[navigator.language||'']).map(function(x){return String(x).slice(0,2).toLowerCase();}); l=n.indexOf('uk')>=0?'uk':(n[0]==='de'?'de':'en'); }
+  function show(x){ document.documentElement.lang=x; document.querySelectorAll('section[lang]').forEach(function(s){ s.classList.toggle('on', s.lang===x); }); document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.l===x); }); }
+  document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.l); }); });
+  show(l);
+})();
+</script>
+</body>
+</html>

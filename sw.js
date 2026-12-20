@@ -1,11 +1,14 @@
-const CACHE_NAME = 'tarot-veer-v21';
+const CACHE_NAME = 'tarot-veer-v27';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-512-maskable.png'
+  './icon-512-maskable.png',
+  './i18n/en.js',
+  './i18n/de.js',
+  './privacy.html'
 ];
 /* Кеш нейронного голосу (piper-*) не чіпаємо при оновленні версії —
    інакше користувач щоразу заново качав би ~105 МБ. */

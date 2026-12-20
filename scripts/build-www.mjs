@@ -9,11 +9,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'www');
 
 const FILES = [
-  'index.html', 'manifest.json',
+  'index.html', 'manifest.json', 'privacy.html',
   'icon-192.png', 'icon-512.png', 'icon-512-maskable.png',
   'spread-music.mp3', 'spread-music-2.mp3',
 ];
-const DIRS = ['cards', 'stress'];
+const DIRS = ['cards', 'stress', 'i18n'];
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
