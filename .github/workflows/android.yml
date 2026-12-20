@@ -76,7 +76,9 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.apk"
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.aab"
           # Чим підписано (SHA-256 сертифіката — для звірки в Play Console)
-          keytool -printcert -jarfile "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.apk" | grep -E "Owner|SHA256"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          "$APKSIGNER" verify --print-certs "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.apk" | grep -E "DN:|SHA-256"
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/SnetTaro-1.0.${GITHUB_RUN_NUMBER}.aab" | grep -E "Owner|SHA256"
 
       - uses: actions/upload-artifact@v5
         with:
