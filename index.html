@@ -3376,6 +3376,102 @@ detail.addEventListener('click', e=>{
     color:#f1e2bb;border:1px solid rgba(201,162,75,.55);background:rgba(201,162,75,.08);}
 </style>
 <script>
+/* ---------- Словник наголосів (lang-uk, «Словники України», 2,8 млн словоформ) ----------
+   Ставить наголоси офлайн у всіх однозначних словах. Для омографів (за́мок / замо́к)
+   і слів, яких немає в словнику, бере варіант від ШІ, якщо він є.
+   Формат файлу описано в scripts/build-stress-dict.py. */
+(function(){
+const ACUTE = String.fromCharCode(0x301);
+const VOW = 'аеєиіїоуюя';
+const URL_DAT = 'stress/uk-stress.dat';
+let data=null, starts=null, firsts=null, loadP=null;
+
+function load(){
+  if(loadP) return loadP;
+  loadP = (async()=>{
+    if(typeof DecompressionStream==='undefined') throw new Error('no DecompressionStream');
+    const res = await fetch(URL_DAT);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const stream = res.body.pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream());
+    const parts=[]; const rd=stream.getReader();
+    for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); }
+    const s = parts.join('');
+    // кожен 64-й рядок починається з повного слова — збираємо індекс блоків
+    const st=[0], fw=[];
+    let pos=0, n=0;
+    for(;;){ const nl=s.indexOf('\n',pos); if(nl<0) break; n++; pos=nl+1; if(n%64===0) st.push(pos); }
+    for(const o of st){ const nl=s.indexOf('\n',o); const line=s.slice(o, nl<0?s.length:nl); fw.push(line.slice(1).replace(/[0-9|+]+$/,'')); }
+    data=s; starts=st; firsts=fw;
+  })();
+  loadP.catch(e=>{ console.warn('Словник наголосів:', e); });
+  return loadP;
+}
+
+function lookup(w){
+  if(!data) return null;
+  let lo=0, hi=firsts.length-1;
+  while(lo<hi){ const mid=(lo+hi+1)>>1; if(firsts[mid]<=w) lo=mid; else hi=mid-1; }
+  let pos=starts[lo], prev='';
+  const end = lo+1<starts.length ? starts[lo+1] : data.length;
+  while(pos<end){
+    let nl=data.indexOf('\n',pos); if(nl<0||nl>end) nl=end;
+    const line=data.slice(pos, nl);
+    const c=line.charCodeAt(0); const p = c>=0x41 ? c-0x41+10 : c-0x30;
+    const m=line.match(/[0-9|+]+$/); const rest=line.slice(1, line.length-(m?m[0].length:0));
+    const word=prev.slice(0,p)+rest;
+    if(word===w) return m ? m[0].split('|').map(v=>v.split('+').map(Number)) : null;
+    if(word>w) return null;
+    prev=word; pos=nl+1;
+  }
+  return null;
+}
+
+const norm = t => t.normalize('NFC').toLowerCase().replace(/[’ʼ‘`]/g,"'");
+const plainOf = t => t.split(ACUTE).join('');
+function vowelCount(t){ let k=0; for(const ch of t.toLowerCase()) if(VOW.includes(ch)) k++; return k; }
+function stressPositions(t){ const r=[]; let k=0; for(const ch of t){ if(VOW.includes(ch.toLowerCase())) k++; else if(ch===ACUTE) r.push(k); } return r; }
+function putStress(word, n){ // наголос після n-ї голосної
+  let k=0, out='';
+  for(const ch of word){ out+=ch; if(VOW.includes(ch.toLowerCase())){ k++; if(k===n) out+=ACUTE; } }
+  return out;
+}
+const sameArr=(a,b)=>a.length===b.length && a.every((x,i)=>x===b[i]);
+
+/* наголос для одного слова: hint — те саме слово з наголосом від ШІ (або null) */
+function stressWord(word, hint){
+  const plain=plainOf(word);
+  if(vowelCount(plain)<2) return plain;
+  const key=norm(plain);
+  const vars=lookup(key);
+  const hintPos = hint && plainOf(hint)===plain ? stressPositions(hint) : null;
+  if(vars){
+    if(vars.length===1) return putStress(plain, vars[0][0]);
+    // омограф: довіряємо ШІ, якщо його варіант є серед словникових
+    if(hintPos && hintPos.length && vars.some(v=>v.includes(hintPos[0]))) return putStress(plain, hintPos[0]);
+    return plain; // без підказки хай модель вирішує сама
+  }
+  if(key.includes('-')){
+    const hp = hint && plainOf(hint)===plain ? hint.split('-') : [];
+    return plain.split('-').map((part,i)=>stressWord(part, hp[i]||null)).join('-');
+  }
+  return hintPos && hintPos.length ? hint : plain;
+}
+
+const WORD_RE = /[\p{L}'’ʼ\u0301]+(?:-[\p{L}'’ʼ\u0301]+)*/gu;
+/* text — речення без наголосів; ai — те саме речення з наголосами від ШІ (або null) */
+function stressText(text, ai){
+  if(!data) return ai || null;
+  let hints=null;
+  if(ai){ const a=ai.match(WORD_RE)||[], b=plainOf(text).match(WORD_RE)||[];
+    if(a.length===b.length && a.every((w,i)=>plainOf(w)===b[i])) hints=a; }
+  let i=0;
+  return plainOf(text).replace(WORD_RE, w=>stressWord(w, hints?hints[i++]:null));
+}
+
+window.StressDict = { load, lookup, stressText, get ready(){ return !!data; } };
+})();
+</script>
+<script>
 (function(){
 /* ---------- налаштування озвучки (кеш у пам'яті) ---------- */
 const TTS = { engine:'auto', music:true, musicVol:0.5, mode:'default', stress:true };
@@ -3640,6 +3736,12 @@ async function stressLines(lines){
   }catch(e){ clearTimeout(to); return null; }
 }
 function stressPlan(segs){
+  // Словник наголосів ставить однозначні наголоси; ШІ (якщо ввімкнено) — омографи й незнайомі слова
+  const ai = stressPlanAI(segs);
+  const dict = window.StressDict ? StressDict.load().then(()=>true, ()=>false) : Promise.resolve(false);
+  return segs.map((sg,k)=> Promise.all([dict, ai[k]]).then(([ok,a])=> ok ? StressDict.stressText(sg.text, a) : a));
+}
+function stressPlanAI(segs){
   // групи ~350 символів, запити паралельно — перша група приходить швидко
   if(!TTS.stress) return segs.map(()=>Promise.resolve(null));
   const res=new Array(segs.length); let g=[], len=0;
@@ -3828,7 +3930,7 @@ function injectSettings(){
     <div id="ttsStatus"></div>
     <div id="ttsBar"><i></i></div>
     <div class="ttsBtns"><button id="ttsDl">⬇ Завантажити голос</button><button id="ttsTest">▶ Прослухати</button></div>
-    <div class="ttsRow"><input type="checkbox" id="ttsStress"><label for="ttsStress">Правильні наголоси через ШІ (потрібен ключ, копійки)</label></div>
+    <div class="ttsRow"><input type="checkbox" id="ttsStress"><label for="ttsStress">Уточнювати наголоси через ШІ — омографи й рідкісні слова (потрібен ключ, копійки). Решту ставить вбудований словник</label></div>
     <div class="ttsRow"><input type="checkbox" id="ttsMusic"><label for="ttsMusic">Фонова мелодія під час читання</label></div>
     <div class="ttsRow"><span>🎵</span><input type="range" id="ttsVol" min="0" max="1" step="0.05"><span id="ttsVolV"></span></div>`;
   grid.insertAdjacentElement('afterend', box);
@@ -3843,7 +3945,7 @@ function injectSettings(){
     bar.style.display='none'; dl.disabled=false;
     if(Piper.state==='error'){ st.innerHTML='Не вдалося завантажити голос: '+escapeHtml(Piper.err||'')+'. Перевір інтернет і спробуй ще.'; dl.textContent='↻ Спробувати ще'; return; }
     const cached = Piper.state==='ready' || await Piper.isCached();
-    if(cached){ st.innerHTML='<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, наголоси розставляє ШІ.'; dl.textContent='🗑 Видалити голос'; dl.dataset.act='rm'; }
+    if(cached){ st.innerHTML='<b>Голос завантажено</b> — працює на телефоні, навіть офлайн. Паузи за пунктуацією, манера під голос тлумачення, наголоси — зі словника «Словників України».'; dl.textContent='🗑 Видалити голос'; dl.dataset.act='rm'; }
     else { st.innerHTML='Безкоштовний нейронний голос Piper (українські голоси Тетяна, Лада, Микита). Потрібно <b>один раз</b> завантажити ≈90 МБ — краще через Wi-Fi.'; dl.textContent='⬇ Завантажити голос'; dl.dataset.act='dl'; }
   };
   Piper.listeners.add(paint); paint();

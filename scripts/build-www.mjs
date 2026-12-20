@@ -13,7 +13,7 @@ const FILES = [
   'icon-192.png', 'icon-512.png', 'icon-512-maskable.png',
   'spread-music.mp3', 'spread-music-2.mp3',
 ];
-const DIRS = ['cards'];
+const DIRS = ['cards', 'stress'];
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
