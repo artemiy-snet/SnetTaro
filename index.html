@@ -1878,6 +1878,23 @@ function wrapWordsForHighlight(text){
   return out;
 }
 
+/* Скарга на відповідь ШІ (вимога Google Play щодо ШІ-контенту): відкриває лист на пошту підтримки
+   з розкладом і фрагментом відповіді. Людина бачить лист і сама вирішує, чи надсилати. */
+const SUPPORT_EMAIL = 'snettaro.support@gmail.com';
+async function reportAIMessage(i){
+  const m = aiChatHistory[i]; if(!m) return;
+  let mode=''; try{ mode = await idbGetSetting('aiMode') || 'default'; }catch(e){}
+  const meta = SPREAD_META.find(x=>x[0]===spreadType);
+  const cards = mainNodes().map(n=>DECK[n.deckIdx].name+(n.reversed?t(', перев.'):'')).join('; ');
+  const excerpt = String(m.content||'').slice(0,700) + (String(m.content||'').length>700?' […]':'');
+  const body = t('Що не так із цією відповіддю? Опишіть, будь ласка:') + '\n\n\n---\n'
+    + t('Розклад: ') + (meta?meta[1]:'') + '\n'
+    + t('Карти: ') + cards + '\n'
+    + 'AI mode: ' + mode + ' · lang: ' + (window.LANG||'uk') + '\n\n'
+    + t('Фрагмент відповіді:') + '\n' + excerpt;
+  location.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent(t('SnetTaro: скарга на відповідь ШІ')) + '&body=' + encodeURIComponent(body);
+}
+
 function renderChatUI(loading){
   const bubbles = aiChatHistory.map((m,i)=>{
     if(m.hidden) return '';
@@ -1891,6 +1908,7 @@ function renderChatUI(loading){
         ${!isUser?`<div style="display:flex;gap:6px;margin-top:4px;">
           <button class="speakBtn" data-i="${i}" style="background:none;border:1px solid var(--gold-dim);color:var(--gold-dim);font-size:11px;border-radius:10px;padding:4px 9px;cursor:pointer;">${isReading?t('⏸ Читає…'):t('🔊 Озвучити')}</button>
           <button class="copyBtn" data-i="${i}" style="background:none;border:1px solid var(--gold-dim);color:var(--gold-dim);font-size:11px;border-radius:10px;padding:4px 9px;cursor:pointer;">${T`📋 Копіювати`}</button>
+          <button class="reportBtn" data-i="${i}" title="${T`Поскаржитися на цю відповідь ШІ`}" style="background:none;border:1px solid #c9b9b0;color:#8f6a5e;font-size:11px;border-radius:10px;padding:4px 9px;cursor:pointer;">${T`⚑ Поскаржитися`}</button>
         </div>`:''}
       </div>
     </div>`;
@@ -1917,6 +1935,9 @@ function renderChatUI(loading){
       if(currentSpeakMsgIndex===i){ ttsCancelledByUser=true; (window.ttsStopAll?ttsStopAll():window.speechSynthesis.cancel()); currentSpeakMsgIndex=null; renderChatUI(false); }
       else speakMessage(i);
     });
+  });
+  detail.querySelectorAll('.reportBtn').forEach(b=>{
+    b.addEventListener('click', ()=>reportAIMessage(parseInt(b.dataset.i,10)));
   });
   detail.querySelectorAll('.copyBtn').forEach(b=>{
     b.addEventListener('click', ()=>{

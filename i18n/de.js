@@ -1793,5 +1793,12 @@ window.SNET_I18N={lang:"de",s:{
 "k1hfeq8z": "🤖 Für Android herunterladen (APK, 54 MB)",
 "k1rp03v8": "Öffne die Datei nach dem Herunterladen und erlaube die Installation aus dieser Quelle.",
 "k1reu5d2": "Alle Versionen",
-"k1crnapd": "Datenschutzerklärung"
+"k1crnapd": "Datenschutzerklärung",
+"k1mvwdh5": "Diese KI-Antwort melden",
+"kgsc4x2": "⚑ Melden",
+"kngi562": "Was stimmt mit dieser Antwort nicht? Bitte beschreibe es:",
+"k14p7kst": "Legung: ",
+"k1wwz8x1": "Karten: ",
+"k1pv2yfv": "Ausschnitt der Antwort:",
+"kif19yl": "SnetTaro: Meldung einer KI-Antwort"
 }};

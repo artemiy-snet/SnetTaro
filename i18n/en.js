@@ -1793,5 +1793,12 @@ window.SNET_I18N={lang:"en",s:{
 "k1hfeq8z": "🤖 Download for Android (APK, 54 MB)",
 "k1rp03v8": "After downloading, open the file and allow installation from this source.",
 "k1reu5d2": "All versions",
-"k1crnapd": "Privacy Policy"
+"k1crnapd": "Privacy Policy",
+"k1mvwdh5": "Report this AI answer",
+"kgsc4x2": "⚑ Report",
+"kngi562": "What is wrong with this answer? Please describe:",
+"k14p7kst": "Spread: ",
+"k1wwz8x1": "Cards: ",
+"k1pv2yfv": "Answer excerpt:",
+"kif19yl": "SnetTaro: report on an AI answer"
 }};
