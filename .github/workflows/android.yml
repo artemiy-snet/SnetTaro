@@ -32,7 +32,8 @@ jobs:
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-37" > /dev/null
+          "$SDKM" --list 2>/dev/null | grep -E "^\s*(platforms;android-3[6-9]|build-tools;3[6-9])" | sort -u || true
+          # Відсутні компоненти Gradle (AGP) докачає сам — ліцензії вже прийнято
 
       - uses: gradle/actions/setup-gradle@v5
 
