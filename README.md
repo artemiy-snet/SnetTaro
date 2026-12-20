@@ -68,6 +68,22 @@
    iOS: кнопка «Поділитися» → **«На екран Домівки»**
 3. Готово — SnetTaro відкривається як звичайний застосунок, на весь екран, з іконкою
 
+## Android-застосунок (APK)
+
+Окрім PWA, SnetTaro збирається у справжній Android-застосунок на [Capacitor](https://capacitorjs.com/). Усі файли (карти, музика) лежать усередині APK, тож застосунок працює офлайн. Мікрофон і озвучування працюють через нативні служби Android.
+
+**Як отримати APK:** після кожного push GitHub Actions збирає APK (вкладка **Actions** → останній запуск «Android APK» → артефакт `SnetTaro-apk`). Збірки з гілки `main` також публікуються в **Releases**. Скачай APK на телефон і відкрий його; Android попросить дозволити встановлення з цього джерела.
+
+Як це влаштовано:
+- `scripts/build-www.mjs` копіює файли сайту в `www/` і лише туди додає `android-shim/native-shim.js`. Сам сайт у корені не змінюється
+- `android-shim/native-shim.js` у застосунку підміняє `speechSynthesis` і `SpeechRecognition` нативними плагінами, обробляє кнопку «Назад» і вимикає service worker
+- `android/` — нативний проєкт Android
+- `.github/workflows/android.yml` — збирання APK
+
+**Підпис.** Без секретів APK підписується тестовим ключем `android/app/snettaro-dev.keystore` з репозиторію, і цього досить для встановлення на свій телефон. Для власного ключа створи його через `keytool` і додай у Settings → Secrets → Actions секрети `ANDROID_KEYSTORE_BASE64` (вміст файлу в base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` і `ANDROID_KEY_PASSWORD`. Після зміни ключа старий застосунок треба видалити перед встановленням нового.
+
+Локально (потрібні Node 24+ і Android Studio): `npm ci && npm run sync && npx cap open android`.
+
 ## Технічно
 
 Статичний сайт, без бекенду й збірки:

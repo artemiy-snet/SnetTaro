@@ -1,0 +1,14 @@
+{
+  "appId": "com.snet.snettaro",
+  "appName": "SnetTaro",
+  "webDir": "www",
+  "backgroundColor": "#120f1c",
+  "android": {
+    "backgroundColor": "#120f1c"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
