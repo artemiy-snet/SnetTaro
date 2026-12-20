@@ -6,14 +6,14 @@
 
 ## 📲 Завантажити для Android
 
-**[⬇ SnetTaro 1.0.5 (APK, 54 МБ)](https://github.com/artemiy-snet/SnetTaro/releases/download/android-v1.0.5/SnetTaro-1.0.5.apk)** · [усі версії](https://github.com/artemiy-snet/SnetTaro/releases)
+**[⬇ SnetTaro для Android (APK, 54 МБ)](https://github.com/artemiy-snet/SnetTaro/releases/latest/download/SnetTaro.apk)** · [усі версії](https://github.com/artemiy-snet/SnetTaro/releases)
 
 Як встановити:
 1. Завантаж APK на телефон з Android 8.0 або новішим.
 2. Відкрий файл. Якщо Android попросить, дозволь браузеру встановлювати застосунки з невідомих джерел.
 3. Натисни «Встановити».
 
-Оновлення встановлюється поверх старої версії, без втрати даних.
+Оновлення встановлюється поверх старої версії, без втрати даних. Виняток — перехід з версій 1.0.5 і старших: вони підписані тестовим ключем, тож їх один раз треба видалити й поставити нову версію (API-ключ і налаштування доведеться ввести знову).
 
 ## Можливості
 
