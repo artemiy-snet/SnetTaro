@@ -1822,5 +1822,8 @@ window.SNET_I18N={lang:"en",s:{
 "k1uk19u1": "✨ Neural — {0} ({1})",
 "k1011618": "female",
 "kv32h7h": "male",
-"k15b4bt3": "Voice: <b>{0}</b>. "
+"k15b4bt3": "Voice: <b>{0}</b>. ",
+"k1r9b75u": "Palm",
+"ku10k4k": "Scanner",
+"knvhg2y": "Line atlas"
 }};

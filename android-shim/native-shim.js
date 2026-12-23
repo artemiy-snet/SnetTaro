@@ -248,6 +248,7 @@
   /* ================= Кнопка «Назад» на Android ================= */
   try {
     AppPlugin.addListener('backButton', function () {
+      if (window.PalmLayer && window.PalmLayer.shown) { window.PalmLayer.close(); return; }
       var full = document.getElementById('imgFullscreen');
       if (full && full.classList.contains('show')) { full.classList.remove('show'); return; }
       var ov = document.getElementById('overlay');

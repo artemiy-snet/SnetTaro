@@ -1822,5 +1822,8 @@ window.SNET_I18N={lang:"de",s:{
 "k1uk19u1": "✨ Neuronal — {0} ({1})",
 "k1011618": "weiblich",
 "kv32h7h": "männlich",
-"k15b4bt3": "Stimme: <b>{0}</b>. "
+"k15b4bt3": "Stimme: <b>{0}</b>. ",
+"k1r9b75u": "Hand",
+"ku10k4k": "Scanner",
+"knvhg2y": "Linienatlas"
 }};

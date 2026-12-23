@@ -1,0 +1,1404 @@
+{
+"lang": "en",
+"ui": {
+"title": "Atlas of palm lines",
+"sub": "{n} features, {c} chapters, three languages. Tap a line on the hand or pick a chapter.",
+"search": "Search: fork, island, Jupiter",
+"guide": "How to read",
+"mine": "My palm",
+"old": "Old tradition",
+"now": "For reflection",
+"ask": "Question",
+"have": "I have this",
+"had": "Added",
+"none": "Nothing found. Try another word.",
+"empty": "Nothing marked yet. Open a chapter and press \"I have this\" next to features you see on your hand.",
+"minehint": "Read the features together. Which theme repeats?",
+"copy": "Copy",
+"copied": "Copied",
+"nocopy": "The browser did not allow copying",
+"clear": "Clear",
+"sure": "Press again to erase",
+"src": "Sources",
+"err": "The text did not load.",
+"retry": "Try again",
+"scan": "Open the palm scanner",
+"found": "Found: {n}",
+"srcnote": "Old claims are retold in our own words. Predictions of death and illness are left out. The readings for reflection were written for SnetTaro and do not come from the old books.",
+"mod": "modern tradition"
+},
+"chapters": [
+{
+"id": "life",
+"name": "Life line",
+"intro": "The arc around the base of the thumb. Traditionally it stands for energy, support and rhythm, not for a number of years.",
+"items": [
+{
+"id": "l-wide",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 158,220 157,275 132,325",
+"name": "Wide arc",
+"look": "Swings far into the palm and leaves a broad area beside the thumb.",
+"old": "Cheiro: more bodily strength and warmth than a narrow arc.",
+"now": "You need movement and room. Shadow: taking on more than you can recover from.",
+"ask": "What fills me with energy now, and what only takes up space?"
+},
+{
+"id": "l-near",
+"src": "C",
+"shape": "L 74,122 98,136 116,178 121,235 110,302",
+"name": "Close arc",
+"look": "Hugs the base of the thumb.",
+"old": "Cheiro: a finer constitution with less physical reserve.",
+"now": "You guard your energy and value a small circle. Shadow: caution becomes a habit of saying no.",
+"ask": "What do I refuse out of habit rather than need?"
+},
+{
+"id": "l-short",
+"src": "MR",
+"shape": "L 74,118 106,126 130,163 141,212",
+"name": "Short line",
+"look": "Ends around the middle of the palm.",
+"old": "Even Markun, collecting the tradition, says a short line need not mean an early death. A 2019 study found no link with age.",
+"now": "You live in chapters and know how to restart. Shadow: finding it hard to lean on what you have done.",
+"ask": "Which chapter is over although I still keep the door open?"
+},
+{
+"id": "l-high",
+"src": "C",
+"shape": "L 84,84 112,118 140,165 154,222 150,280 130,325",
+"name": "High start",
+"look": "Begins nearer the mount of Jupiter, under the index finger.",
+"old": "Cheiro: more self-control, a life led by ambition.",
+"now": "You set a goal before you take a step. Shadow: not allowing yourself simply to be.",
+"ask": "Whose goal is this: mine, or one expected of me?"
+},
+{
+"id": "l-low",
+"src": "C",
+"shape": "L 62,150 98,152 128,185 142,232 138,285 122,325",
+"name": "Low start",
+"look": "Begins near lower Mars, closer to the thumb.",
+"old": "Cheiro: a hotter temper and less control over anger.",
+"now": "You react fast and honestly. Shadow: the quarrel starts before the thought.",
+"ask": "What exactly am I defending when I flare up?"
+},
+{
+"id": "l-joined",
+"src": "CP",
+"shape": "L 74,116 100,118 128,150 148,205 150,265 130,325;L 74,116 100,118 135,130 186,175",
+"name": "Joined to the head line",
+"look": "Both lines leave from one point.",
+"old": "Cheiro: sensitivity, caution, underrating oneself. The PMC \"Notes\": foresight.",
+"now": "You think before you leap. Shadow: waiting for a permission nobody has to give.",
+"ask": "Where am I ready but still asking for confirmation?"
+},
+{
+"id": "l-apart",
+"src": "CP",
+"shape": "L 72,134 102,140 132,180 146,235 134,320;L 76,100 118,108 168,132 220,160",
+"name": "Separate from the head line",
+"look": "There is a gap between the two starting points.",
+"old": "Cheiro: a narrow gap gives independence and quick judgement, a very wide one too little caution.",
+"now": "You decide for yourself early. Shadow: passing haste off as freedom.",
+"ask": "Which decision should wait until morning?"
+},
+{
+"id": "l-up",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 158,220 157,275 132,325;L 128,146 118,110 104,78;L 150,190 154,140 152,95",
+"name": "Rising branches",
+"look": "Short strokes leave the line towards the fingers.",
+"old": "Cheiro: moments of special effort. The direction shows where the effort goes.",
+"now": "You grow in bursts. Shadow: valuing only the burst, not the daily pace.",
+"ask": "Which recent effort of mine have I not acknowledged?"
+},
+{
+"id": "l-moon",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 154,215 148,275 128,325;L 154,215 178,255 208,295",
+"name": "Branch to the Moon",
+"look": "The line divides and one branch runs to the edge of the palm.",
+"old": "Cheiro: a life of change and travel.",
+"now": "Home is a direction for you, not an address. Shadow: leaving so as not to decide.",
+"ask": "Am I going towards something or away from it?"
+},
+{
+"id": "l-over",
+"src": "CM",
+"shape": "L 74,116 110,124 140,162 152,205;L 142,190 156,235 154,285 132,325",
+"name": "Overlapping break",
+"look": "One part ends while another has already begun beside it.",
+"old": "Cheiro: when the ends overlap, the line keeps its force. Old books tied breaks to illness.",
+"now": "A transition where the new began before the old was over. Shadow: living two lives at once.",
+"ask": "What has already begun that I have not named yet?"
+},
+{
+"id": "l-deep",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 158,220 157,275 132,325",
+"name": "Fine and deep",
+"look": "The line is narrow, clear, as if cut.",
+"old": "Cheiro: will and nervous stamina that hold better under strain than a broad shallow line.",
+"now": "You are steady when you know why. Shadow: not noticing tiredness.",
+"ask": "By what sign do I know it is time to stop?"
+}
+]
+},
+{
+"id": "head",
+"name": "Head line",
+"intro": "Crosses the middle of the palm. Traditionally it shows a style of thinking, not a level of intelligence. Cheiro held it to be the most important line.",
+"items": [
+{
+"id": "m-straight",
+"src": "C",
+"shape": "L 76,116 120,122 172,143 226,164",
+"name": "Straight",
+"look": "Crosses the palm almost level.",
+"old": "Cheiro: practicality, resolve, a mind for business.",
+"now": "You trust what can be checked. Shadow: dismissing a feeling that has no proof.",
+"ask": "Which feeling do I ignore because I cannot prove it?"
+},
+{
+"id": "m-gentle",
+"src": "C",
+"shape": "L 76,114 112,114 148,140 186,188",
+"name": "Gentle curve",
+"look": "Dips softly towards the mount of the Moon.",
+"old": "Cheiro: imagination that its owner controls.",
+"now": "You combine fact and image. Shadow: hesitating long between two good ways.",
+"ask": "What does reason say, and what does the picture in my mind say?"
+},
+{
+"id": "m-moon",
+"src": "C",
+"shape": "L 76,114 112,118 148,155 178,205 198,252",
+"name": "Deep curve",
+"look": "Falls far onto the mount of the Moon.",
+"old": "Cheiro: imagination takes the lead, work follows mood.",
+"now": "You think in stories and symbols. Shadow: imagination draws an anxious ending.",
+"ask": "Where is the fact here, and where the story I added?"
+},
+{
+"id": "m-short",
+"src": "M",
+"shape": "L 76,114 106,113 134,128 156,150",
+"name": "Short",
+"look": "Ends beneath the middle finger.",
+"old": "Markun reports the tradition: a short, deep line marks a narrow specialist.",
+"now": "You grasp the main point quickly. Shadow: the skipped detail comes back.",
+"ask": "Which one detail deserves a second check?"
+},
+{
+"id": "m-long",
+"src": "C",
+"shape": "L 76,114 125,118 185,142 252,172",
+"name": "Long, to the edge",
+"look": "Almost reaches the edge of the palm.",
+"old": "Cheiro: very strong will, able to hide nerves and stake all on duty.",
+"now": "You think things through. Shadow: the mind works on while the body asks for rest.",
+"ask": "Which thought may stay unfinished today?"
+},
+{
+"id": "m-fork",
+"src": "CM",
+"shape": "L 76,114 115,116 150,136;L 150,136 188,150 222,160;L 150,136 175,170 190,210",
+"name": "Forked end",
+"look": "The line splits into a straight and a sloping branch.",
+"old": "Cheiro: a double mind, practical and imaginative, so choices come harder. Markun: a small fork is diplomacy.",
+"now": "You see both sides. Shadow: understanding everyone except yourself.",
+"ask": "If I had one minute to decide, what would I choose?"
+},
+{
+"id": "m-jupiter",
+"src": "C",
+"shape": "L 90,82 116,106 160,134 215,162",
+"name": "Start under the index finger",
+"look": "Leaves the mount of Jupiter, above the life line.",
+"old": "Cheiro: one of the most brilliant marks, mind joined with ambition.",
+"now": "You see yourself as one who leads. Shadow: listening only to reply.",
+"ask": "Whom did I last hear out without an answer ready?"
+},
+{
+"id": "m-inside",
+"src": "C",
+"shape": "L 66,140 92,136 130,142 185,168",
+"name": "Start inside the life arc",
+"look": "Begins inside the arc, near lower Mars.",
+"old": "Cheiro: touchiness and irritability. A straight continuation shows self-command growing with the years.",
+"now": "You sense tension before others. Shadow: a trifle wounds like something big.",
+"ask": "What small thing stung me today, and what is it really about?"
+},
+{
+"id": "m-upend",
+"src": "C",
+"shape": "L 76,116 120,124 172,142 208,136 236,112",
+"name": "Rising end",
+"look": "The end climbs towards the mount of Mercury.",
+"old": "Cheiro: the wish to earn and own grows with the years.",
+"now": "You can turn a thought into benefit. Shadow: counting what has no price.",
+"ask": "What is valuable to me although it earns nothing?"
+},
+{
+"id": "m-dual",
+"src": "C",
+"shape": "L 76,116 112,116 150,140 188,184;L 92,100 140,112 190,132 228,148",
+"name": "Double",
+"look": "Two head lines run side by side.",
+"old": "Cheiro: a parallel sister line doubles the power of the main one.",
+"now": "You have two working modes. Shadow: living two roles and tiring of both.",
+"ask": "Where could my two roles meet?"
+},
+{
+"id": "m-wavy",
+"src": "C",
+"shape": "L 76,116 100,108 122,126 146,122 168,146 194,148 214,170",
+"name": "Wavy",
+"look": "The direction changes several times.",
+"old": "Cheiro: a wavy line shows uncertainty and lack of steadiness.",
+"now": "You change your mind flexibly. Shadow: another voice becomes the last argument.",
+"ask": "What did I think about this before I asked others?"
+}
+]
+},
+{
+"id": "heart",
+"name": "Heart line",
+"intro": "The upper line across the palm. It starts by the little finger. Traditionally it shows how a person loves and speaks of feelings. Older authors read it in the opposite direction.",
+"items": [
+{
+"id": "h-jupiter",
+"src": "C",
+"shape": "L 248,150 205,142 165,118 130,90 98,68",
+"name": "To the centre of Jupiter",
+"look": "Ends below the middle of the index finger.",
+"old": "Cheiro: loyalty, high standards of honour, few love affairs.",
+"now": "You love in earnest. Shadow: silently setting the bar high.",
+"ask": "Which expectation of mine does the other person not know about?"
+},
+{
+"id": "h-edge",
+"src": "C",
+"shape": "L 248,150 200,140 150,112 108,86 74,76",
+"name": "Across the whole palm",
+"look": "Reaches the outer edge below the index finger.",
+"old": "Cheiro: idealisation. A very long line leans to jealousy.",
+"now": "You give yourself fully. Shadow: loving an image, not a person.",
+"ask": "Which trait of someone close do I refuse to see?"
+},
+{
+"id": "h-between",
+"src": "C",
+"shape": "L 248,150 208,140 175,112 150,82 124,54",
+"name": "Between the fingers",
+"look": "Ends between index and middle finger.",
+"old": "Cheiro: a calm, deep nature, the happy medium.",
+"now": "You give warmth and keep boundaries. Shadow: saying \"all fine\" when it is not.",
+"ask": "What have I long wanted to say plainly?"
+},
+{
+"id": "h-saturn",
+"src": "C",
+"shape": "L 248,150 222,143 196,126 172,102 152,78",
+"name": "To the middle finger",
+"look": "Ends below the middle finger.",
+"old": "Cheiro: reserve and persistence, with more attention to one's own wishes.",
+"now": "You show feelings through deeds. Shadow: others have to guess.",
+"ask": "Whom have I not told for a long time that they matter?"
+},
+{
+"id": "h-straight",
+"src": "N",
+"shape": "L 248,148 200,132 150,116 96,102",
+"name": "Straight",
+"look": "Runs level with hardly any rise.",
+"old": "In modern popular tradition: feelings are thought over first. The old books read for this guide do not describe it separately.",
+"now": "You look for words for a feeling. Shadow: explaining it instead of living it.",
+"ask": "Where in my body do I feel this before I explain it?"
+},
+{
+"id": "h-fork",
+"src": "CM",
+"shape": "L 248,150 205,142 168,120 142,96;L 142,96 120,82 98,72;L 142,96 134,76 126,56",
+"name": "Fork",
+"look": "One branch goes to Jupiter, the other between the fingers.",
+"old": "Cheiro: an even, happy nature in love. Markun: a fork is fidelity.",
+"now": "You join the ideal and the real. Shadow: making peace for two.",
+"ask": "What in this relationship do only I do?"
+},
+{
+"id": "h-droop",
+"src": "C",
+"shape": "L 248,146 205,134 165,112 132,102 108,116",
+"name": "Drooping end",
+"look": "The end sinks near the base of Jupiter.",
+"old": "Cheiro: kindness and trust that often go to the wrong people.",
+"now": "You are generous at heart. Shadow: rescuing someone who did not ask.",
+"ask": "Was I asked for this help?"
+},
+{
+"id": "h-chain",
+"src": "C",
+"shape": "H 248,150 208,140 175,112 150,82",
+"name": "Chained",
+"look": "The line is made of small loops.",
+"old": "Cheiro: light infatuations, inconstancy.",
+"now": "You sense many shades. Shadow: taking novelty for closeness.",
+"ask": "What remains between us when the novelty fades?"
+},
+{
+"id": "h-low",
+"src": "C",
+"shape": "L 248,166 205,152 160,134 118,116",
+"name": "Low, near the head line",
+"look": "The space between heart and head is small.",
+"old": "Cheiro: the heart always interferes with affairs of the head.",
+"now": "You decide with your heart. Shadow: a refusal feels like betrayal.",
+"ask": "How can I say no and stay warm?"
+},
+{
+"id": "h-thin",
+"src": "C",
+"shape": "L 248,150 208,140 175,112 150,82",
+"name": "Thin, no branches",
+"look": "One smooth line without offshoots.",
+"old": "Cheiro saw coldness in it. That is a harsh verdict and deserves softening.",
+"now": "Your feeling is quiet and focused. Shadow: others take silence for indifference.",
+"ask": "How can those close to me see my warmth?"
+},
+{
+"id": "h-break",
+"src": "CMW",
+"shape": "L 248,150 218,144 196,130;L 184,112 160,88 142,68",
+"name": "Break",
+"look": "The line stops and goes on.",
+"old": "Cheiro: a great loss in love. Williams: quarrels, broken engagements.",
+"now": "The place where you learnt to love differently. Shadow: an old wound decides for a new person.",
+"ask": "Whose fault am I passing on to the one beside me?"
+},
+{
+"id": "h-single",
+"src": "CU",
+"shape": "L 252,150 200,138 140,128 74,118",
+"name": "Single transverse crease",
+"look": "Heart and head are merged into one line.",
+"old": "Cheiro: thought and feeling act as one, the person goes all the way. Medicine: about 1 in 30 people have it, and it is often a normal variant.",
+"now": "You are all in. Shadow: there is no middle gear.",
+"ask": "Where would half the force be enough?"
+}
+]
+},
+{
+"id": "fate",
+"name": "Fate line",
+"intro": "Runs up towards the middle finger. Traditionally it shows direction, work and responsibility. It is often faint or missing.",
+"items": [
+{
+"id": "f-wrist",
+"src": "CM",
+"shape": "L 150,328 152,260 155,180 158,88",
+"name": "From the wrist",
+"look": "Straight from the wrist to the middle finger.",
+"old": "Cheiro: success, if the Sun line is clear too. Markun: early responsibility.",
+"now": "Your direction appeared early. Shadow: keeping a course that is no longer yours.",
+"ask": "Did I choose this path myself?"
+},
+{
+"id": "f-life",
+"src": "C",
+"shape": "L 148,250 152,200 156,150 158,88",
+"name": "From the life line",
+"look": "Splits off from the life arc.",
+"old": "Cheiro: success by one's own effort after a cramped start and family limits.",
+"now": "You won the right to your own way. Shadow: still proving it to people who no longer argue.",
+"ask": "To whom am I still proving something?"
+},
+{
+"id": "f-moon",
+"src": "C",
+"shape": "L 208,305 188,240 168,165 158,88",
+"name": "From the Moon",
+"look": "Begins low on the little-finger side.",
+"old": "Cheiro: a changeable fate that depends on people and their favour.",
+"now": "Your path is made through people. Shadow: applause replaces the compass.",
+"ask": "What would I do if no one were watching?"
+},
+{
+"id": "f-middle",
+"src": "C",
+"shape": "L 155,215 157,150 160,88",
+"name": "From mid-palm",
+"look": "Appears on the Plain of Mars.",
+"old": "Cheiro: a hard start, then a person who builds their own fortune.",
+"now": "You found direction through experience. Shadow: comparing yourself with those who began earlier.",
+"ask": "What can I do now that I could not five years ago?"
+},
+{
+"id": "f-head",
+"src": "C",
+"shape": "L 156,142 157,115 158,80",
+"name": "From the head line",
+"look": "Short, starting at the head line.",
+"old": "Cheiro: recognition comes later and through one's own mind.",
+"now": "Your season is maturity. Shadow: postponing the start until knowledge is perfect.",
+"ask": "What can I start with what I already know?"
+},
+{
+"id": "f-stoph",
+"src": "C",
+"shape": "L 150,328 152,260 155,190 157,122",
+"name": "Stops at the heart line",
+"look": "Does not pass above the heart line.",
+"old": "Cheiro: feelings change the career.",
+"now": "People matter more to you than the plan. Shadow: making a sacrifice and then sending the bill.",
+"ask": "What did I give up, and did I say so?"
+},
+{
+"id": "f-stopm",
+"src": "C",
+"shape": "L 150,328 151,270 153,210 155,146",
+"name": "Stops at the head line",
+"look": "Ends by the head line.",
+"old": "Cheiro: an error of judgement breaks the path.",
+"now": "You stop to recalculate the route. Shadow: one mistake becomes a verdict.",
+"ask": "What did the mistake teach me besides caution?"
+},
+{
+"id": "f-break",
+"src": "C",
+"shape": "L 150,328 152,270 154,215;L 166,232 166,170 162,88",
+"name": "Overlapping break",
+"look": "A new line starts before the old one ends.",
+"old": "Cheiro: a complete change of surroundings. A clear continuation means a change for the better.",
+"now": "You change course, you do not lose it. Shadow: being ashamed of the earlier path.",
+"ask": "What do I carry from the old path into the new?"
+},
+{
+"id": "f-double",
+"src": "C",
+"shape": "L 144,320 146,250 148,170 150,90;L 164,310 164,240 164,165 166,92",
+"name": "Double",
+"look": "Two parallel fate lines.",
+"old": "Cheiro: two careers at once, one of them often a hobby.",
+"now": "You need two fields. Shadow: hiding one from the other.",
+"ask": "Which work feeds me, and which nourishes me?"
+},
+{
+"id": "f-branch",
+"src": "C",
+"shape": "L 150,328 152,260 155,180 158,88;L 155,180 130,130 100,80;L 156,165 176,130 194,90",
+"name": "Branches to other fingers",
+"look": "Offshoots go to Jupiter, the Sun or Mercury.",
+"old": "Cheiro: Jupiter is leadership, the Sun public life, Mercury science or trade.",
+"now": "One calling opens several doors. Shadow: entering all of them at once.",
+"ask": "Which single door will I open this month?"
+},
+{
+"id": "f-none",
+"src": "CM",
+"shape": "-",
+"name": "No fate line",
+"look": "No vertical line can be seen.",
+"old": "Cheiro: a fate about which little can be told in advance. Markun: drifting.",
+"now": "There is no given script. Shadow: waiting for a sign instead of choosing.",
+"ask": "Which direction do I choose for the coming month?"
+}
+]
+},
+{
+"id": "sun",
+"name": "Sun line",
+"intro": "A vertical below the ring finger, also called the Apollo line. Traditionally it means joy, recognition and creativity.",
+"items": [
+{
+"id": "s-life",
+"src": "C",
+"shape": "L 150,245 168,190 184,140 194,88",
+"name": "From the life line",
+"look": "Begins at the life arc.",
+"old": "Cheiro: success from the way one lives, not from luck.",
+"now": "You earn your light through habits. Shadow: distrusting easy joy.",
+"ask": "Which joy needs no merit?"
+},
+{
+"id": "s-fate",
+"src": "C",
+"shape": "L 155,200 172,160 188,120 195,88",
+"name": "From the fate line",
+"look": "Branches off the fate line.",
+"old": "Cheiro: recognition in the chosen work, won by effort.",
+"now": "Your work is seen. Shadow: becoming only your work.",
+"ask": "Who am I on a day off?"
+},
+{
+"id": "s-moon",
+"src": "C",
+"shape": "L 214,290 208,225 202,155 197,88",
+"name": "From the Moon",
+"look": "Comes from the lower edge of the palm.",
+"old": "Cheiro: success with the public, bright but changeable.",
+"now": "You sense people's mood. Shadow: playing the role they love.",
+"ask": "Where can I be uninteresting and at ease?"
+},
+{
+"id": "s-mars",
+"src": "C",
+"shape": "L 172,205 182,160 190,120 196,88",
+"name": "From mid-palm",
+"look": "Begins on the Plain of Mars.",
+"old": "Cheiro: success after difficulties.",
+"now": "Your light is a victory, not a gift. Shadow: feeling empty without a struggle.",
+"ask": "What would interest me if there were no obstacles?"
+},
+{
+"id": "s-head",
+"src": "C",
+"shape": "L 180,146 188,118 196,84",
+"name": "From the head line",
+"look": "A short line above the middle.",
+"old": "Cheiro: success of mental work in the second half of life.",
+"now": "Your craft is ripening. Shadow: waiting for perfection before showing it.",
+"ask": "Which unfinished piece could I show now?"
+},
+{
+"id": "s-heart",
+"src": "C",
+"shape": "L 193,126 196,104 198,80",
+"name": "From the heart line",
+"look": "Seen only close below the finger.",
+"old": "Cheiro: warmth and comfort that come late and through loved ones.",
+"now": "Happiness for you is a shared table. Shadow: saving it for later.",
+"ask": "Which pleasure need not wait for \"later\"?"
+},
+{
+"id": "s-many",
+"src": "C",
+"shape": "L 184,125 186,86;L 195,128 196,82;L 206,130 206,88",
+"name": "Several lines",
+"look": "Two, three or more side by side.",
+"old": "Cheiro: two or three even ones mean success in several fields, many mean scattering.",
+"now": "You have many talents. Shadow: all of them at the starting line.",
+"ask": "Which one talent gets this week from me?"
+},
+{
+"id": "s-none",
+"src": "C",
+"shape": "-",
+"name": "No Sun line",
+"look": "The area below the ring finger is clear.",
+"old": "Cheiro: the work is there, recognition is hard to get.",
+"now": "You work without a stage. Shadow: believing the unseen does not count.",
+"ask": "Who should learn about my work?"
+}
+]
+},
+{
+"id": "mercury",
+"name": "Mercury line",
+"intro": "A diagonal to the little finger. Old books called it the line of health or liver. Here it is about speech, exchange and tension, with no medical conclusions.",
+"items": [
+{
+"id": "c-none",
+"src": "C",
+"shape": "-",
+"name": "Line absent",
+"look": "No diagonal can be seen.",
+"old": "Cheiro: the best variant of all.",
+"now": "You do not carry tension around. Shadow: being surprised that others do.",
+"ask": "Who near me is having a harder time than I think?"
+},
+{
+"id": "c-straight",
+"src": "C",
+"shape": "L 178,320 200,240 222,165 236,105",
+"name": "Straight, clear of the life line",
+"look": "Runs down apart from the life arc.",
+"old": "Cheiro: wiry endurance and a good reserve.",
+"now": "You can negotiate and keep the pace. Shadow: holding on when it is time to ask.",
+"ask": "What should I ask for today?"
+},
+{
+"id": "c-touch",
+"src": "C",
+"shape": "L 142,300 172,235 208,170 236,105",
+"name": "Touches the life line",
+"look": "Reaches the life arc.",
+"old": "Cheiro saw a threat to health here. There is no evidence for that.",
+"now": "Other people's business reaches your reserves. Shadow: not noticing when the limit is crossed.",
+"ask": "Whose business is taking my rest?"
+},
+{
+"id": "c-wavy",
+"src": "C",
+"shape": "L 170,320 194,280 188,240 212,200 208,160 236,108",
+"name": "Wavy or broken",
+"look": "The line sways or is made of pieces.",
+"old": "Old authors tied it to digestion and bile. That is history of medicine, not a diagnosis.",
+"now": "Your mood follows your surroundings. Shadow: saying \"fine\" while the body disagrees.",
+"ask": "What changed around me when my mood changed?"
+}
+]
+},
+{
+"id": "bond",
+"name": "Relationship lines",
+"intro": "Short strokes on the edge of the palm below the little finger, and lines that join the fate line. Their number is not the number of marriages or children.",
+"items": [
+{
+"id": "r-one",
+"src": "C",
+"shape": "L 262,122 246,121 228,119",
+"name": "One clear line",
+"look": "One level stroke.",
+"old": "Cheiro: a straight clear line is a happy union.",
+"now": "You look for one deep bond. Shadow: putting everything on it.",
+"ask": "Who supports me besides that one person?"
+},
+{
+"id": "r-many",
+"src": "C",
+"shape": "L 262,112 238,110;L 262,122 230,120;L 262,132 242,131",
+"name": "Several strokes",
+"look": "Two, three or more.",
+"old": "Cheiro: long ones are unions, short ones deep attachments.",
+"now": "Several people matter in your life. Shadow: comparing them with each other.",
+"ask": "What did each important bond teach me?"
+},
+{
+"id": "r-up",
+"src": "C",
+"shape": "L 262,126 246,122 232,108",
+"name": "Curving up",
+"look": "The end rises to the little finger.",
+"old": "Cheiro: the person is unlikely to marry.",
+"now": "Freedom is a form of love for you. Shadow: calling fear freedom.",
+"ask": "What exactly do I not want to lose in closeness?"
+},
+{
+"id": "r-fork",
+"src": "C",
+"shape": "L 262,120 244,120;L 244,120 230,111;L 244,120 230,131",
+"name": "Fork",
+"look": "The end divides in two.",
+"old": "Cheiro: the two live apart.",
+"now": "Two people grow in different directions. Shadow: both keep silent about it.",
+"ask": "Which conversation are we putting off?"
+},
+{
+"id": "r-island",
+"src": "C",
+"shape": "L 262,120 250,120;I 243,120;L 236,120 226,119",
+"name": "Island",
+"look": "There is a small loop on the stroke.",
+"old": "Cheiro: a time of trouble or separation. Its place shows when.",
+"now": "A hard period is part of the story, not a verdict. Shadow: enduring instead of mending.",
+"ask": "What do we need to get through this together?"
+},
+{
+"id": "r-influence",
+"src": "C",
+"shape": "L 150,328 152,260 155,180 158,88;L 206,290 184,250 156,205",
+"name": "Influence line",
+"look": "Comes from the Moon and flows into the fate line.",
+"old": "Cheiro: a person who helps one's fate, often a partner. If it does not merge, the paths stay separate.",
+"now": "Someone changed your course. Shadow: handing them the wheel.",
+"ask": "Who influenced my path, and have I thanked them?"
+}
+]
+},
+{
+"id": "minor",
+"name": "Minor lines",
+"intro": "Not every palm has them. Their absence means nothing.",
+"items": [
+{
+"id": "n-mars",
+"src": "CDW",
+"shape": "L 66,150 88,162 106,200 112,245 104,295",
+"name": "Mars line",
+"look": "A second arc inside the life line.",
+"old": "Cheiro: a reserve of resilience, a good sign for soldiers. Dale: it strengthens the life line.",
+"now": "You have a second support. Shadow: seeking danger in order to feel it.",
+"ask": "What or whom do I lean on when the main thing shakes?"
+},
+{
+"id": "n-girdle",
+"src": "CD",
+"shape": "L 122,58 142,84 172,96 202,92 222,72",
+"name": "Girdle of Venus",
+"look": "An arc above the heart line, from the index to the little finger.",
+"old": "Dale read it as sensuality. Cheiro disagreed: rather a sensitive imagination and changing moods.",
+"now": "Beauty and mood affect you strongly. Shadow: becoming hostage to the wave.",
+"ask": "What helps me wait until the wave has passed?"
+},
+{
+"id": "n-intuition",
+"src": "CD",
+"shape": "L 232,122 212,165 206,215 216,268 232,300",
+"name": "Intuition line",
+"look": "A half circle from Mercury to the Moon.",
+"old": "Cheiro: presentiments, vivid dreams, inspired speech. Dale: poetic intelligence.",
+"now": "You notice faint signals. Shadow: calling anxiety a presentiment.",
+"ask": "How does my intuition differ from fear?"
+},
+{
+"id": "n-solomon",
+"src": "C",
+"shape": "L 72,84 88,96 106,90 118,64",
+"name": "Ring of Solomon",
+"look": "An arc below the index finger.",
+"old": "Cheiro: a pull to hidden knowledge and the wish to become a master.",
+"now": "You teach as you learn. Shadow: advice comes before the request.",
+"ask": "Was I asked for advice?"
+},
+{
+"id": "n-saturn",
+"src": "CM",
+"shape": "L 124,60 138,84 158,86 172,62",
+"name": "Ring of Saturn",
+"look": "An arc below the middle finger.",
+"old": "Cheiro thought it the worst sign: isolation and unfinished plans. That is an exaggeration of old books.",
+"now": "Solitude gives you clarity. Shadow: isolating yourself when you need help.",
+"ask": "Whom could I write to today for no reason?"
+},
+{
+"id": "n-travel",
+"src": "CD",
+"shape": "L 258,235 226,238;L 260,255 218,260;L 256,278 230,281",
+"name": "Travel lines",
+"look": "Level strokes on the edge near the Moon.",
+"old": "Cheiro and Dale: journeys and moves.",
+"now": "Movement changes your thoughts. Shadow: the road instead of a decision.",
+"ask": "Which journey, even a small one, changed me?"
+},
+{
+"id": "n-bracelets",
+"src": "CD",
+"shape": "L 96,340 150,347 214,340;L 98,350 150,357 212,350",
+"name": "Wrist bracelets",
+"look": "Creases across the wrist.",
+"old": "Cheiro: health, wealth and happiness by Greek legend, yet of little weight. Dale: three clear ones mean soundness.",
+"now": "A symbol of foundation: body, means, joy. Shadow: counting only one of the three.",
+"ask": "Which of the three have I neglected?"
+},
+{
+"id": "n-lasciva",
+"src": "CM",
+"shape": "L 118,318 155,298 195,300 236,318",
+"name": "Via Lasciva",
+"look": "An arc low in the palm between Moon and Venus.",
+"old": "Cheiro: excess and craving for stimulants. An old moral verdict, not a fact.",
+"now": "You react keenly to excess. Shadow: filling silence with a stimulus.",
+"ask": "What do I fill silence with?"
+},
+{
+"id": "n-mystic",
+"src": "C",
+"shape": "X 166,128",
+"name": "Mystic cross",
+"look": "A small cross between heart and head lines.",
+"old": "Cheiro: a gift for the mystical. Nearer Jupiter for oneself, in the centre as a calling.",
+"now": "You are drawn to meaning behind facts. Shadow: a sign instead of a conversation.",
+"ask": "Where do I look for a sign although I could simply ask?"
+}
+]
+},
+{
+"id": "mounts",
+"name": "Mounts",
+"intro": "Pads below the fingers and along the edges. A full mount strengthens the line that runs to it. The planet names come from old tradition.",
+"items": [
+{
+"id": "g-jupiter",
+"src": "CD",
+"shape": "Z 95,76",
+"name": "Jupiter",
+"look": "Below the index finger.",
+"old": "Cheiro: the wish to lead and organise. Dale: excess is pride.",
+"now": "Leadership and faith. Shadow: control.",
+"ask": "Where do I lead, and where do I simply not trust?"
+},
+{
+"id": "g-saturn",
+"src": "CD",
+"shape": "Z 147,74",
+"name": "Saturn",
+"look": "Below the middle finger.",
+"old": "Cheiro: solitude, prudence, serious study. Dale: wisdom, in excess sadness.",
+"now": "Structure and patience. Shadow: heaviness.",
+"ask": "Which rule no longer serves me?"
+},
+{
+"id": "g-sun",
+"src": "CD",
+"shape": "Z 196,84",
+"name": "Sun, or Apollo",
+"look": "Below the ring finger.",
+"old": "Cheiro: love of beauty, generosity, the wish to shine. Dale: art, in excess greed.",
+"now": "Self-expression and joy. Shadow: depending on being seen.",
+"ask": "What do I make for myself, not for show?"
+},
+{
+"id": "g-mercury",
+"src": "CD",
+"shape": "Z 236,112",
+"name": "Mercury",
+"look": "Below the little finger.",
+"old": "Cheiro: quick mind, eloquence, trade and science. Dale: excess is trickery.",
+"now": "Word and exchange. Shadow: cleverness instead of honesty.",
+"ask": "What do I embellish when I tell it?"
+},
+{
+"id": "g-marslow",
+"src": "C",
+"shape": "Z 72,150",
+"name": "Lower Mars",
+"look": "Near the start of the life line.",
+"old": "Cheiro: a fighting nature, stubborn, resenting criticism.",
+"now": "Courage to act. Shadow: fighting out of habit.",
+"ask": "Which fight need I not start?"
+},
+{
+"id": "g-marsup",
+"src": "C",
+"shape": "Z 238,182",
+"name": "Upper Mars",
+"look": "On the edge between heart and head lines.",
+"old": "Cheiro: courage of mind and self-control.",
+"now": "Steadfastness. Shadow: silent endurance.",
+"ask": "What do I endure although I could change it?"
+},
+{
+"id": "g-plain",
+"src": "CD",
+"shape": "Z 160,185",
+"name": "Plain of Mars",
+"look": "The centre of the palm.",
+"old": "Cheiro: the space where lines show the fight for one's place.",
+"now": "The place of daily clashes. Shadow: living on alert.",
+"ask": "What changes if I prove nothing today?"
+},
+{
+"id": "g-moon",
+"src": "CD",
+"shape": "Z 220,268",
+"name": "Moon",
+"look": "The lower palm on the little-finger side.",
+"old": "Cheiro: imagination, romance, travel, inventiveness. Dale: in excess melancholy.",
+"now": "The unconscious, dreams, images. Shadow: escape into fiction.",
+"ask": "Which image keeps coming back to me lately?"
+},
+{
+"id": "g-venus",
+"src": "CD",
+"shape": "Z 88,235",
+"name": "Venus",
+"look": "The base of the thumb inside the life arc.",
+"old": "Cheiro: warmth, magnetism, sensuality. Dale: a small mount is coldness.",
+"now": "Closeness, taste, the body. Shadow: pleasure in place of closeness.",
+"ask": "When did I last enjoy something simple, slowly?"
+}
+]
+},
+{
+"id": "signs",
+"name": "Signs",
+"intro": "Small figures on lines and mounts. A sign is read only together with its place.",
+"items": [
+{
+"id": "z-star",
+"src": "CD",
+"shape": "S 100,82",
+"name": "Star",
+"look": "Three or more strokes cross at one point.",
+"old": "Cheiro: nearly always fortune, on Jupiter honour, on the Sun fame. Saturn is the exception.",
+"now": "A moment when all comes together. Shadow: waiting for a flash and missing the light.",
+"ask": "What has already come together unnoticed?"
+},
+{
+"id": "z-cross",
+"src": "C",
+"shape": "X 100,82",
+"name": "Cross",
+"look": "Two short strokes crossing.",
+"old": "Cheiro: an obstacle everywhere except on Jupiter, where it is happy love.",
+"now": "A point of choice. Shadow: standing at the crossroads because both roads cost something.",
+"ask": "What am I ready to give up for one thing?"
+},
+{
+"id": "z-square",
+"src": "C",
+"shape": "Q 142,170",
+"name": "Square",
+"look": "Four strokes form a frame.",
+"old": "Cheiro: a sign of protection on any line.",
+"now": "A boundary that protects. Shadow: the frame becomes a cage.",
+"ask": "Which of my boundaries protects me, and which holds me?"
+},
+{
+"id": "z-triangle",
+"src": "N",
+"shape": "T 196,92",
+"name": "Triangle",
+"look": "Three separate strokes joined at the corners.",
+"old": "In modern tradition, talent and ingenuity. Cheiro does not list it as a small sign.",
+"now": "Body, mind and feeling work together. Shadow: proud of the scheme, not the result.",
+"ask": "Which talent of mine is underrated?"
+},
+{
+"id": "z-island",
+"src": "C",
+"shape": "L 76,116 118,118;I 134,126;L 148,136 186,168",
+"name": "Island",
+"look": "The line parts and joins again.",
+"old": "Cheiro: it weakens the line where it stands.",
+"now": "A time of division and fatigue. Shadow: being ashamed of the pause.",
+"ask": "Why was my pause necessary?"
+},
+{
+"id": "z-chain",
+"src": "C",
+"shape": "H 76,116 118,118 150,140 186,172",
+"name": "Chain",
+"look": "Many islands in a row.",
+"old": "Cheiro: lack of force and steadiness in the line's theme.",
+"now": "Energy comes in pulses. Shadow: demanding a straight line of yourself.",
+"ask": "Which rhythm is natural to me?"
+},
+{
+"id": "z-grille",
+"src": "C",
+"shape": "G 196,90",
+"name": "Grille",
+"look": "A fine mesh on a mount.",
+"old": "Cheiro: obstacles in the theme of that mount.",
+"now": "Too many signals in one theme. Shadow: activity instead of a decision.",
+"ask": "What can I remove rather than add?"
+},
+{
+"id": "z-circle",
+"src": "CD",
+"shape": "O 196,88",
+"name": "Circle",
+"look": "A closed ring.",
+"old": "Cheiro: favourable only on the mount of the Sun.",
+"now": "A finished cycle. Shadow: going round in circles.",
+"ask": "What is happening for the third time?"
+},
+{
+"id": "z-spot",
+"src": "C",
+"shape": "O 142,132 3",
+"name": "Spot",
+"look": "A visible dot on a line.",
+"old": "Cheiro: a temporary arrest of the line's qualities.",
+"now": "An event that made you stop. Shadow: living in that moment.",
+"ask": "What did I understand thanks to the stop?"
+},
+{
+"id": "z-tassel",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 156,215 152,260;L 152,260 140,310;L 152,260 150,315;L 152,260 164,308;L 152,260 176,296",
+"name": "Tassel",
+"look": "The end of the line frays into a bundle.",
+"old": "Cheiro: the force disperses.",
+"now": "An ending without a full stop. Shadow: ten loose ends.",
+"ask": "Which one loose end will I tie up today?"
+},
+{
+"id": "z-fish",
+"src": "D",
+"shape": "F 150,322",
+"name": "Fish",
+"look": "A figure near the wrist.",
+"old": "Dale, Indian tradition: plenty and happiness.",
+"now": "Trust in the flow. Shadow: waiting for what it brings.",
+"ask": "Where should I float, and where should I row?"
+}
+]
+},
+{
+"id": "shape",
+"name": "Hand shape",
+"intro": "The four elements are a modern system, not found in Cheiro. It matches the Tarot suits neatly.",
+"items": [
+{
+"id": "e-earth",
+"src": "N",
+"shape": "-",
+"name": "Earth",
+"look": "Square palm, short fingers.",
+"old": "Matches Pentacles.",
+"now": "Practical and reliable. Shadow: stubbornness.",
+"ask": "What do I hold on to because \"it was always so\"?"
+},
+{
+"id": "e-air",
+"src": "N",
+"shape": "-",
+"name": "Air",
+"look": "Square palm, long fingers.",
+"old": "Matches Swords.",
+"now": "Curiosity, words, analysis. Shadow: thought without action.",
+"ask": "Which idea is ready to be tested?"
+},
+{
+"id": "e-water",
+"src": "N",
+"shape": "-",
+"name": "Water",
+"look": "Long palm, long fingers.",
+"old": "Matches Cups.",
+"now": "Sensitivity, imagination. Shadow: taking another's feeling for your own.",
+"ask": "Is this feeling mine or borrowed?"
+},
+{
+"id": "e-fire",
+"src": "N",
+"shape": "-",
+"name": "Fire",
+"look": "Long palm, short fingers.",
+"old": "Matches Wands.",
+"now": "Initiative, zest. Shadow: burning out fast.",
+"ask": "Which of the things I started do I truly want to finish?"
+}
+]
+},
+{
+"id": "field",
+"name": "Spaces between lines",
+"intro": "Lines are not read one by one. The distance between them matters too.",
+"items": [
+{
+"id": "q-even",
+"src": "C",
+"shape": "A 100,92 150,100 200,132 246,152 230,166 172,146 120,126 80,112",
+"name": "Even quadrangle",
+"look": "The space between heart and head is regular.",
+"old": "Cheiro: balanced judgement.",
+"now": "Heart and mind hear each other. Shadow: expecting the same balance of everyone.",
+"ask": "Who is allowed to be off balance today?"
+},
+{
+"id": "q-narrow",
+"src": "C",
+"shape": "A 100,104 150,120 200,142 248,160 230,168 172,146 120,126 80,112",
+"name": "Narrow quadrangle",
+"look": "The lines nearly touch.",
+"old": "Cheiro: narrow views.",
+"now": "Your principles are firm. Shadow: another opinion feels like a threat.",
+"ask": "Where is the other side right?"
+},
+{
+"id": "q-wide",
+"src": "C",
+"shape": "A 98,68 150,82 205,120 248,140 230,185 172,166 120,136 80,116",
+"name": "Wide quadrangle",
+"look": "There is much space between the lines.",
+"old": "Cheiro: views too loose, judgement lacking.",
+"now": "You accept different people. Shadow: having no \"no\" of your own.",
+"ask": "What did I agree to although I did not want it?"
+},
+{
+"id": "q-tri",
+"src": "CMD",
+"shape": "A 78,116 120,120 172,146 214,172 190,240 150,300 154,222 134,152",
+"name": "Great triangle",
+"look": "Formed by the head, life and Mercury lines.",
+"old": "Cheiro: the larger, the broader the outlook. Markun: a large one is generosity.",
+"now": "A field where thought, strength and word meet. Shadow: one side pulls for all.",
+"ask": "Which is weaker now: thought, strength or word?"
+}
+]
+},
+{
+"id": "fingers",
+"name": "Fingers",
+"intro": "Lengths are compared between neighbours, not with a ruler. The camera is off by a few per cent, and a tilted hand adds to that.",
+"items": [
+{
+"id": "p-index-long",
+"src": "C",
+"shape": "W 0 1.12",
+"name": "Long index finger",
+"look": "Longer than the ring finger.",
+"old": "Cheiro: love of power and command.",
+"now": "You take responsibility first. Shadow: it is hard to hand over the wheel.",
+"ask": "What happens if someone else decides today?"
+},
+{
+"id": "p-index-short",
+"src": "C",
+"shape": "W 0 .84",
+"name": "Short index finger",
+"look": "Clearly shorter than the ring finger.",
+"old": "Cheiro: dislike of responsibility, little ambition.",
+"now": "You do not compete for first place. Shadow: hiding your opinion.",
+"ask": "Where was my word needed while I stayed silent?"
+},
+{
+"id": "p-middle-long",
+"src": "C",
+"shape": "W 1 1.12",
+"name": "Long middle finger",
+"look": "Long compared with the palm.",
+"old": "Cheiro: prudence, love of solitude and study.",
+"now": "You need quiet to think. Shadow: seriousness instead of joy.",
+"ask": "When did I last do something of no use at all?"
+},
+{
+"id": "p-middle-short",
+"src": "C",
+"shape": "W 1 .86",
+"name": "Short middle finger",
+"look": "Short compared with the palm.",
+"old": "Cheiro: frivolity, lack of seriousness.",
+"now": "You start lightly and do not dramatise. Shadow: postponing what is hard.",
+"ask": "Which one hard thing will I do first?"
+},
+{
+"id": "p-ring-long",
+"src": "C",
+"shape": "W 2 1.12",
+"name": "Long ring finger",
+"look": "Clearly longer than the index finger.",
+"old": "Cheiro: love of beauty and fame. A very long one means gambling and risk.",
+"now": "You dare to show yourself. Shadow: staking more than you can lose.",
+"ask": "What am I really risking?"
+},
+{
+"id": "p-ring-short",
+"src": "C",
+"shape": "W 2 .84",
+"name": "Short ring finger",
+"look": "Shorter than the index finger.",
+"old": "Cheiro: indifference to fame and glamour.",
+"now": "You need no applause. Shadow: not noticing your own beauty.",
+"ask": "What fine thing did I make and never show?"
+},
+{
+"id": "p-little-long",
+"src": "C",
+"shape": "W 3 1.2",
+"name": "Long little finger",
+"look": "Reaches past the top joint of the ring finger.",
+"old": "Cheiro: mental power, a gift for languages and speech.",
+"now": "You find the right word. Shadow: explaining where you should listen.",
+"ask": "Whom should I simply hear out today?"
+},
+{
+"id": "p-little-short",
+"src": "CD",
+"shape": "W 3 .82",
+"name": "Short little finger",
+"look": "Does not reach the top joint of the ring finger.",
+"old": "Cheiro: difficulty in expressing thoughts. Dale: the partner will rule in marriage.",
+"now": "You speak through deeds. Shadow: staying silent and then taking offence.",
+"ask": "What will I say today in one plain sentence?"
+},
+{
+"id": "p-gap-thumb",
+"src": "C",
+"shape": "V 4",
+"name": "Wide thumb angle",
+"look": "The thumb opens far from the palm.",
+"old": "Cheiro: independence of will and fearlessness.",
+"now": "You give yourself room. Shadow: not noticing others' limits.",
+"ask": "Whose limit did I cross without asking?"
+},
+{
+"id": "p-gap-1",
+"src": "C",
+"shape": "V 0",
+"name": "Gap: index and middle",
+"look": "This pair spreads the widest.",
+"old": "Cheiro: independence of thought.",
+"now": "You have your own opinion. Shadow: arguing to keep a distance.",
+"ask": "What do I agree with although I do not say so?"
+},
+{
+"id": "p-gap-2",
+"src": "C",
+"shape": "V 1",
+"name": "Gap: middle and ring",
+"look": "This pair spreads the widest.",
+"old": "Cheiro: independence of circumstances.",
+"now": "You do not wait for the right moment. Shadow: not preparing for a change of weather.",
+"ask": "Which backup plan do I need?"
+},
+{
+"id": "p-gap-3",
+"src": "C",
+"shape": "V 2",
+"name": "Gap: ring and little",
+"look": "This pair spreads the widest.",
+"old": "Cheiro: independence of action.",
+"now": "You act without permission. Shadow: others are the last to know.",
+"ask": "Whom should I warn before I begin?"
+},
+{
+"id": "p-thumb-supple",
+"src": "C",
+"shape": "U 1",
+"name": "Supple thumb",
+"look": "The top joint bends outwards.",
+"old": "Cheiro: adaptable, generous, broad-minded.",
+"now": "You meet people halfway. Shadow: promising before you think.",
+"ask": "Which promise did I make in haste?"
+},
+{
+"id": "p-thumb-firm",
+"src": "C",
+"shape": "U 0",
+"name": "Firm thumb",
+"look": "The top joint is straight and does not bend.",
+"old": "Cheiro: first refusal, then reflection, then a firm decision.",
+"now": "You keep your word. Shadow: \"no\" becomes a reflex.",
+"ask": "Which \"no\" should have been \"tell me more\"?"
+},
+{
+"id": "p-knotty",
+"src": "C",
+"shape": "W 9 1",
+"name": "Knotty joints",
+"look": "The finger joints are clearly wider than the segments.",
+"old": "Cheiro: reflection, love of detail, a gift for organising.",
+"now": "You check before you step. Shadow: a detail stops the whole.",
+"ask": "Which detail is not worth my time?"
+},
+{
+"id": "p-smooth",
+"src": "C",
+"shape": "W 9 0",
+"name": "Smooth joints",
+"look": "The fingers are even, without knots.",
+"old": "Cheiro: impulsiveness, quick decisions.",
+"now": "You trust the first impression. Shadow: not checking it.",
+"ask": "Which first impression misled me?"
+}
+]
+},
+{
+"id": "thumbside",
+"name": "Thumb side",
+"intro": "Creases at the joints and fine lines near the base of the thumb. They are easier to see from the side.",
+"items": [
+{
+"id": "t-barley",
+"src": "D",
+"shape": "B 1",
+"name": "Barleycorn",
+"look": "A joint crease parts and joins again, like a grain.",
+"old": "Dale, Indian tradition: an easy, happy life.",
+"now": "You can see small joys. Shadow: waiting only for the big one.",
+"ask": "Which small joy was there today?"
+},
+{
+"id": "t-bars",
+"src": "D",
+"shape": "B 2",
+"name": "Joint creases",
+"look": "Several cross lines on the thumb joint.",
+"old": "Dale: on the second joint, contention. Fine lines mean plenty in the second half of life.",
+"now": "You stand up for yourself. Shadow: arguing for its own sake.",
+"ask": "Where can I give way without losing anything?"
+},
+{
+"id": "t-rays",
+"src": "C",
+"shape": "B 3",
+"name": "Venus influence lines",
+"look": "Fine lines on the mount of Venus.",
+"old": "Cheiro: people who left a mark on the heart. Many lines mean many attachments.",
+"now": "Those close to you change you. Shadow: dissolving in another.",
+"ask": "What came into me through another person?"
+}
+]
+}
+],
+"guide": [
+{
+"id": "steps",
+"name": "How to read a palm",
+"items": [
+"Take both hands. For Cheiro the left shows what is given, the right what has been developed. Many modern readers swap them for left-handers.",
+"Look at the hand shape: square or long palm, short or long fingers. It is the background for all else.",
+"Find the three main lines: life, head, heart. Only then look for fate, Sun and the minor ones.",
+"For each line name four things: where it starts, where it goes, where it ends, how clear it is.",
+"Add the signs. One sign never outweighs a whole line.",
+"Look for repeats and contradictions between lines. A theme heard twice matters more than an odd sign.",
+"Turn the conclusion into a question. A person can take a question home, but not a verdict.",
+"Write down the date and photograph the palm. Compare in half a year."
+]
+},
+{
+"id": "quality",
+"name": "Line quality",
+"items": [
+"Clear and even: the theme is stable, energy runs straight.",
+"Deep: the theme matters and takes much energy. Fine: it needs attention and quiet.",
+"Broad and shallow: for Cheiro, more physical force and less concentration.",
+"Pale: for Cheiro, little drive. Check the light and the warmth of the hands first.",
+"A net of small lines: for Cheiro, a nervous nature and many thoughts. Read only the main lines here.",
+"Rising branches add force, falling ones spend it. That is how Cheiro reads them."
+]
+},
+{
+"id": "pairs",
+"name": "Combinations: how to build a story",
+"items": [
+"Straight head + long heart to Jupiter: demanding love. The mind makes a list, the heart wants a miracle.",
+"Deeply curved head + fate from the Moon: a creative path through people. It needs one support that does not depend on mood.",
+"Life and head apart + short heart: acts fast, explains little. Those close need more words.",
+"Life and head joined + forked head: long weighing. A date by which the decision is made helps.",
+"Wide life arc + Mars line: a large reserve. The risk is carrying what others could carry themselves.",
+"No fate line + clear head: a path built by judgement, not by plan. Short goals work well.",
+"Clear fate + no Sun line: duty without celebration. Plan joy as seriously as work.",
+"Girdle of Venus + low heart: feelings fill everything. First let the wave pass, then talk.",
+"Intuition line + straight head: a hunch is tested by fact. A rare and useful pair.",
+"Island on a line + square beside it: a hard time with support in it. Recall who that was."
+]
+},
+{
+"id": "time",
+"name": "Time on the lines",
+"items": [
+"Cheiro divided lines into periods of seven years. Life is read from the index finger to the wrist, fate from the wrist up.",
+"On the head line he marked up to 21 years below the index finger, up to 42 below the middle, later years below the ring and little fingers.",
+"This gives no exact dates. Use the scale to ask: \"What was happening in your life around then?\""
+]
+},
+{
+"id": "history",
+"name": "Where this knowledge comes from",
+"items": [
+"India: palm reading belongs to the Sanskrit tradition of Samudrika Shastra.",
+"1448: traditional date of the German \"Chiromantia\" ascribed to Johannes Hartlieb. His authorship is not proven. It shows 44 hands.",
+"1839: Casimir d'Arpentigny publishes \"La Chirognomie\". The modern revival begins.",
+"1895: \"Indian Palmistry\" by Mrs Dale. 1902: \"Key to Palmistry\" by Louis Williams.",
+"Early 20th century: Cheiro, the best-known palmist of his age, writes \"Palmistry for All\". It is the main source of this guide."
+]
+},
+{
+"id": "science",
+"name": "What science says",
+"items": [
+"Palm creases form before birth, usually by the 12th week of pregnancy. They let the skin fold.",
+"Life line and lifespan: 1974, no link (51 bodies); 1990, a link reported (100); 2019, no link (60).",
+"There is no evidence that lines show character or future. Psychologist Ray Hyman gave people reversed readings, and they fitted just as well.",
+"Why it still helps reflection: an image lets you ask a question you would not ask otherwise."
+]
+},
+{
+"id": "rules",
+"name": "Rules for the reader",
+"items": [
+"Do not speak of death, illness, pregnancy or number of children. Old books did, this guide does not.",
+"Ask permission before reading or photographing someone's hand.",
+"Say \"tradition sees\", not \"you will\".",
+"If someone is in pain or distress, lines do not replace a doctor or psychologist."
+]
+}
+]
+}

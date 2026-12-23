@@ -434,6 +434,7 @@
       <button id="userProfileBtn" class="hdrBtn">Ти</button>
       <button id="aiSettingsBtn" class="hdrBtn hdrBtnAccent">ШІ</button>
       <button id="histBtn" class="hdrBtn">Історія</button>
+      <button id="palmBtn" class="hdrBtn">Долоня</button>
       <button id="spreadMusicBtn" class="hdrBtn" aria-label="Музика під час розкладу">🔇</button>
       <select id="langSelect" class="hdrBtn hdrLang" aria-label="Мова">
         <option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option>
@@ -4223,6 +4224,43 @@ window.SpreadMusic = SM;
 /* зупинка озвучки при закритті аркуша */
 new MutationObserver(()=>{ if(!overlay.classList.contains('show') && (sources.length||Music.playing)){ stopAll(); } })
   .observe(overlay,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- ================= Долоня: сканер ліній і атлас (palm/), читає той самий диктор ================= -->
+<style>
+  body.palmOn #app{visibility:hidden;} body.palmOn #siDrawer{display:none !important;}
+  #palmLayer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;}
+  #palmLayer .palmBar{display:flex;justify-content:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px;}
+  #palmLayer .palmBar .hdrBtn{font-size:12px;min-height:36px;padding:8px 14px;border-radius:18px;}
+  #palmLayer .palmBar .hdrBtn.on{border-color:var(--gold);color:var(--gold);background:rgba(201,162,75,.08);}
+  #palmLayer iframe{flex:1;width:100%;border:0;background:transparent;}
+  .hdrRow{gap:5px;} .hdrBtn{padding:6px 9px;} .hdrBtn.hdrLang{padding:6px 7px;}
+</style>
+<script>
+(function(){
+let layer=null, frame=null, pushed=false;
+function mark(){ let atlas=false; try{ atlas=/atlas/.test(frame.contentWindow.location.pathname); }catch(e){} layer.querySelector('[data-p="index"]').classList.toggle('on',!atlas); layer.querySelector('[data-p="atlas"]').classList.toggle('on',atlas); }
+function openPalm(){
+  if(layer) return;
+  window.ttsStopAll && ttsStopAll();
+  layer=document.createElement('div'); layer.id='palmLayer';
+  layer.innerHTML=`<div class="palmBar"><button class="hdrBtn" data-p="index">${T`Сканер`}</button><button class="hdrBtn" data-p="atlas">${T`Атлас ліній`}</button><button class="hdrBtn" data-p="x">${T`Закрити`}</button></div>`;
+  frame=document.createElement('iframe'); frame.title=t('Долоня'); frame.allow='camera'; frame.src='palm/index.html';
+  frame.addEventListener('load',mark); layer.appendChild(frame); document.body.appendChild(layer); document.body.style.overflow='hidden'; document.body.classList.add('palmOn');
+  layer.addEventListener('click',e=>{ const p=e.target.dataset && e.target.dataset.p; if(!p) return; if(p==='x') closePalm(); else frame.contentWindow.location.replace(new URL('palm/'+p+'.html',document.baseURI).href); });
+  if(!pushed){ window.history.pushState({palm:1},''); pushed=true; }
+}
+function closePalm(){
+  if(!layer) return;
+  window.ttsStopAll && ttsStopAll();
+  layer.remove(); layer=frame=null; document.body.style.overflow=''; document.body.classList.remove('palmOn');
+  if(pushed){ pushed=false; if(window.history.state && window.history.state.palm) window.history.back(); }
+}
+window.addEventListener('popstate',()=>{ if(layer && !(window.history.state && window.history.state.palm)){ pushed=false; closePalm(); } });
+window.PalmLayer={ open:openPalm, close:closePalm, get shown(){ return !!layer; } };
+el('palmBtn').addEventListener('click',openPalm);
+if(location.hash==='#palm'){ window.history.replaceState(null,'',location.pathname+location.search); openPalm(); }
 })();
 </script>
 

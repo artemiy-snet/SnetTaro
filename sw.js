@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tarot-veer-v32';
+const CACHE_NAME = 'tarot-veer-v33';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,18 @@ const ASSETS = [
   './icon-512-maskable.png',
   './i18n/en.js',
   './i18n/de.js',
-  './privacy.html'
+  './privacy.html',
+  './palm/index.html',
+  './palm/atlas.html',
+  './palm/app.css',
+  './palm/narr.js',
+  './palm/tr.js',
+  './palm/shapes.js',
+  './palm/engine.js',
+  './palm/ui.js',
+  './palm/book-uk.json',
+  './palm/book-en.json',
+  './palm/book-de.json'
 ];
 /* Кеш нейронного голосу (piper-*) не чіпаємо при оновленні версії —
    інакше користувач щоразу заново качав би ~105 МБ. */

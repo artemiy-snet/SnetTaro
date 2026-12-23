@@ -1,0 +1,1404 @@
+{
+"lang": "de",
+"ui": {
+"title": "Atlas der Handlinien",
+"sub": "{n} Merkmale, {c} Kapitel, drei Sprachen. Tippe auf eine Linie oder wähle ein Kapitel.",
+"search": "Suche: Gabel, Insel, Jupiter",
+"guide": "So liest man",
+"mine": "Meine Hand",
+"old": "Alte Tradition",
+"now": "Zur Selbstreflexion",
+"ask": "Frage",
+"have": "Habe ich",
+"had": "Hinzugefügt",
+"none": "Nichts gefunden. Versuche ein anderes Wort.",
+"empty": "Noch nichts markiert. Öffne ein Kapitel und tippe auf „Habe ich“ bei Merkmalen, die du an deiner Hand siehst.",
+"minehint": "Lies die Merkmale zusammen. Welches Thema wiederholt sich?",
+"copy": "Kopieren",
+"copied": "Kopiert",
+"nocopy": "Der Browser hat das Kopieren nicht erlaubt",
+"clear": "Leeren",
+"sure": "Zum Löschen erneut tippen",
+"src": "Quellen",
+"err": "Der Text wurde nicht geladen.",
+"retry": "Erneut versuchen",
+"scan": "Handscanner öffnen",
+"found": "Gefunden: {n}",
+"srcnote": "Alte Aussagen sind mit eigenen Worten nacherzählt. Vorhersagen über Tod und Krankheit fehlen. Die Deutungen zur Selbstreflexion wurden für SnetTaro geschrieben und stammen nicht aus den alten Büchern.",
+"mod": "moderne Tradition"
+},
+"chapters": [
+{
+"id": "life",
+"name": "Lebenslinie",
+"intro": "Der Bogen um den Daumenballen. In der Tradition steht sie für Energie, Halt und Rhythmus, nicht für eine Zahl von Jahren.",
+"items": [
+{
+"id": "l-wide",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 158,220 157,275 132,325",
+"name": "Weiter Bogen",
+"look": "Reicht weit in die Handfläche und lässt viel Raum am Daumen.",
+"old": "Cheiro: mehr Körperkraft und Wärme als bei einem engen Bogen.",
+"now": "Du brauchst Bewegung und Raum. Schatten: mehr übernehmen, als du ausgleichen kannst.",
+"ask": "Was gibt mir gerade Kraft, und was nimmt nur Platz ein?"
+},
+{
+"id": "l-near",
+"src": "C",
+"shape": "L 74,122 98,136 116,178 121,235 110,302",
+"name": "Enger Bogen",
+"look": "Liegt dicht am Daumenballen.",
+"old": "Cheiro: feinere Natur mit weniger körperlicher Reserve.",
+"now": "Du schonst deine Kräfte und schätzt einen kleinen Kreis. Schatten: Vorsicht wird zur Gewohnheit, Nein zu sagen.",
+"ask": "Was lehne ich aus Gewohnheit ab und nicht aus Bedarf?"
+},
+{
+"id": "l-short",
+"src": "MR",
+"shape": "L 74,118 106,126 130,163 141,212",
+"name": "Kurze Linie",
+"look": "Endet etwa in der Mitte der Handfläche.",
+"old": "Selbst Markun, der die Tradition sammelt, schreibt: Kurz heißt nicht früher Tod. Eine Studie von 2019 fand keinen Zusammenhang mit dem Alter.",
+"now": "Du lebst in Abschnitten und kannst neu beginnen. Schatten: Es fällt schwer, auf Erreichtes zu bauen.",
+"ask": "Welcher Abschnitt ist vorbei, obwohl ich die Tür noch offen halte?"
+},
+{
+"id": "l-high",
+"src": "C",
+"shape": "L 84,84 112,118 140,165 154,222 150,280 130,325",
+"name": "Hoher Beginn",
+"look": "Beginnt näher am Jupiterberg, unter dem Zeigefinger.",
+"old": "Cheiro: mehr Selbstbeherrschung, ein vom Ehrgeiz geführtes Leben.",
+"now": "Du setzt ein Ziel, bevor du gehst. Schatten: dir nicht erlauben, einfach zu sein.",
+"ask": "Wessen Ziel ist das: meines oder ein erwartetes?"
+},
+{
+"id": "l-low",
+"src": "C",
+"shape": "L 62,150 98,152 128,185 142,232 138,285 122,325",
+"name": "Tiefer Beginn",
+"look": "Beginnt nahe dem unteren Mars, dichter am Daumen.",
+"old": "Cheiro: hitzigeres Gemüt, weniger Macht über den Zorn.",
+"now": "Du reagierst schnell und ehrlich. Schatten: Der Streit beginnt vor dem Gedanken.",
+"ask": "Was verteidige ich eigentlich, wenn ich auflodere?"
+},
+{
+"id": "l-joined",
+"src": "CP",
+"shape": "L 74,116 100,118 128,150 148,205 150,265 130,325;L 74,116 100,118 135,130 186,175",
+"name": "Mit der Kopflinie verbunden",
+"look": "Beide Linien beginnen an einem Punkt.",
+"old": "Cheiro: Empfindsamkeit, Vorsicht, sich unterschätzen. Die „Notes\" bei PMC: Weitsicht.",
+"now": "Du denkst vor dem Sprung. Schatten: auf eine Erlaubnis warten, die niemand geben muss.",
+"ask": "Wo bin ich bereit und bitte noch um Bestätigung?"
+},
+{
+"id": "l-apart",
+"src": "CP",
+"shape": "L 72,134 102,140 132,180 146,235 134,320;L 76,100 118,108 168,132 220,160",
+"name": "Getrennt von der Kopflinie",
+"look": "Zwischen den Anfängen liegt eine Lücke.",
+"old": "Cheiro: Ein schmaler Abstand gibt Unabhängigkeit und rasches Urteil, ein sehr weiter zu wenig Vorsicht.",
+"now": "Du entscheidest früh selbst. Schatten: Eile als Freiheit ausgeben.",
+"ask": "Welche Entscheidung sollte bis morgen warten?"
+},
+{
+"id": "l-up",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 158,220 157,275 132,325;L 128,146 118,110 104,78;L 150,190 154,140 152,95",
+"name": "Aufsteigende Zweige",
+"look": "Kurze Striche gehen von der Linie zu den Fingern.",
+"old": "Cheiro: Momente besonderer Anstrengung. Die Richtung zeigt, wohin sie geht.",
+"now": "Du wächst in Schüben. Schatten: nur den Schub schätzen, nicht den täglichen Gang.",
+"ask": "Welche Anstrengung habe ich noch nicht gewürdigt?"
+},
+{
+"id": "l-moon",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 154,215 148,275 128,325;L 154,215 178,255 208,295",
+"name": "Zweig zum Mond",
+"look": "Die Linie teilt sich, ein Zweig läuft zum Handrand.",
+"old": "Cheiro: ein Leben mit Wechsel und Reisen.",
+"now": "Zuhause ist für dich eine Richtung, keine Adresse. Schatten: gehen, um nicht zu entscheiden.",
+"ask": "Gehe ich auf etwas zu oder von etwas weg?"
+},
+{
+"id": "l-over",
+"src": "CM",
+"shape": "L 74,116 110,124 140,162 152,205;L 142,190 156,235 154,285 132,325",
+"name": "Bruch mit Überlappung",
+"look": "Ein Teil endet, daneben hat schon ein neuer begonnen.",
+"old": "Cheiro: Überlappen sich die Enden, behält die Linie ihre Kraft. Alte Bücher verbanden Brüche mit Krankheit.",
+"now": "Ein Übergang, in dem Neues vor dem Ende des Alten begann. Schatten: zwei Leben zugleich führen.",
+"ask": "Was hat schon begonnen, das ich noch nicht benannt habe?"
+},
+{
+"id": "l-deep",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 158,220 157,275 132,325",
+"name": "Fein und tief",
+"look": "Die Linie ist schmal, klar, wie eingeschnitten.",
+"old": "Cheiro: Wille und Nervenkraft, die unter Druck besser halten als eine breite, flache Linie.",
+"now": "Du bist standhaft, wenn du weißt wofür. Schatten: Müdigkeit nicht bemerken.",
+"ask": "Woran erkenne ich, dass es Zeit ist anzuhalten?"
+}
+]
+},
+{
+"id": "head",
+"name": "Kopflinie",
+"intro": "Läuft durch die Mitte der Handfläche. Sie zeigt in der Tradition einen Denkstil, nicht die Höhe der Intelligenz. Cheiro hielt sie für die wichtigste Linie.",
+"items": [
+{
+"id": "m-straight",
+"src": "C",
+"shape": "L 76,116 120,122 172,143 226,164",
+"name": "Gerade",
+"look": "Durchquert die Handfläche fast waagerecht.",
+"old": "Cheiro: Sachlichkeit, Entschlossenheit, Geschäftssinn.",
+"now": "Du vertraust dem Prüfbaren. Schatten: Gefühle ohne Beweis verwerfen.",
+"ask": "Welches Gefühl übergehe ich, weil ich es nicht beweisen kann?"
+},
+{
+"id": "m-gentle",
+"src": "C",
+"shape": "L 76,114 112,114 148,140 186,188",
+"name": "Sanfter Bogen",
+"look": "Senkt sich weich zum Mondberg.",
+"old": "Cheiro: Fantasie, die ihr Besitzer lenkt.",
+"now": "Du verbindest Tatsache und Bild. Schatten: lange zwischen zwei guten Wegen zögern.",
+"ask": "Was sagt der Verstand, und was sagt das innere Bild?"
+},
+{
+"id": "m-moon",
+"src": "C",
+"shape": "L 76,114 112,118 148,155 178,205 198,252",
+"name": "Tiefer Bogen",
+"look": "Fällt weit auf den Mondberg.",
+"old": "Cheiro: Die Fantasie führt, die Arbeit folgt der Stimmung.",
+"now": "Du denkst in Geschichten und Symbolen. Schatten: Die Fantasie malt ein banges Ende.",
+"ask": "Wo ist hier die Tatsache und wo die Geschichte, die ich ergänzt habe?"
+},
+{
+"id": "m-short",
+"src": "M",
+"shape": "L 76,114 106,113 134,128 156,150",
+"name": "Kurz",
+"look": "Endet unter dem Mittelfinger.",
+"old": "Markun gibt die Tradition wieder: Eine kurze, tiefe Linie zeigt den engen Spezialisten.",
+"now": "Du erfasst das Wesentliche schnell. Schatten: Das übergangene Detail kehrt zurück.",
+"ask": "Welches eine Detail sollte ich noch einmal prüfen?"
+},
+{
+"id": "m-long",
+"src": "C",
+"shape": "L 76,114 125,118 185,142 252,172",
+"name": "Lang, bis zum Rand",
+"look": "Reicht fast bis an die Handkante.",
+"old": "Cheiro: sehr starker Wille, der Nervosität verbirgt und alles auf die Pflicht setzt.",
+"now": "Du denkst zu Ende. Schatten: Der Kopf arbeitet, wenn der Körper Ruhe will.",
+"ask": "Welcher Gedanke darf heute unfertig bleiben?"
+},
+{
+"id": "m-fork",
+"src": "CM",
+"shape": "L 76,114 115,116 150,136;L 150,136 188,150 222,160;L 150,136 175,170 190,210",
+"name": "Gabel am Ende",
+"look": "Die Linie teilt sich in einen geraden und einen geneigten Zweig.",
+"old": "Cheiro: doppelter Sinn, praktisch und bildhaft, darum fällt die Wahl schwerer. Markun: Eine kleine Gabel heißt Diplomatie.",
+"now": "Du siehst beide Seiten. Schatten: alle verstehen außer dich selbst.",
+"ask": "Hätte ich eine Minute, was würde ich wählen?"
+},
+{
+"id": "m-jupiter",
+"src": "C",
+"shape": "L 90,82 116,106 160,134 215,162",
+"name": "Beginn unter dem Zeigefinger",
+"look": "Kommt vom Jupiterberg, über der Lebenslinie.",
+"old": "Cheiro: eines der glänzendsten Zeichen, Verstand mit Ehrgeiz.",
+"now": "Du siehst dich als jemanden, der führt. Schatten: zuhören, nur um zu antworten.",
+"ask": "Wem habe ich zuletzt ohne fertige Antwort zugehört?"
+},
+{
+"id": "m-inside",
+"src": "C",
+"shape": "L 66,140 92,136 130,142 185,168",
+"name": "Beginn im Lebensbogen",
+"look": "Beginnt innerhalb des Bogens, nahe dem unteren Mars.",
+"old": "Cheiro: Verletzlichkeit und Reizbarkeit. Läuft sie gerade weiter, wächst mit den Jahren die Selbstbeherrschung.",
+"now": "Du spürst Spannung vor anderen. Schatten: Eine Kleinigkeit verletzt wie etwas Großes.",
+"ask": "Welche Kleinigkeit traf mich heute, und worum geht es wirklich?"
+},
+{
+"id": "m-upend",
+"src": "C",
+"shape": "L 76,116 120,124 172,142 208,136 236,112",
+"name": "Aufwärts gebogenes Ende",
+"look": "Das Ende steigt zum Merkurberg.",
+"old": "Cheiro: Der Wunsch zu verdienen und zu besitzen wächst mit den Jahren.",
+"now": "Du machst aus Gedanken Nutzen. Schatten: zählen, was keinen Preis hat.",
+"ask": "Was ist mir wertvoll, obwohl es kein Geld bringt?"
+},
+{
+"id": "m-dual",
+"src": "C",
+"shape": "L 76,116 112,116 150,140 188,184;L 92,100 140,112 190,132 228,148",
+"name": "Doppelt",
+"look": "Zwei Kopflinien laufen nebeneinander.",
+"old": "Cheiro: Eine parallele Schwesterlinie verdoppelt die Kraft der Hauptlinie.",
+"now": "Du hast zwei Arbeitsweisen. Schatten: zwei Rollen leben und an beiden ermüden.",
+"ask": "Wo könnten sich meine zwei Rollen begegnen?"
+},
+{
+"id": "m-wavy",
+"src": "C",
+"shape": "L 76,116 100,108 122,126 146,122 168,146 194,148 214,170",
+"name": "Wellig",
+"look": "Die Richtung wechselt mehrmals.",
+"old": "Cheiro: Eine wellige Linie zeigt Unsicherheit und wenig Beständigkeit.",
+"now": "Du änderst deine Meinung beweglich. Schatten: Eine fremde Stimme wird zum letzten Argument.",
+"ask": "Was dachte ich darüber, bevor ich andere fragte?"
+}
+]
+},
+{
+"id": "heart",
+"name": "Herzlinie",
+"intro": "Die obere Querlinie. Sie beginnt beim kleinen Finger. In der Tradition zeigt sie, wie jemand liebt und über Gefühle spricht. Ältere Autoren lasen sie in Gegenrichtung.",
+"items": [
+{
+"id": "h-jupiter",
+"src": "C",
+"shape": "L 248,150 205,142 165,118 130,90 98,68",
+"name": "Zur Mitte des Jupiter",
+"look": "Endet unter der Mitte des Zeigefingers.",
+"old": "Cheiro: Treue, hoher Ehrbegriff, wenige Liebschaften.",
+"now": "Du liebst ernsthaft. Schatten: stumm die Latte hoch legen.",
+"ask": "Welche Erwartung kennt der andere Mensch nicht?"
+},
+{
+"id": "h-edge",
+"src": "C",
+"shape": "L 248,150 200,140 150,112 108,86 74,76",
+"name": "Über die ganze Hand",
+"look": "Reicht bis zum äußeren Rand unter dem Zeigefinger.",
+"old": "Cheiro: Idealisierung. Eine sehr lange Linie neigt zur Eifersucht.",
+"now": "Du gibst dich ganz. Schatten: ein Bild lieben, nicht den Menschen.",
+"ask": "Welchen Zug eines nahen Menschen will ich nicht sehen?"
+},
+{
+"id": "h-between",
+"src": "C",
+"shape": "L 248,150 208,140 175,112 150,82 124,54",
+"name": "Zwischen den Fingern",
+"look": "Endet zwischen Zeige- und Mittelfinger.",
+"old": "Cheiro: ruhige, tiefe Natur, die goldene Mitte.",
+"now": "Du gibst Wärme und hältst Grenzen. Schatten: „alles gut\" sagen, wenn es nicht so ist.",
+"ask": "Was will ich schon lange offen sagen?"
+},
+{
+"id": "h-saturn",
+"src": "C",
+"shape": "L 248,150 222,143 196,126 172,102 152,78",
+"name": "Zum Mittelfinger",
+"look": "Endet unter dem Mittelfinger.",
+"old": "Cheiro: Zurückhaltung und Beharrlichkeit, mehr Blick auf eigene Wünsche.",
+"now": "Du zeigst Gefühle durch Taten. Schatten: Andere müssen raten.",
+"ask": "Wem habe ich lange nicht gesagt, dass er wichtig ist?"
+},
+{
+"id": "h-straight",
+"src": "N",
+"shape": "L 248,148 200,132 150,116 96,102",
+"name": "Gerade",
+"look": "Läuft eben, fast ohne Anstieg.",
+"old": "In der modernen Populärtradition: Gefühle werden erst bedacht. Die gelesenen alten Bücher beschreiben sie nicht eigens.",
+"now": "Du suchst Worte für ein Gefühl. Schatten: es erklären statt es zu erleben.",
+"ask": "Wo im Körper spüre ich es, bevor ich es erkläre?"
+},
+{
+"id": "h-fork",
+"src": "CM",
+"shape": "L 248,150 205,142 168,120 142,96;L 142,96 120,82 98,72;L 142,96 134,76 126,56",
+"name": "Gabel",
+"look": "Ein Zweig geht zum Jupiter, der andere zwischen die Finger.",
+"old": "Cheiro: ausgeglichene, glückliche Natur in der Liebe. Markun: Eine Gabel heißt Treue.",
+"now": "Du verbindest Ideal und Wirklichkeit. Schatten: für zwei Frieden schließen.",
+"ask": "Was tue in dieser Beziehung nur ich?"
+},
+{
+"id": "h-droop",
+"src": "C",
+"shape": "L 248,146 205,134 165,112 132,102 108,116",
+"name": "Absinkendes Ende",
+"look": "Das Ende senkt sich nahe dem Jupiterberg.",
+"old": "Cheiro: Güte und Vertrauen, die oft an die Falschen gehen.",
+"now": "Du hast ein großzügiges Herz. Schatten: jemanden retten, der nicht darum bat.",
+"ask": "Wurde ich um diese Hilfe gebeten?"
+},
+{
+"id": "h-chain",
+"src": "C",
+"shape": "H 248,150 208,140 175,112 150,82",
+"name": "Kettenförmig",
+"look": "Die Linie besteht aus kleinen Schlingen.",
+"old": "Cheiro: leichte Schwärmereien, Unbeständigkeit.",
+"now": "Du spürst viele Nuancen. Schatten: Neuheit für Nähe halten.",
+"ask": "Was bleibt zwischen uns, wenn das Neue vergeht?"
+},
+{
+"id": "h-low",
+"src": "C",
+"shape": "L 248,166 205,152 160,134 118,116",
+"name": "Tief, nahe der Kopflinie",
+"look": "Der Abstand zwischen Herz und Kopf ist klein.",
+"old": "Cheiro: Das Herz mischt sich stets in Sachen des Kopfes.",
+"now": "Du entscheidest mit dem Herzen. Schatten: Ein Nein wirkt wie Verrat.",
+"ask": "Wie sage ich Nein und bleibe warm?"
+},
+{
+"id": "h-thin",
+"src": "C",
+"shape": "L 248,150 208,140 175,112 150,82",
+"name": "Dünn, ohne Zweige",
+"look": "Eine glatte Linie ohne Ausläufer.",
+"old": "Cheiro sah darin Kälte. Das ist ein hartes Urteil, das man mildern sollte.",
+"now": "Dein Gefühl ist still und gesammelt. Schatten: Andere halten Stille für Gleichgültigkeit.",
+"ask": "Woran können Nahestehende meine Wärme erkennen?"
+},
+{
+"id": "h-break",
+"src": "CMW",
+"shape": "L 248,150 218,144 196,130;L 184,112 160,88 142,68",
+"name": "Bruch",
+"look": "Die Linie bricht ab und läuft weiter.",
+"old": "Cheiro: großer Verlust in der Liebe. Williams: Streit, gelöste Verlobungen.",
+"now": "Die Stelle, an der du anders lieben lerntest. Schatten: Eine alte Wunde entscheidet über einen neuen Menschen.",
+"ask": "Wessen Schuld übertrage ich auf den Menschen neben mir?"
+},
+{
+"id": "h-single",
+"src": "CU",
+"shape": "L 252,150 200,138 140,128 74,118",
+"name": "Einzelne Querfurche",
+"look": "Herz- und Kopflinie sind zu einer verschmolzen.",
+"old": "Cheiro: Denken und Fühlen wirken als eins, der Mensch geht aufs Ganze. Medizin: Sie kommt bei etwa 1 von 30 Menschen vor und ist oft eine normale Variante.",
+"now": "Du bist ganz dabei. Schatten: Es fehlt der mittlere Gang.",
+"ask": "Wo würde die halbe Kraft genügen?"
+}
+]
+},
+{
+"id": "fate",
+"name": "Schicksalslinie",
+"intro": "Läuft hinauf zum Mittelfinger. In der Tradition zeigt sie Richtung, Arbeit und Verantwortung. Oft ist sie schwach oder fehlt.",
+"items": [
+{
+"id": "f-wrist",
+"src": "CM",
+"shape": "L 150,328 152,260 155,180 158,88",
+"name": "Vom Handgelenk",
+"look": "Gerade vom Handgelenk zum Mittelfinger.",
+"old": "Cheiro: Erfolg, wenn auch die Sonnenlinie klar ist. Markun: frühe Verantwortung.",
+"now": "Deine Richtung war früh da. Schatten: einem Kurs folgen, der nicht mehr deiner ist.",
+"ask": "Habe ich diesen Weg selbst gewählt?"
+},
+{
+"id": "f-life",
+"src": "C",
+"shape": "L 148,250 152,200 156,150 158,88",
+"name": "Von der Lebenslinie",
+"look": "Löst sich vom Lebensbogen.",
+"old": "Cheiro: Erfolg aus eigener Kraft nach engem Anfang und familiären Grenzen.",
+"now": "Du hast dir das Eigene erkämpft. Schatten: es Menschen beweisen, die nicht mehr streiten.",
+"ask": "Wem beweise ich noch etwas?"
+},
+{
+"id": "f-moon",
+"src": "C",
+"shape": "L 208,305 188,240 168,165 158,88",
+"name": "Vom Mondberg",
+"look": "Beginnt unten auf der Kleinfingerseite.",
+"old": "Cheiro: wechselvolles Schicksal, abhängig von der Gunst anderer.",
+"now": "Dein Weg entsteht durch Menschen. Schatten: Applaus ersetzt den Kompass.",
+"ask": "Was täte ich, wenn niemand zusähe?"
+},
+{
+"id": "f-middle",
+"src": "C",
+"shape": "L 155,215 157,150 160,88",
+"name": "Aus der Handmitte",
+"look": "Erscheint auf der Marsebene.",
+"old": "Cheiro: harter Anfang, dann baut der Mensch sein Glück selbst.",
+"now": "Du fandest die Richtung durch Erfahrung. Schatten: dich mit früher Gestarteten vergleichen.",
+"ask": "Was kann ich heute, was ich vor fünf Jahren nicht konnte?"
+},
+{
+"id": "f-head",
+"src": "C",
+"shape": "L 156,142 157,115 158,80",
+"name": "Von der Kopflinie",
+"look": "Kurz, beginnt an der Kopflinie.",
+"old": "Cheiro: Anerkennung kommt später und durch den eigenen Verstand.",
+"now": "Deine Zeit ist die Reife. Schatten: den Beginn aufschieben, bis das Wissen perfekt ist.",
+"ask": "Was kann ich mit meinem jetzigen Wissen beginnen?"
+},
+{
+"id": "f-stoph",
+"src": "C",
+"shape": "L 150,328 152,260 155,190 157,122",
+"name": "Endet an der Herzlinie",
+"look": "Geht nicht über die Herzlinie hinaus.",
+"old": "Cheiro: Gefühle verändern die Laufbahn.",
+"now": "Menschen sind dir wichtiger als der Plan. Schatten: ein Opfer bringen und dann die Rechnung schicken.",
+"ask": "Worauf habe ich verzichtet, und habe ich es gesagt?"
+},
+{
+"id": "f-stopm",
+"src": "C",
+"shape": "L 150,328 151,270 153,210 155,146",
+"name": "Endet an der Kopflinie",
+"look": "Hört bei der Kopflinie auf.",
+"old": "Cheiro: Ein Urteilsfehler bricht den Weg.",
+"now": "Du hältst an, um die Route neu zu berechnen. Schatten: Ein Fehler wird zum Urteil über dich.",
+"ask": "Was lehrte mich der Fehler außer Vorsicht?"
+},
+{
+"id": "f-break",
+"src": "C",
+"shape": "L 150,328 152,270 154,215;L 166,232 166,170 162,88",
+"name": "Bruch mit Überlappung",
+"look": "Eine neue Linie beginnt vor dem Ende der alten.",
+"old": "Cheiro: völliger Wechsel der Umstände. Eine klare Fortsetzung heißt Wandel zum Besseren.",
+"now": "Du änderst den Kurs, du verlierst ihn nicht. Schatten: dich für den früheren Weg schämen.",
+"ask": "Was nehme ich vom alten Weg in den neuen mit?"
+},
+{
+"id": "f-double",
+"src": "C",
+"shape": "L 144,320 146,250 148,170 150,90;L 164,310 164,240 164,165 166,92",
+"name": "Doppelt",
+"look": "Zwei parallele Schicksalslinien.",
+"old": "Cheiro: zwei Laufbahnen zugleich, eine oft als Liebhaberei.",
+"now": "Du brauchst zwei Felder. Schatten: das eine vor dem anderen verbergen.",
+"ask": "Welche Arbeit ernährt mich, und welche nährt mich?"
+},
+{
+"id": "f-branch",
+"src": "C",
+"shape": "L 150,328 152,260 155,180 158,88;L 155,180 130,130 100,80;L 156,165 176,130 194,90",
+"name": "Zweige zu anderen Fingern",
+"look": "Ausläufer gehen zu Jupiter, Sonne oder Merkur.",
+"old": "Cheiro: Jupiter heißt Führung, Sonne Öffentlichkeit, Merkur Wissenschaft oder Handel.",
+"now": "Eine Aufgabe öffnet mehrere Türen. Schatten: durch alle zugleich gehen.",
+"ask": "Welche eine Tür öffne ich diesen Monat?"
+},
+{
+"id": "f-none",
+"src": "CM",
+"shape": "-",
+"name": "Keine Schicksalslinie",
+"look": "Eine senkrechte Linie ist nicht zu sehen.",
+"old": "Cheiro: ein Schicksal, über das sich vorab wenig sagen lässt. Markun: sich treiben lassen.",
+"now": "Es gibt kein vorgegebenes Drehbuch. Schatten: auf ein Zeichen warten statt zu wählen.",
+"ask": "Welche Richtung wähle ich für den nächsten Monat?"
+}
+]
+},
+{
+"id": "sun",
+"name": "Sonnenlinie",
+"intro": "Eine Senkrechte unter dem Ringfinger, auch Apollolinie. In der Tradition: Freude, Anerkennung, Schaffen.",
+"items": [
+{
+"id": "s-life",
+"src": "C",
+"shape": "L 150,245 168,190 184,140 194,88",
+"name": "Von der Lebenslinie",
+"look": "Beginnt am Lebensbogen.",
+"old": "Cheiro: Erfolg durch die Lebensweise, nicht durch Glück.",
+"now": "Du verdienst dir Licht durch Gewohnheiten. Schatten: leichter Freude misstrauen.",
+"ask": "Welche Freude braucht kein Verdienst?"
+},
+{
+"id": "s-fate",
+"src": "C",
+"shape": "L 155,200 172,160 188,120 195,88",
+"name": "Von der Schicksalslinie",
+"look": "Zweigt von der Schicksalslinie ab.",
+"old": "Cheiro: Anerkennung im gewählten Beruf, durch Mühe gewonnen.",
+"now": "Deine Arbeit wird gesehen. Schatten: nur noch deine Arbeit sein.",
+"ask": "Wer bin ich an einem freien Tag?"
+},
+{
+"id": "s-moon",
+"src": "C",
+"shape": "L 214,290 208,225 202,155 197,88",
+"name": "Vom Mondberg",
+"look": "Kommt vom unteren Handrand.",
+"old": "Cheiro: Erfolg beim Publikum, glänzend, aber wechselhaft.",
+"now": "Du spürst die Stimmung der Menschen. Schatten: die Rolle spielen, die sie lieben.",
+"ask": "Wo darf ich uninteressant und ruhig sein?"
+},
+{
+"id": "s-mars",
+"src": "C",
+"shape": "L 172,205 182,160 190,120 196,88",
+"name": "Aus der Handmitte",
+"look": "Beginnt auf der Marsebene.",
+"old": "Cheiro: Erfolg nach Schwierigkeiten.",
+"now": "Dein Licht ist ein Sieg, kein Geschenk. Schatten: ohne Kampf leer sein.",
+"ask": "Was würde mich reizen, wenn es keine Hindernisse gäbe?"
+},
+{
+"id": "s-head",
+"src": "C",
+"shape": "L 180,146 188,118 196,84",
+"name": "Von der Kopflinie",
+"look": "Eine kurze Linie über der Mitte.",
+"old": "Cheiro: Erfolg geistiger Arbeit in der zweiten Lebenshälfte.",
+"now": "Dein Handwerk reift. Schatten: auf Perfektion warten, bevor du es zeigst.",
+"ask": "Welche unfertige Arbeit kann ich schon zeigen?"
+},
+{
+"id": "s-heart",
+"src": "C",
+"shape": "L 193,126 196,104 198,80",
+"name": "Von der Herzlinie",
+"look": "Nur dicht unter dem Finger sichtbar.",
+"old": "Cheiro: Wärme und Wohlstand, die spät und durch Nahestehende kommen.",
+"now": "Glück ist für dich ein gemeinsamer Tisch. Schatten: es auf später verschieben.",
+"ask": "Welche Freude muss nicht bis „später\" warten?"
+},
+{
+"id": "s-many",
+"src": "C",
+"shape": "L 184,125 186,86;L 195,128 196,82;L 206,130 206,88",
+"name": "Mehrere Linien",
+"look": "Zwei, drei oder mehr nebeneinander.",
+"old": "Cheiro: Zwei oder drei gleichmäßige heißen Erfolg auf mehreren Feldern, viele heißen Zerstreuung.",
+"now": "Du hast viele Talente. Schatten: Alle stehen noch am Start.",
+"ask": "Welches eine Talent bekommt diese Woche von mir?"
+},
+{
+"id": "s-none",
+"src": "C",
+"shape": "-",
+"name": "Keine Sonnenlinie",
+"look": "Unter dem Ringfinger ist nichts zu sehen.",
+"old": "Cheiro: Die Arbeit ist da, die Anerkennung lässt auf sich warten.",
+"now": "Du arbeitest ohne Bühne. Schatten: glauben, Unsichtbares zähle nicht.",
+"ask": "Wer sollte von meiner Arbeit erfahren?"
+}
+]
+},
+{
+"id": "mercury",
+"name": "Merkurlinie",
+"intro": "Eine Diagonale zum kleinen Finger. Alte Bücher nannten sie Gesundheits- oder Leberlinie. Hier geht es um Sprache, Austausch und Anspannung, ohne medizinische Schlüsse.",
+"items": [
+{
+"id": "c-none",
+"src": "C",
+"shape": "-",
+"name": "Linie fehlt",
+"look": "Keine Diagonale zu sehen.",
+"old": "Cheiro: die beste aller Varianten.",
+"now": "Du trägst Anspannung nicht mit dir herum. Schatten: dich wundern, dass andere es tun.",
+"ask": "Wem in meiner Nähe geht es schwerer, als ich denke?"
+},
+{
+"id": "c-straight",
+"src": "C",
+"shape": "L 178,320 200,240 222,165 236,105",
+"name": "Gerade, ohne Berührung",
+"look": "Läuft getrennt vom Lebensbogen hinab.",
+"old": "Cheiro: zähe Ausdauer und gute Reserve.",
+"now": "Du kannst verhandeln und den Takt halten. Schatten: durchhalten, wenn Bitten dran wäre.",
+"ask": "Worum sollte ich heute bitten?"
+},
+{
+"id": "c-touch",
+"src": "C",
+"shape": "L 142,300 172,235 208,170 236,105",
+"name": "Berührt die Lebenslinie",
+"look": "Reicht bis zum Lebensbogen.",
+"old": "Cheiro sah hier eine Gefahr für die Gesundheit. Dafür gibt es keinen Beleg.",
+"now": "Fremde Angelegenheiten greifen deine Reserve an. Schatten: nicht merken, wann die Grenze überschritten ist.",
+"ask": "Wessen Sache raubt mir die Ruhe?"
+},
+{
+"id": "c-wavy",
+"src": "C",
+"shape": "L 170,320 194,280 188,240 212,200 208,160 236,108",
+"name": "Wellig oder brüchig",
+"look": "Die Linie schwankt oder besteht aus Stücken.",
+"old": "Alte Autoren verbanden sie mit Verdauung und Galle. Das ist Medizingeschichte, keine Diagnose.",
+"now": "Deine Stimmung folgt der Umgebung. Schatten: „gut\" sagen, während der Körper widerspricht.",
+"ask": "Was änderte sich um mich, als meine Stimmung kippte?"
+}
+]
+},
+{
+"id": "bond",
+"name": "Beziehungslinien",
+"intro": "Kurze Striche an der Handkante unter dem kleinen Finger und Linien, die zur Schicksalslinie stoßen. Ihre Zahl ist nicht die Zahl der Ehen oder Kinder.",
+"items": [
+{
+"id": "r-one",
+"src": "C",
+"shape": "L 262,122 246,121 228,119",
+"name": "Eine klare Linie",
+"look": "Ein ebener Strich.",
+"old": "Cheiro: Eine gerade, klare Linie heißt glückliche Verbindung.",
+"now": "Du suchst eine tiefe Bindung. Schatten: ihr alles aufladen.",
+"ask": "Wer stützt mich außer diesem einen Menschen?"
+},
+{
+"id": "r-many",
+"src": "C",
+"shape": "L 262,112 238,110;L 262,122 230,120;L 262,132 242,131",
+"name": "Mehrere Striche",
+"look": "Zwei, drei oder mehr.",
+"old": "Cheiro: Lange sind Verbindungen, kurze tiefe Zuneigung.",
+"now": "Mehrere Menschen sind dir wichtig. Schatten: sie miteinander vergleichen.",
+"ask": "Was lehrte mich jede wichtige Bindung?"
+},
+{
+"id": "r-up",
+"src": "C",
+"shape": "L 262,126 246,122 232,108",
+"name": "Nach oben gebogen",
+"look": "Das Ende steigt zum kleinen Finger.",
+"old": "Cheiro: Eine Heirat ist unwahrscheinlich.",
+"now": "Freiheit ist für dich eine Form der Liebe. Schatten: Angst Freiheit nennen.",
+"ask": "Was genau will ich in der Nähe nicht verlieren?"
+},
+{
+"id": "r-fork",
+"src": "C",
+"shape": "L 262,120 244,120;L 244,120 230,111;L 244,120 230,131",
+"name": "Gabel",
+"look": "Das Ende teilt sich.",
+"old": "Cheiro: Die beiden leben getrennt.",
+"now": "Zwei Menschen wachsen in verschiedene Richtungen. Schatten: Beide schweigen darüber.",
+"ask": "Welches Gespräch schieben wir auf?"
+},
+{
+"id": "r-island",
+"src": "C",
+"shape": "L 262,120 250,120;I 243,120;L 236,120 226,119",
+"name": "Insel",
+"look": "Auf dem Strich liegt eine kleine Schlinge.",
+"old": "Cheiro: eine Zeit der Schwierigkeit oder Trennung. Der Ort zeigt den Zeitpunkt.",
+"now": "Eine schwere Zeit gehört zur Geschichte, sie ist kein Urteil. Schatten: aushalten statt heilen.",
+"ask": "Was brauchen wir, um das gemeinsam zu schaffen?"
+},
+{
+"id": "r-influence",
+"src": "C",
+"shape": "L 150,328 152,260 155,180 158,88;L 206,290 184,250 156,205",
+"name": "Einflusslinie",
+"look": "Kommt vom Mond und mündet in die Schicksalslinie.",
+"old": "Cheiro: ein Mensch, der dem Schicksal hilft, oft ein Partner. Ohne Verschmelzung bleiben die Wege getrennt.",
+"now": "Jemand hat deinen Kurs verändert. Schatten: ihm das Steuer überlassen.",
+"ask": "Wer hat meinen Weg beeinflusst, und habe ich gedankt?"
+}
+]
+},
+{
+"id": "minor",
+"name": "Seltene Linien",
+"intro": "Nicht jede Hand hat sie. Ihr Fehlen bedeutet nichts.",
+"items": [
+{
+"id": "n-mars",
+"src": "CDW",
+"shape": "L 66,150 88,162 106,200 112,245 104,295",
+"name": "Marslinie",
+"look": "Ein zweiter Bogen innerhalb der Lebenslinie.",
+"old": "Cheiro: Reserve an Widerstandskraft, gutes Zeichen für Soldaten. Dale: Sie stärkt die Lebenslinie.",
+"now": "Du hast eine zweite Stütze. Schatten: Gefahr suchen, um sie zu spüren.",
+"ask": "Worauf stütze ich mich, wenn das Wichtigste wankt?"
+},
+{
+"id": "n-girdle",
+"src": "CD",
+"shape": "L 122,58 142,84 172,96 202,92 222,72",
+"name": "Venusgürtel",
+"look": "Ein Bogen über der Herzlinie, vom Zeige- zum kleinen Finger.",
+"old": "Dale las ihn als Sinnlichkeit. Cheiro widersprach: eher empfindsame Fantasie und wechselnde Stimmung.",
+"now": "Schönheit und Stimmung wirken stark auf dich. Schatten: Geisel der Welle werden.",
+"ask": "Was hilft mir zu warten, bis die Welle vorbei ist?"
+},
+{
+"id": "n-intuition",
+"src": "CD",
+"shape": "L 232,122 212,165 206,215 216,268 232,300",
+"name": "Intuitionslinie",
+"look": "Ein Halbkreis von Merkur zum Mond.",
+"old": "Cheiro: Vorahnungen, lebhafte Träume, inspirierte Rede. Dale: poetischer Verstand.",
+"now": "Du bemerkst schwache Signale. Schatten: Angst Vorahnung nennen.",
+"ask": "Worin unterscheidet sich meine Intuition von Furcht?"
+},
+{
+"id": "n-solomon",
+"src": "C",
+"shape": "L 72,84 88,96 106,90 118,64",
+"name": "Salomonsring",
+"look": "Ein Bogen unter dem Zeigefinger.",
+"old": "Cheiro: Hang zu verborgenem Wissen und der Wunsch, Meister zu werden.",
+"now": "Du lehrst, während du lernst. Schatten: Der Rat kommt vor der Bitte.",
+"ask": "Wurde ich um Rat gebeten?"
+},
+{
+"id": "n-saturn",
+"src": "CM",
+"shape": "L 124,60 138,84 158,86 172,62",
+"name": "Saturnring",
+"look": "Ein Bogen unter dem Mittelfinger.",
+"old": "Cheiro hielt ihn für das schlimmste Zeichen: Einsamkeit und unvollendete Pläne. Das ist eine Übertreibung alter Bücher.",
+"now": "Alleinsein gibt dir Klarheit. Schatten: dich abschotten, wenn du Hilfe brauchst.",
+"ask": "Wem könnte ich heute ohne Anlass schreiben?"
+},
+{
+"id": "n-travel",
+"src": "CD",
+"shape": "L 258,235 226,238;L 260,255 218,260;L 256,278 230,281",
+"name": "Reiselinien",
+"look": "Waagerechte Striche am Rand beim Mond.",
+"old": "Cheiro und Dale: Reisen und Umzüge.",
+"now": "Bewegung verändert dein Denken. Schatten: der Weg statt der Entscheidung.",
+"ask": "Welche Reise, auch eine kleine, hat mich verändert?"
+},
+{
+"id": "n-bracelets",
+"src": "CD",
+"shape": "L 96,340 150,347 214,340;L 98,350 150,357 212,350",
+"name": "Armbänder am Handgelenk",
+"look": "Querfalten am Handgelenk.",
+"old": "Cheiro: Gesundheit, Wohlstand und Glück nach griechischer Legende, doch von geringem Gewicht. Dale: Drei klare heißen Festigkeit.",
+"now": "Ein Symbol der Grundlage: Körper, Mittel, Freude. Schatten: nur eines der drei zählen.",
+"ask": "Welches der drei habe ich vernachlässigt?"
+},
+{
+"id": "n-lasciva",
+"src": "CM",
+"shape": "L 118,318 155,298 195,300 236,318",
+"name": "Via Lasciva",
+"look": "Ein Bogen unten in der Hand zwischen Mond und Venus.",
+"old": "Cheiro: Übermaß und Verlangen nach Reizmitteln. Ein altes moralisches Urteil, keine Tatsache.",
+"now": "Du reagierst stark auf Übermaß. Schatten: Stille mit Reizen füllen.",
+"ask": "Womit fülle ich die Stille?"
+},
+{
+"id": "n-mystic",
+"src": "C",
+"shape": "X 166,128",
+"name": "Mystisches Kreuz",
+"look": "Ein kleines Kreuz zwischen Herz- und Kopflinie.",
+"old": "Cheiro: Begabung für das Mystische. Näher am Jupiter für sich selbst, in der Mitte als Berufung.",
+"now": "Dich zieht der Sinn hinter den Tatsachen an. Schatten: ein Zeichen statt eines Gesprächs.",
+"ask": "Wo suche ich ein Zeichen, obwohl ich fragen könnte?"
+}
+]
+},
+{
+"id": "mounts",
+"name": "Berge",
+"intro": "Polster unter den Fingern und an den Rändern. Ein voller Berg stärkt die Linie, die zu ihm führt. Die Planetennamen stammen aus alter Tradition.",
+"items": [
+{
+"id": "g-jupiter",
+"src": "CD",
+"shape": "Z 95,76",
+"name": "Jupiter",
+"look": "Unter dem Zeigefinger.",
+"old": "Cheiro: der Wunsch zu führen und zu ordnen. Dale: Übermaß ist Stolz.",
+"now": "Führung und Zuversicht. Schatten: Kontrolle.",
+"ask": "Wo führe ich, und wo vertraue ich nur nicht?"
+},
+{
+"id": "g-saturn",
+"src": "CD",
+"shape": "Z 147,74",
+"name": "Saturn",
+"look": "Unter dem Mittelfinger.",
+"old": "Cheiro: Einsamkeit, Umsicht, ernstes Studium. Dale: Weisheit, im Übermaß Traurigkeit.",
+"now": "Struktur und Geduld. Schatten: Schwere.",
+"ask": "Welche Regel dient mir nicht mehr?"
+},
+{
+"id": "g-sun",
+"src": "CD",
+"shape": "Z 196,84",
+"name": "Sonne oder Apollo",
+"look": "Unter dem Ringfinger.",
+"old": "Cheiro: Liebe zur Schönheit, Großzügigkeit, der Wunsch zu glänzen. Dale: Kunst, im Übermaß Gier.",
+"now": "Ausdruck und Freude. Schatten: abhängig vom Blick anderer.",
+"ask": "Was schaffe ich für mich und nicht zum Zeigen?"
+},
+{
+"id": "g-mercury",
+"src": "CD",
+"shape": "Z 236,112",
+"name": "Merkur",
+"look": "Unter dem kleinen Finger.",
+"old": "Cheiro: rascher Geist, Beredsamkeit, Handel und Wissenschaft. Dale: Übermaß ist List.",
+"now": "Wort und Austausch. Schatten: Gewandtheit statt Ehrlichkeit.",
+"ask": "Was schmücke ich beim Erzählen aus?"
+},
+{
+"id": "g-marslow",
+"src": "C",
+"shape": "Z 72,150",
+"name": "Unterer Mars",
+"look": "Am Beginn der Lebenslinie.",
+"old": "Cheiro: kämpferische Natur, stur, empfindlich gegen Kritik.",
+"now": "Mut zu handeln. Schatten: Kampf aus Gewohnheit.",
+"ask": "Welchen Kampf muss ich nicht beginnen?"
+},
+{
+"id": "g-marsup",
+"src": "C",
+"shape": "Z 238,182",
+"name": "Oberer Mars",
+"look": "Am Rand zwischen Herz- und Kopflinie.",
+"old": "Cheiro: Mut des Geistes und Selbstbeherrschung.",
+"now": "Standhaftigkeit. Schatten: stummes Ertragen.",
+"ask": "Was ertrage ich, obwohl ich es ändern könnte?"
+},
+{
+"id": "g-plain",
+"src": "CD",
+"shape": "Z 160,185",
+"name": "Marsebene",
+"look": "Die Mitte der Handfläche.",
+"old": "Cheiro: der Raum, in dem Linien den Kampf um den eigenen Platz zeigen.",
+"now": "Ort der täglichen Reibung. Schatten: im Alarmzustand leben.",
+"ask": "Was ändert sich, wenn ich heute nichts beweise?"
+},
+{
+"id": "g-moon",
+"src": "CD",
+"shape": "Z 220,268",
+"name": "Mond",
+"look": "Der untere Handrand auf der Kleinfingerseite.",
+"old": "Cheiro: Fantasie, Romantik, Reisen, Erfindungsgabe. Dale: im Übermaß Schwermut.",
+"now": "Das Unbewusste, Träume, Bilder. Schatten: Flucht in die Fantasie.",
+"ask": "Welches Bild kehrt in letzter Zeit zu mir zurück?"
+},
+{
+"id": "g-venus",
+"src": "CD",
+"shape": "Z 88,235",
+"name": "Venus",
+"look": "Der Daumenballen innerhalb des Lebensbogens.",
+"old": "Cheiro: Wärme, Anziehung, Sinnlichkeit. Dale: Ein kleiner Berg heißt Kühle.",
+"now": "Nähe, Genuss, Körper. Schatten: Vergnügen statt Nähe.",
+"ask": "Wann habe ich zuletzt etwas Einfaches langsam genossen?"
+}
+]
+},
+{
+"id": "signs",
+"name": "Zeichen",
+"intro": "Kleine Figuren auf Linien und Bergen. Ein Zeichen liest man nur zusammen mit seinem Ort.",
+"items": [
+{
+"id": "z-star",
+"src": "CD",
+"shape": "S 100,82",
+"name": "Stern",
+"look": "Drei oder mehr Striche kreuzen sich in einem Punkt.",
+"old": "Cheiro: fast immer Glück, auf Jupiter Ehre, auf der Sonne Ruhm. Saturn ist die Ausnahme.",
+"now": "Ein Moment, in dem alles zusammenkommt. Schatten: auf den Blitz warten und das Licht übersehen.",
+"ask": "Was hat sich schon gefügt, ohne dass ich es merkte?"
+},
+{
+"id": "z-cross",
+"src": "C",
+"shape": "X 100,82",
+"name": "Kreuz",
+"look": "Zwei kurze gekreuzte Striche.",
+"old": "Cheiro: überall ein Hindernis außer auf Jupiter, dort glückliche Liebe.",
+"now": "Ein Punkt der Wahl. Schatten: an der Kreuzung stehen, weil beide Wege etwas kosten.",
+"ask": "Worauf verzichte ich für das Eine?"
+},
+{
+"id": "z-square",
+"src": "C",
+"shape": "Q 142,170",
+"name": "Quadrat",
+"look": "Vier Striche bilden einen Rahmen.",
+"old": "Cheiro: Schutzzeichen auf jeder Linie.",
+"now": "Eine Grenze, die schützt. Schatten: Der Rahmen wird zum Käfig.",
+"ask": "Welche Grenze schützt mich, und welche hält mich fest?"
+},
+{
+"id": "z-triangle",
+"src": "N",
+"shape": "T 196,92",
+"name": "Dreieck",
+"look": "Drei einzelne Striche, an den Ecken verbunden.",
+"old": "In der modernen Tradition Talent und Findigkeit. Cheiro führt es nicht als kleines Zeichen.",
+"now": "Körper, Verstand und Gefühl arbeiten zusammen. Schatten: stolz auf das Schema, nicht auf das Ergebnis.",
+"ask": "Welches Talent von mir wird unterschätzt?"
+},
+{
+"id": "z-island",
+"src": "C",
+"shape": "L 76,116 118,118;I 134,126;L 148,136 186,168",
+"name": "Insel",
+"look": "Die Linie teilt sich und findet wieder zusammen.",
+"old": "Cheiro: Sie schwächt die Linie an ihrer Stelle.",
+"now": "Eine Zeit der Zerrissenheit und Müdigkeit. Schatten: dich für die Pause schämen.",
+"ask": "Warum war meine Pause nötig?"
+},
+{
+"id": "z-chain",
+"src": "C",
+"shape": "H 76,116 118,118 150,140 186,172",
+"name": "Kette",
+"look": "Viele Inseln hintereinander.",
+"old": "Cheiro: wenig Kraft und Beständigkeit im Thema der Linie.",
+"now": "Energie kommt in Impulsen. Schatten: von dir eine glatte Linie verlangen.",
+"ask": "Welcher Rhythmus ist mir natürlich?"
+},
+{
+"id": "z-grille",
+"src": "C",
+"shape": "G 196,90",
+"name": "Gitter",
+"look": "Ein feines Netz auf einem Berg.",
+"old": "Cheiro: Hindernisse im Thema dieses Berges.",
+"now": "Zu viele Signale in einem Thema. Schatten: Betrieb statt Entscheidung.",
+"ask": "Was kann ich weglassen statt hinzufügen?"
+},
+{
+"id": "z-circle",
+"src": "CD",
+"shape": "O 196,88",
+"name": "Kreis",
+"look": "Ein geschlossener Ring.",
+"old": "Cheiro: günstig nur auf dem Sonnenberg.",
+"now": "Ein vollendeter Zyklus. Schatten: sich im Kreis drehen.",
+"ask": "Was geschieht gerade zum dritten Mal?"
+},
+{
+"id": "z-spot",
+"src": "C",
+"shape": "O 142,132 3",
+"name": "Punkt",
+"look": "Ein sichtbarer Fleck auf einer Linie.",
+"old": "Cheiro: vorübergehender Stillstand der Linie.",
+"now": "Ein Ereignis, das dich anhielt. Schatten: in diesem Moment weiterleben.",
+"ask": "Was habe ich durch den Halt verstanden?"
+},
+{
+"id": "z-tassel",
+"src": "C",
+"shape": "L 74,116 110,124 142,165 156,215 152,260;L 152,260 140,310;L 152,260 150,315;L 152,260 164,308;L 152,260 176,296",
+"name": "Quaste",
+"look": "Das Linienende fasert zu einem Büschel aus.",
+"old": "Cheiro: Die Kraft zerstreut sich.",
+"now": "Ein Ende ohne Punkt. Schatten: zehn lose Fäden.",
+"ask": "Welchen einen Faden schließe ich heute ab?"
+},
+{
+"id": "z-fish",
+"src": "D",
+"shape": "F 150,322",
+"name": "Fisch",
+"look": "Eine Figur nahe dem Handgelenk.",
+"old": "Dale, indische Tradition: Fülle und Glück.",
+"now": "Vertrauen in den Fluss. Schatten: warten, was er bringt.",
+"ask": "Wo sollte ich treiben und wo rudern?"
+}
+]
+},
+{
+"id": "shape",
+"name": "Handform",
+"intro": "Die vier Elemente sind ein modernes System, das bei Cheiro nicht vorkommt. Es passt gut zu den Farben des Tarot.",
+"items": [
+{
+"id": "e-earth",
+"src": "N",
+"shape": "-",
+"name": "Erde",
+"look": "Quadratische Handfläche, kurze Finger.",
+"old": "Entspricht den Münzen.",
+"now": "Praktisch, verlässlich. Schatten: Sturheit.",
+"ask": "Woran halte ich fest, weil „es immer so war\"?"
+},
+{
+"id": "e-air",
+"src": "N",
+"shape": "-",
+"name": "Luft",
+"look": "Quadratische Handfläche, lange Finger.",
+"old": "Entspricht den Schwertern.",
+"now": "Neugier, Wort, Analyse. Schatten: Denken ohne Tun.",
+"ask": "Welche Idee sollte ich praktisch prüfen?"
+},
+{
+"id": "e-water",
+"src": "N",
+"shape": "-",
+"name": "Wasser",
+"look": "Lange Handfläche, lange Finger.",
+"old": "Entspricht den Kelchen.",
+"now": "Empfindsamkeit, Fantasie. Schatten: fremdes Gefühl für eigenes halten.",
+"ask": "Ist dieses Gefühl meins oder geliehen?"
+},
+{
+"id": "e-fire",
+"src": "N",
+"shape": "-",
+"name": "Feuer",
+"look": "Lange Handfläche, kurze Finger.",
+"old": "Entspricht den Stäben.",
+"now": "Initiative, Eifer. Schatten: schnelles Ausbrennen.",
+"ask": "Was vom Begonnenen will ich wirklich beenden?"
+}
+]
+},
+{
+"id": "field",
+"name": "Räume zwischen den Linien",
+"intro": "Linien liest man nicht einzeln. Auch ihr Abstand zählt.",
+"items": [
+{
+"id": "q-even",
+"src": "C",
+"shape": "A 100,92 150,100 200,132 246,152 230,166 172,146 120,126 80,112",
+"name": "Gleichmäßiges Viereck",
+"look": "Der Raum zwischen Herz und Kopf ist gleichmäßig.",
+"old": "Cheiro: ausgewogenes Urteil.",
+"now": "Herz und Verstand hören einander. Schatten: von allen dieselbe Balance erwarten.",
+"ask": "Wer darf heute aus dem Gleichgewicht sein?"
+},
+{
+"id": "q-narrow",
+"src": "C",
+"shape": "A 100,104 150,120 200,142 248,160 230,168 172,146 120,126 80,112",
+"name": "Schmales Viereck",
+"look": "Die Linien berühren sich fast.",
+"old": "Cheiro: enge Ansichten.",
+"now": "Deine Grundsätze sind fest. Schatten: Eine andere Meinung wirkt bedrohlich.",
+"ask": "Worin hat die Gegenseite recht?"
+},
+{
+"id": "q-wide",
+"src": "C",
+"shape": "A 98,68 150,82 205,120 248,140 230,185 172,166 120,136 80,116",
+"name": "Weites Viereck",
+"look": "Zwischen den Linien ist viel Platz.",
+"old": "Cheiro: zu lockere Ansichten, wenig Urteil.",
+"now": "Du nimmst verschiedene Menschen an. Schatten: kein eigenes Nein haben.",
+"ask": "Wozu habe ich Ja gesagt, obwohl ich nicht wollte?"
+},
+{
+"id": "q-tri",
+"src": "CMD",
+"shape": "A 78,116 120,120 172,146 214,172 190,240 150,300 154,222 134,152",
+"name": "Großes Dreieck",
+"look": "Gebildet aus Kopf-, Lebens- und Merkurlinie.",
+"old": "Cheiro: je größer, desto weiter der Blick. Markun: Ein großes heißt Großzügigkeit.",
+"now": "Ein Feld, wo Denken, Kraft und Wort sich treffen. Schatten: Eine Seite zieht für alle.",
+"ask": "Was ist gerade schwächer: Denken, Kraft oder Wort?"
+}
+]
+},
+{
+"id": "fingers",
+"name": "Finger",
+"intro": "Man vergleicht die Längen untereinander, nicht mit dem Lineal. Die Kamera irrt um einige Prozent, eine schräge Hand verstärkt das.",
+"items": [
+{
+"id": "p-index-long",
+"src": "C",
+"shape": "W 0 1.12",
+"name": "Langer Zeigefinger",
+"look": "Länger als der Ringfinger.",
+"old": "Cheiro: Freude an Macht und Führung.",
+"now": "Du übernimmst zuerst Verantwortung. Schatten: Das Steuer abzugeben fällt schwer.",
+"ask": "Was geschieht, wenn heute jemand anders entscheidet?"
+},
+{
+"id": "p-index-short",
+"src": "C",
+"shape": "W 0 .84",
+"name": "Kurzer Zeigefinger",
+"look": "Deutlich kürzer als der Ringfinger.",
+"old": "Cheiro: Scheu vor Verantwortung, wenig Ehrgeiz.",
+"now": "Du kämpfst nicht um den ersten Platz. Schatten: deine Meinung verbergen.",
+"ask": "Wo wurde mein Wort gebraucht, und ich schwieg?"
+},
+{
+"id": "p-middle-long",
+"src": "C",
+"shape": "W 1 1.12",
+"name": "Langer Mittelfinger",
+"look": "Lang im Verhältnis zur Handfläche.",
+"old": "Cheiro: Umsicht, Liebe zu Einsamkeit und Studium.",
+"now": "Du brauchst Stille zum Denken. Schatten: Ernst statt Freude.",
+"ask": "Wann habe ich zuletzt etwas ganz ohne Nutzen getan?"
+},
+{
+"id": "p-middle-short",
+"src": "C",
+"shape": "W 1 .86",
+"name": "Kurzer Mittelfinger",
+"look": "Kurz im Verhältnis zur Handfläche.",
+"old": "Cheiro: Leichtsinn, wenig Ernst.",
+"now": "Du beginnst leicht und dramatisierst nicht. Schatten: Schweres aufschieben.",
+"ask": "Welche eine schwere Sache tue ich zuerst?"
+},
+{
+"id": "p-ring-long",
+"src": "C",
+"shape": "W 2 1.12",
+"name": "Langer Ringfinger",
+"look": "Deutlich länger als der Zeigefinger.",
+"old": "Cheiro: Liebe zu Schönheit und Ruhm. Sehr lang heißt Spiel und Risiko.",
+"now": "Du wagst, dich zu zeigen. Schatten: mehr setzen, als du verlieren kannst.",
+"ask": "Was setze ich wirklich aufs Spiel?"
+},
+{
+"id": "p-ring-short",
+"src": "C",
+"shape": "W 2 .84",
+"name": "Kurzer Ringfinger",
+"look": "Kürzer als der Zeigefinger.",
+"old": "Cheiro: gleichgültig gegen Ruhm und Glanz.",
+"now": "Du brauchst keinen Applaus. Schatten: die eigene Schönheit nicht bemerken.",
+"ask": "Was Schönes habe ich geschaffen und nie gezeigt?"
+},
+{
+"id": "p-little-long",
+"src": "C",
+"shape": "W 3 1.2",
+"name": "Langer kleiner Finger",
+"look": "Reicht über das oberste Gelenk des Ringfingers.",
+"old": "Cheiro: geistige Kraft, Gabe für Sprachen und Rede.",
+"now": "Du findest das richtige Wort. Schatten: erklären, wo du zuhören solltest.",
+"ask": "Wem sollte ich heute einfach zuhören?"
+},
+{
+"id": "p-little-short",
+"src": "CD",
+"shape": "W 3 .82",
+"name": "Kurzer kleiner Finger",
+"look": "Erreicht das oberste Gelenk des Ringfingers nicht.",
+"old": "Cheiro: Mühe, Gedanken auszudrücken. Dale: Der Partner bestimmt in der Ehe.",
+"now": "Du sprichst durch Taten. Schatten: schweigen und dann gekränkt sein.",
+"ask": "Was sage ich heute in einem einfachen Satz?"
+},
+{
+"id": "p-gap-thumb",
+"src": "C",
+"shape": "V 4",
+"name": "Weiter Daumenwinkel",
+"look": "Der Daumen steht weit von der Hand ab.",
+"old": "Cheiro: unabhängiger Wille und Furchtlosigkeit.",
+"now": "Du gibst dir Raum. Schatten: fremde Grenzen übersehen.",
+"ask": "Wessen Grenze habe ich ungefragt überschritten?"
+},
+{
+"id": "p-gap-1",
+"src": "C",
+"shape": "V 0",
+"name": "Lücke: Zeige- und Mittelfinger",
+"look": "Dieses Paar spreizt sich am weitesten.",
+"old": "Cheiro: Unabhängigkeit des Denkens.",
+"now": "Du hast eine eigene Meinung. Schatten: streiten, um Abstand zu halten.",
+"ask": "Womit bin ich einverstanden, ohne es zu sagen?"
+},
+{
+"id": "p-gap-2",
+"src": "C",
+"shape": "V 1",
+"name": "Lücke: Mittel- und Ringfinger",
+"look": "Dieses Paar spreizt sich am weitesten.",
+"old": "Cheiro: Unabhängigkeit von den Umständen.",
+"now": "Du wartest nicht auf den richtigen Moment. Schatten: dich nicht auf Wetterwechsel vorbereiten.",
+"ask": "Welchen Ersatzplan brauche ich?"
+},
+{
+"id": "p-gap-3",
+"src": "C",
+"shape": "V 2",
+"name": "Lücke: Ring- und kleiner Finger",
+"look": "Dieses Paar spreizt sich am weitesten.",
+"old": "Cheiro: Unabhängigkeit des Handelns.",
+"now": "Du handelst ohne Erlaubnis. Schatten: Andere erfahren es zuletzt.",
+"ask": "Wen sollte ich vorwarnen, bevor ich beginne?"
+},
+{
+"id": "p-thumb-supple",
+"src": "C",
+"shape": "U 1",
+"name": "Biegsamer Daumen",
+"look": "Das obere Glied biegt sich nach außen.",
+"old": "Cheiro: anpassungsfähig, großzügig, weitherzig.",
+"now": "Du kommst anderen entgegen. Schatten: versprechen, bevor du nachdenkst.",
+"ask": "Welches Versprechen gab ich vorschnell?"
+},
+{
+"id": "p-thumb-firm",
+"src": "C",
+"shape": "U 0",
+"name": "Fester Daumen",
+"look": "Das obere Glied ist gerade und biegt sich nicht.",
+"old": "Cheiro: erst Ablehnung, dann Nachdenken, dann feste Entscheidung.",
+"now": "Du hältst dein Wort. Schatten: Das Nein wird zum Reflex.",
+"ask": "Welches Nein hätte „erzähl mehr\" sein sollen?"
+},
+{
+"id": "p-knotty",
+"src": "C",
+"shape": "W 9 1",
+"name": "Knotige Gelenke",
+"look": "Die Fingergelenke sind deutlich breiter als die Glieder.",
+"old": "Cheiro: Nachdenklichkeit, Liebe zum Detail, Organisationstalent.",
+"now": "Du prüfst vor dem Schritt. Schatten: Ein Detail hält das Ganze auf.",
+"ask": "Welches Detail ist meine Zeit nicht wert?"
+},
+{
+"id": "p-smooth",
+"src": "C",
+"shape": "W 9 0",
+"name": "Glatte Gelenke",
+"look": "Die Finger sind eben, ohne Knoten.",
+"old": "Cheiro: Impulsivität, rasche Entscheidung.",
+"now": "Du vertraust dem ersten Eindruck. Schatten: ihn nicht prüfen.",
+"ask": "Welcher erste Eindruck hat mich getäuscht?"
+}
+]
+},
+{
+"id": "thumbside",
+"name": "Daumenseite",
+"intro": "Falten an den Gelenken und feine Linien am Daumenballen. Von der Seite sieht man sie besser.",
+"items": [
+{
+"id": "t-barley",
+"src": "D",
+"shape": "B 1",
+"name": "Gerstenkorn",
+"look": "Eine Gelenkfalte teilt sich und findet zusammen wie ein Korn.",
+"old": "Dale, indische Tradition: ein leichtes, glückliches Leben.",
+"now": "Du kannst kleine Freuden sehen. Schatten: nur auf die große warten.",
+"ask": "Welche kleine Freude gab es heute?"
+},
+{
+"id": "t-bars",
+"src": "D",
+"shape": "B 2",
+"name": "Gelenkfalten",
+"look": "Mehrere Querlinien am Daumengelenk.",
+"old": "Dale: am zweiten Gelenk Streitlust. Feine Linien heißen Fülle in der zweiten Lebenshälfte.",
+"now": "Du stehst für dich ein. Schatten: Streit um des Streits willen.",
+"ask": "Wo kann ich nachgeben, ohne zu verlieren?"
+},
+{
+"id": "t-rays",
+"src": "C",
+"shape": "B 3",
+"name": "Einflusslinien der Venus",
+"look": "Feine Linien auf dem Venusberg.",
+"old": "Cheiro: Menschen, die Spuren im Herzen ließen. Viele Linien heißen viele Bindungen.",
+"now": "Nahestehende verändern dich. Schatten: im anderen aufgehen.",
+"ask": "Was kam durch einen anderen Menschen in mich?"
+}
+]
+}
+],
+"guide": [
+{
+"id": "steps",
+"name": "So liest man eine Hand",
+"items": [
+"Nimm beide Hände. Bei Cheiro zeigt die linke die Anlagen, die rechte das Entwickelte. Für Linkshänder tauschen viele heutige Leser sie.",
+"Sieh dir die Form an: Handfläche quadratisch oder lang, Finger kurz oder lang. Das ist der Hintergrund für alles Weitere.",
+"Finde die drei Hauptlinien: Leben, Kopf, Herz. Erst dann suche Schicksal, Sonne und seltene Linien.",
+"Benenne für jede Linie vier Dinge: Anfang, Verlauf, Ende, Klarheit.",
+"Füge die Zeichen hinzu. Ein Zeichen wiegt nie mehr als eine ganze Linie.",
+"Suche Wiederholungen und Widersprüche. Ein Thema, das zweimal klingt, zählt mehr als ein seltsames Zeichen.",
+"Mach aus dem Schluss eine Frage. Eine Frage kann man mitnehmen, ein Urteil nicht.",
+"Notiere das Datum und fotografiere die Hand. Vergleiche in einem halben Jahr."
+]
+},
+{
+"id": "quality",
+"name": "Qualität der Linie",
+"items": [
+"Klar und gleichmäßig: Das Thema ist stabil, die Energie fließt gerade.",
+"Tief: Das Thema ist wichtig und kostet viel Kraft. Fein: Es braucht Aufmerksamkeit und Ruhe.",
+"Breit und flach: bei Cheiro mehr Körperkraft und weniger Konzentration.",
+"Blass: bei Cheiro wenig Antrieb. Prüfe zuerst Licht und Wärme der Hände.",
+"Netz kleiner Linien: bei Cheiro nervöse Natur und viele Gedanken. Lies hier nur das Wesentliche.",
+"Aufsteigende Zweige geben Kraft, absteigende verbrauchen sie. So liest es Cheiro."
+]
+},
+{
+"id": "pairs",
+"name": "Kombinationen: So entsteht eine Geschichte",
+"items": [
+"Gerader Kopf + langes Herz zum Jupiter: anspruchsvolle Liebe. Der Verstand schreibt eine Liste, das Herz will ein Wunder.",
+"Tief gebogener Kopf + Schicksal vom Mond: ein schöpferischer Weg durch Menschen. Er braucht eine Stütze, die nicht von der Stimmung abhängt.",
+"Leben und Kopf getrennt + kurzes Herz: handelt schnell, erklärt wenig. Nahestehende brauchen mehr Worte.",
+"Leben und Kopf verbunden + gegabelter Kopf: langes Abwägen. Ein Datum für die Entscheidung hilft.",
+"Weiter Lebensbogen + Marslinie: große Reserve. Das Risiko: tragen, was andere selbst tragen könnten.",
+"Keine Schicksalslinie + klarer Kopf: ein Weg durch Urteil statt Plan. Kurze Ziele helfen.",
+"Klares Schicksal + keine Sonnenlinie: Pflicht ohne Fest. Plane Freude so ernst wie Arbeit.",
+"Venusgürtel + tiefes Herz: Gefühle füllen alles. Erst die Welle, dann das Gespräch.",
+"Intuitionslinie + gerader Kopf: Die Ahnung wird an Tatsachen geprüft. Ein seltenes, nützliches Paar.",
+"Insel auf der Linie + Quadrat daneben: eine schwere Zeit mit Unterstützung. Erinnere dich, wer es war."
+]
+},
+{
+"id": "time",
+"name": "Zeit auf den Linien",
+"items": [
+"Cheiro teilte Linien in Abschnitte von sieben Jahren. Das Leben liest man vom Zeigefinger zum Handgelenk, das Schicksal vom Handgelenk aufwärts.",
+"Auf der Kopflinie setzte er bis 21 Jahre unter den Zeigefinger, bis 42 unter den Mittelfinger, später unter Ring- und kleinen Finger.",
+"Genaue Daten ergibt das nicht. Nutze die Skala für die Frage: „Was geschah bei dir ungefähr damals?\""
+]
+},
+{
+"id": "history",
+"name": "Woher dieses Wissen kommt",
+"items": [
+"Indien: Das Handlesen gehört zur Sanskrit-Tradition Samudrika Shastra.",
+"1448: überliefertes Datum der deutschen „Chiromantia\", Johannes Hartlieb zugeschrieben. Die Verfasserschaft ist nicht gesichert. Sie zeigt 44 Hände.",
+"1839: Casimir d'Arpentigny veröffentlicht „La Chirognomie\". Die moderne Wiederbelebung beginnt.",
+"1895: „Indian Palmistry\" von Mrs. Dale. 1902: „Key to Palmistry\" von Louis Williams.",
+"Frühes 20. Jh.: Cheiro, der bekannteste Handleser seiner Zeit, schreibt „Palmistry for All\". Es ist die Hauptquelle dieses Handbuchs."
+]
+},
+{
+"id": "science",
+"name": "Was die Wissenschaft sagt",
+"items": [
+"Handfurchen entstehen vor der Geburt, meist bis zur 12. Schwangerschaftswoche. Sie lassen die Haut falten.",
+"Lebenslinie und Lebensdauer: 1974 kein Zusammenhang (51 Körper), 1990 einer berichtet (100), 2019 keiner (60).",
+"Es gibt keinen Beleg, dass Linien Charakter oder Zukunft zeigen. Der Psychologe Ray Hyman gab Menschen umgekehrte Deutungen, und sie passten genauso gut.",
+"Warum es der Selbstreflexion trotzdem hilft: Ein Bild lässt dich eine Frage stellen, die du sonst nicht stellst."
+]
+},
+{
+"id": "rules",
+"name": "Regeln für den Leser",
+"items": [
+"Sprich nicht über Tod, Krankheit, Schwangerschaft oder Kinderzahl. Alte Bücher taten es, dieses Handbuch nicht.",
+"Bitte um Erlaubnis, bevor du eine Hand liest oder fotografierst.",
+"Sag „die Tradition sieht\" und nicht „du wirst\".",
+"Wenn jemand Schmerzen oder Sorgen hat, ersetzen Linien keine ärztliche oder psychologische Hilfe."
+]
+}
+]
+}
