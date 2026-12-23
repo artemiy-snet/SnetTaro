@@ -170,6 +170,10 @@ window.PALM_TR=({en:{
 "Четвірка Пентаклів": "Four of Pentacles",
 "Що в цій темі я ще не роздивився?": "What have I not yet looked at in this theme?",
 "🔊 Озвучити всю долоню": "🔊 Read the whole palm aloud",
+"Зберегти в щоденник": "Save to diary",
+"✓ Збережено в щоденник": "✓ Saved to diary",
+"Не вдалося зберегти": "Could not save",
+"Спершу проскануй руку або познач лінії.": "Scan your hand or mark the lines first.",
 "🔊 Озвучити лінію": "🔊 Read this line aloud"
 },
 de:{
@@ -343,5 +347,9 @@ de:{
 "Четвірка Пентаклів": "Vier der Münzen",
 "Що в цій темі я ще не роздивився?": "Was habe ich bei diesem Thema noch nicht angesehen?",
 "🔊 Озвучити всю долоню": "🔊 Ganze Hand vorlesen",
+"Зберегти в щоденник": "Im Tagebuch speichern",
+"✓ Збережено в щоденник": "✓ Im Tagebuch gespeichert",
+"Не вдалося зберегти": "Speichern fehlgeschlagen",
+"Спершу проскануй руку або познач лінії.": "Scanne zuerst deine Hand oder markiere die Linien.",
 "🔊 Озвучити лінію": "🔊 Linie vorlesen"
 }})[(window.Narr||{}).LANG]||{};

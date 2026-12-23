@@ -271,13 +271,6 @@
   .dclar{font-family:var(--sans);font-size:12.5px;background:none;border:1px solid var(--gold-dim);color:var(--ink);border-radius:8px;padding:12px;cursor:pointer;}
   .word.reading{background:#57c7bd;color:#0d2624;border-radius:3px;box-shadow:0 0 0 1px #57c7bd;}
 
-  #histPanel{display:none;background:var(--panel);border:1px solid #362c52;border-radius:12px;padding:14px;margin-bottom:14px;}
-  #histPanel.show{display:block;}
-  #histPanel h3{font-family:var(--serif);font-size:14px;margin:0 0 10px;color:var(--gold);}
-  .histItem{background:var(--panel2);border-radius:8px;padding:9px 11px;margin-bottom:8px;cursor:pointer;}
-  .histItem .hq{font-size:12.5px;color:var(--parchment);font-family:var(--serif);}
-  .histItem .hm{font-size:10px;color:#9d95b5;margin-top:2px;}
-  .histEmpty{font-size:12px;color:#7a7195;text-align:center;padding:8px 0;}
 
   /* ---- вікна вибору (мета + розклад) ---- */
   .pickBox{width:100%;max-width:440px;background:var(--panel);border:1px solid #362c52;border-radius:16px;
@@ -433,7 +426,7 @@
       <button id="deckCustomBtn" class="hdrBtn">Колода</button>
       <button id="userProfileBtn" class="hdrBtn">Ти</button>
       <button id="aiSettingsBtn" class="hdrBtn hdrBtnAccent">ШІ</button>
-      <button id="histBtn" class="hdrBtn">Історія</button>
+      <button id="histBtn" class="hdrBtn">Щоденник</button>
       <button id="palmBtn" class="hdrBtn">Долоня</button>
       <button id="spreadMusicBtn" class="hdrBtn" aria-label="Музика під час розкладу">🔇</button>
       <select id="langSelect" class="hdrBtn hdrLang" aria-label="Мова">
@@ -444,8 +437,6 @@
     <p class="sub">Сформулюй питання, обери розклад, перетасуй колоду —<br>і потягни пальцем по віялу, щоб витягнути карту.</p>
   </header>
   <div class="divider"></div>
-
-  <div id="histPanel"></div>
 
   <div id="setup">
     <textarea id="qInput" rows="2" placeholder="Твоє питання (необов'язково) — наприклад: на що варто звернути увагу зараз?"></textarea>
@@ -1433,7 +1424,6 @@ const reshuffleBtnEl=el('reshuffleBtn');
 reshuffleBtnEl.addEventListener('click', reshuffleRemaining);
 const overlay=el('overlay'), detail=el('detail');
 const resetRow=el('resetRow'), summaryRow=el('summaryRow');
-const histBtn=el('histBtn'), histPanel=el('histPanel');
 const deckCustomBtn=el('deckCustomBtn'), customImgInput=el('customImgInput');
 const aiSettingsBtn=el('aiSettingsBtn');
 let pendingUploadDeckIdx=null, pendingUploadRefresh=null;
@@ -2818,7 +2808,7 @@ function showSummary(mode){
         <button data-rs="mix" class="${readStyle==='mix'?'on':''}">${T`🎨 Міксом`}</button></div>
       <button class="dclar" id="btnAIAnalysis">${T`🔮 Глибокий аналіз (ШІ)`}</button>
       <button class="dclar" id="btnCloseSum">${T`Закрити`}</button>
-      <button class="dclose" id="btnSaveNew">${T`Зберегти в історію та почати нову`}</button>
+      <button class="dclose" id="btnSaveNew">${T`Почати новий розклад`}</button>
     </div>
   `;
   overlay.classList.add('show');
@@ -2828,12 +2818,9 @@ function showSummary(mode){
     readStyle=b.dataset.rs; try{ idbSetSetting('readStyle', readStyle); }catch(_){}
     el('rsToggle').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); });
   el('btnCloseSum').addEventListener('click', ()=>overlay.classList.remove('show'));
-  el('btnSaveNew').addEventListener('click', ()=>{
+  el('btnSaveNew').addEventListener('click', async ()=>{
+    await Diary.saveCurrent();
     overlay.classList.remove('show');
-    history.unshift({
-      id:Date.now(), question, spreadType, positionsConfig, signifier,
-      nodes: JSON.parse(JSON.stringify(nodes)), when:new Date()
-    });
     resetToSetup();
   });
 }
@@ -2845,60 +2832,6 @@ function resetToSetup(){
   fanWrap.classList.remove('show'); fan.innerHTML='';
   summaryRow.innerHTML=''; resetRow.innerHTML='';
   shuffleBtn.disabled=false; spreadRow.style.pointerEvents='auto'; qInput.disabled=false; qInput.value='';
-  renderHistPanel();
-}
-
-/* ---- history ---- */
-histBtn.addEventListener('click', ()=>{
-  histPanel.classList.toggle('show');
-  if(histPanel.classList.contains('show')) renderHistPanel();
-});
-function renderHistPanel(){
-  if(!histPanel.classList.contains('show')) return;
-  if(history.length===0){
-    histPanel.innerHTML = `<h3>${T`Історія розкладів`}</h3><div class="histEmpty">${T`Поки що порожньо — історія зберігається лише під час цієї сесії.`}</div>`;
-    return;
-  }
-  histPanel.innerHTML = `<h3>${T`Історія розкладів`}</h3>` + history.map((h,idx)=>{
-    const btn = spreadRow.querySelector(`[data-spread="${h.spreadType}"]`);
-    const label = btn ? btn.textContent : T`${h.positionsConfig.length} карт`;
-    const names = h.nodes.filter(n=>n.parentId===null).map(n=>DECK[n.deckIdx].name).join(', ');
-    return `<div class="histItem" data-idx="${idx}">
-      <div class="hq">${h.question?('« '+h.question+' »'):t('Без питання')}</div>
-      <div class="hm">${h.signifier?t('Енергія: ')+DECK[h.signifier.deckIdx].name+' · ':''}${label} · ${names}</div>
-    </div>`;
-  }).join('');
-  histPanel.querySelectorAll('.histItem').forEach(it=>{
-    it.addEventListener('click', ()=>openHistoryEntry(parseInt(it.dataset.idx,10)));
-  });
-}
-function openHistoryEntry(idx, mode){
-  mode = mode || 'structured';
-  const h=history[idx];
-  const mn=h.nodes.filter(n=>n.parentId===null);
-  let bodyHTML;
-  if(mode==='structured'){
-    bodyHTML = mn.map(n=>{
-      const c=DECK[n.deckIdx];
-      const kids=h.nodes.filter(k=>k.parentId===n.id);
-      return `<p style="margin-bottom:6px;"><strong>${h.positionsConfig[n.posIndex].label}:</strong> ${c.name} ${n.reversed?t('(перевернута)'):''}${n.note?`<br><span style="color:var(--ink-soft);font-size:12px;">${T`Нотатка: ${n.note}`}</span>`:''}${kids.length?`<br><span style="color:var(--ink-soft);font-size:12px;">${T`Уточнення: ${kids.map(k=>DECK[k.deckIdx].name).join(', ')}`}</span>`:''}</p>`;
-    }).join('');
-  } else {
-    const paragraphs = buildNarrative(mn, h.positionsConfig, h.nodes);
-    bodyHTML = `<h4>${T`Розклад як оповідання`}</h4>` + paragraphs.map(p=>`<p style="margin-bottom:12px;">${p}</p>`).join('');
-  }
-  detail.innerHTML = `
-    <div class="dpos">${new Date(h.when).toLocaleString(LOCALE)}</div>
-    <h2 style="font-family:var(--serif);margin:6px 0 12px;">${h.question?('« '+h.question+' »'):t('Без питання')}</h2>
-    ${bodyHTML}
-    <div class="dactions">
-      <button class="dclar" id="btnToggleHistMode">${mode==='structured'?t('Прочитати як оповідання'):t('До структурованого вигляду')}</button>
-      <button class="dclose" id="btnCloseHist">${T`Закрити`}</button>
-    </div>
-  `;
-  overlay.classList.add('show');
-  el('btnToggleHistMode').addEventListener('click', ()=>openHistoryEntry(idx, mode==='structured'?'narrative':'structured'));
-  el('btnCloseHist').addEventListener('click', ()=>overlay.classList.remove('show'));
 }
 
 if('serviceWorker' in navigator){
@@ -4227,12 +4160,280 @@ new MutationObserver(()=>{ if(!overlay.classList.contains('show') && (sources.le
 })();
 </script>
 
+<!-- ================= Щоденник: розклади, долоня, власні записи (лише на пристрої) ================= -->
+<style>
+  body.diaryOn #app{visibility:hidden;} body.diaryOn #siDrawer{display:none !important;}
+  #diaryLayer{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;}
+  #diaryLayer .palmBar, #palmLayer .palmBar{display:flex;justify-content:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px;}
+  #diaryLayer .palmBar .hdrBtn, #palmLayer .palmBar .hdrBtn{font-size:12px;min-height:36px;padding:8px 14px;border-radius:18px;}
+  #diaryLayer .palmBar .hdrBtn.on{border-color:var(--gold);color:var(--gold);background:rgba(201,162,75,.08);}
+  #dyBody{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;}
+  .dyWrap{max-width:540px;margin:0 auto;padding:4px 16px 48px;}
+  .dyWrap h1{font:600 26px/1.2 var(--serif);text-align:center;margin:8px 0 2px;}
+  .dyWrap .sub{font-size:13px;color:#a9a1c0;text-align:center;margin:0;line-height:1.5;}
+  .dyWrap .box{background:var(--panel);border:1px solid #362c52;border-radius:16px;padding:12px;margin:12px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 6px 22px rgba(0,0,0,.25);}
+  .dyWrap .ttl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a88c4a;text-align:center;margin:0 0 8px;}
+  .dyWrap .note{font-size:12.5px;line-height:1.5;color:#a9a1c0;text-align:center;margin:8px 0;}
+  .dyBtn{font:12.5px/1.25 var(--sans);min-height:42px;color:#f1e2bb;border:1px solid rgba(201,162,75,.55);border-radius:999px;padding:11px 14px;cursor:pointer;flex:1 1 auto;
+    background:linear-gradient(180deg,rgba(255,210,140,.10),rgba(40,26,58,.55));box-shadow:inset 0 1px 0 rgba(255,225,160,.18),0 2px 10px rgba(0,0,0,.35);}
+  .dyBtn.gold{font:14px/1.25 var(--serif);color:#231708;border-color:#f3d38a;background:linear-gradient(180deg,#f6dc98 0%,#e0b25a 48%,#b9852f 100%);box-shadow:0 6px 18px rgba(255,170,70,.30),inset 0 1px 0 rgba(255,250,225,.8);}
+  .dyBtn.say{flex-basis:100%;font-size:14px;color:#f6dfa4;border-color:#e2b866;background:linear-gradient(180deg,rgba(255,210,140,.22),rgba(40,26,58,.55));}
+  .dyRow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;}
+  .dyWrap input[type=search], .dyWrap textarea{width:100%;background:rgba(10,7,16,.6);border:1px solid rgba(201,162,75,.4);border-radius:12px;color:#f1e6cc;font:16px/1.5 var(--sans);padding:10px 13px;box-sizing:border-box;}
+  .dyWrap input[type=search]{background:var(--panel);border-color:#362c52;color-scheme:dark;} .dyWrap textarea{min-height:84px;resize:vertical;}
+  .dyWrap :is(input,textarea)::placeholder{color:#9189ab;font-size:14px;}
+  #diaryLayer :is(button,input,textarea):focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .dyMonth{font:600 15px var(--serif);color:var(--gold);margin:20px 4px 8px;}
+  .dyItem{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid #362c52;border-radius:14px;padding:11px 12px;margin-bottom:8px;color:var(--parchment);font:14px/1.45 var(--sans);cursor:pointer;}
+  .dyItem .q{font:600 15.5px/1.35 var(--serif);display:block;} .dyItem .m{display:block;font-size:12px;color:#a9a1c0;margin-top:2px;} .dyItem .t{display:block;font-size:13px;color:#cfc6e2;margin-top:6px;}
+  .dyCards{display:flex;gap:5px;margin-top:8px;overflow:hidden;} .dyCards span{flex:0 0 34px;height:52px;border-radius:5px;overflow:hidden;border:1px solid var(--gold-dim);} .dyCards .rv .cimg{transform:rotate(180deg);}
+  .dyCards em{font-style:normal;align-self:center;color:#a9a1c0;font-size:12px;}
+  .dyLamp{color:#f1e6cc;border:1px solid rgba(201,162,75,.55);border-radius:18px;padding:16px;margin:14px 0;
+    background:radial-gradient(ellipse 90% 40% at 50% -8%,rgba(255,184,92,.28),transparent 70%),linear-gradient(rgba(24,16,36,.84),rgba(24,16,36,.9)),var(--backArt) center 46%/auto 94% no-repeat,linear-gradient(172deg,#2d2142,#130d1b);box-shadow:inset 0 1px 0 rgba(255,220,150,.35),inset 0 0 60px rgba(0,0,0,.45);}
+  .dyLamp h2{font:600 21px/1.25 var(--serif);color:#f6dfa4;text-align:center;margin:4px 0;text-shadow:0 0 18px rgba(255,190,100,.35);overflow-wrap:anywhere;}
+  .dyLamp h4{font:700 12px/1.4 var(--serif);text-transform:uppercase;letter-spacing:.06em;color:#e2b866;display:flex;align-items:center;gap:8px;margin:18px 0 6px;} .dyLamp h4::before{content:"✦";font-size:10px;} .dyLamp h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(201,162,75,.55),transparent);}
+  .dyLamp p{font-size:14px;line-height:1.55;color:#eadfc6;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .dyCard{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;margin:12px 0;padding-bottom:12px;border-bottom:1px solid rgba(201,162,75,.18);} .dyCard:last-of-type{border-bottom:0;}
+  .dyCard .pic{width:62px;height:94px;border-radius:7px;overflow:hidden;border:1px solid var(--gold);padding:0;background:none;cursor:pointer;} .dyCard .pic.rv .cimg{transform:rotate(180deg);}
+  .dyCard b{font:600 16px/1.3 var(--serif);color:#f6dfa4;display:block;} .dyCard small{font-size:12px;color:#c9a24b;display:block;} .dyCard p{font-size:13.5px;margin:4px 0 0;} .dyCard .kid{color:#b8aecb;font-size:12.5px;}
+  .dyCard textarea{min-height:44px;font-size:16px;margin-top:8px;padding:8px 11px;}
+  .dyBar{display:grid;grid-template-columns:78px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin:8px 4px;} .dyBar i{font:700 14px var(--serif);color:var(--gold);text-align:right;} .dyBar span{height:8px;border-radius:5px;background:#1a1428;border:1px solid #3a2f58;overflow:hidden;} .dyBar span b{display:block;height:100%;background:linear-gradient(90deg,#b9852f,#f6dc98);}
+  .dyRep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel2);border:1px solid #30264a;border-radius:12px;padding:8px 12px;margin-bottom:6px;color:var(--parchment);cursor:pointer;font:13.5px/1.35 var(--sans);} .dyRep .pic{width:44px;height:66px;border-radius:6px;overflow:hidden;border:1px solid var(--gold-dim);} .dyRep i{font:700 18px var(--serif);color:var(--gold);} .dyRep small{color:#a9a1c0;display:block;font-size:12px;}
+  .dyChk{display:flex;gap:10px;align-items:center;font-size:13.5px;min-height:44px;} .dyChk input{width:20px;height:20px;accent-color:#e2b866;}
+  #dyToast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);background:#20192ff5;border:1px solid rgba(201,162,75,.55);border-radius:999px;padding:8px 10px 8px 18px;color:#f1e6cc;font:13px/1.35 var(--sans);box-shadow:0 8px 30px rgba(0,0,0,.5);}
+  #dyToast button{min-height:36px;border-radius:18px;border:1px solid rgba(201,162,75,.55);background:none;color:#f3cf7a;padding:6px 12px;font:12.5px var(--sans);cursor:pointer;}
+</style>
+<script>
+(function(){
+/* ---------- сховище: окрема база, щоб оновлення не зачіпало налаштувань і голосу ---------- */
+let dbp=null, mem=null; // mem — запас, якщо IndexedDB недоступна (приватний режим)
+function open(){
+  if(dbp) return dbp;
+  dbp=new Promise((res,rej)=>{ if(!('indexedDB' in window)) return rej(new Error('no indexeddb'));
+    const r=indexedDB.open('snettaro-diary',1);
+    r.onupgradeneeded=()=>{ r.result.createObjectStore('entries',{keyPath:'id'}); };
+    r.onsuccess=()=>{ r.result.onversionchange=()=>r.result.close(); res(r.result); }; r.onerror=()=>rej(r.error); });
+  return dbp;
+}
+async function op(mode,fn){
+  const db=await open();
+  return new Promise((res,rej)=>{ const tx=db.transaction('entries',mode), q=fn(tx.objectStore('entries')); tx.oncomplete=()=>res(q&&q.result); tx.onerror=tx.onabort=()=>rej(tx.error); });
+}
+const Store={
+  async all(){ try{ const a=mem?[...mem.values()]:await op('readonly',s=>s.getAll()); return a.map(clean).filter(Boolean).sort((x,y)=>y.when-x.when); }catch(e){ mem=mem||new Map(); return [...mem.values()].sort((x,y)=>y.when-x.when); } },
+  async put(e){ if(mem){ mem.set(e.id,e); return false; } try{ await op('readwrite',s=>s.put(e)); return true; }catch(x){ mem=new Map(entries.map(v=>[v.id,v])); mem.set(e.id,e); return false; } },
+  async del(id){ if(mem){ mem.delete(id); return; } try{ await op('readwrite',s=>s.delete(id)); }catch(e){} },
+  async clear(){ if(mem){ mem.clear(); return; } await op('readwrite',s=>s.clear()); }
+};
+/* Чистий запис із відомих полів: захист від зіпсованого або чужого файла резервної копії */
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function clean(e){
+  if(!e||typeof e!=='object'||!['spread','note','palm'].includes(e.type)) return null;
+  const when=Number(e.when); if(!isFinite(when)||when<=0) return null;
+  const id=str(e.id,40); if(!/^[\w-]+$/.test(id)) return null;
+  const o={v:1,id,type:e.type,when,question:str(e.question,2000),insight:str(e.insight,20000),later:str(e.later,20000),laterAt:Number(e.laterAt)||0,text:str(e.text,60000)};
+  if(e.type==='spread'){
+    if(!Array.isArray(e.nodes)||!Array.isArray(e.pos)) return null;
+    o.spread=str(e.spread,30); o.pos=e.pos.slice(0,20).map(p=>({label:str(p&&p.label,200),q:str(p&&p.q,400)}));
+    o.nodes=e.nodes.slice(0,120).filter(n=>n&&int(n.id,1,1e6)&&int(n.deckIdx,0,DECK.length-1)&&(n.parentId===null?int(n.posIndex,0,o.pos.length-1):int(n.parentId,1,1e6)))
+      .map(n=>({id:n.id,parentId:n.parentId,posIndex:n.parentId===null?n.posIndex:null,deckIdx:n.deckIdx,reversed:!!n.reversed,note:str(n.note,8000)}));
+    if(!o.nodes.some(n=>n.parentId===null)) return null;
+    o.sig=e.sig&&int(e.sig.deckIdx,0,DECK.length-1)?{deckIdx:e.sig.deckIdx,reversed:!!e.sig.reversed}:null;
+    o.ai=(Array.isArray(e.ai)?e.ai:[]).slice(0,60).map(m=>({role:m&&m.role==='user'?'user':'assistant',content:str(m&&m.content,30000)})).filter(m=>m.content);
+  }
+  return o;
+}
+let entries=[], auto=true;
+const h=s=>escapeHtml(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const toHist=e=>({id:e.id,question:e.question,spreadType:e.spread,positionsConfig:e.pos,signifier:e.sig,nodes:e.nodes,when:new Date(e.when)});
+const ready=(async()=>{ const a=await idbGetSetting('diaryAuto'); if(a===false) auto=false; entries=await Store.all(); history=entries.filter(e=>e.type==='spread').map(toHist); })();
+async function save(e){ const i=entries.findIndex(x=>x.id===e.id); if(i<0){ entries.push(e); entries.sort((a,b)=>b.when-a.when); } else entries[i]=e; const ok=await Store.put(e);
+  if(ok&&navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); return ok; }
+async function remove(id){ entries=entries.filter(e=>e.id!==id); history=history.filter(x=>x.id!==id); await Store.del(id); }
+
+/* ---------- автозбереження поточного розкладу ---------- */
+let cur={nodes:null,id:null,when:0,ai:null,skip:false,sig:''};
+function track(){ if(cur.nodes!==nodes) cur={nodes,id:null,when:0,ai:aiChatHistory,skip:false,sig:''}; }
+function snapshot(){
+  const old=cur.id&&entries.find(e=>e.id===cur.id);
+  return clean({id:cur.id||newId(),type:'spread',when:cur.when||Date.now(),question,spread:spreadType,pos:positionsConfig,nodes,sig:signifier,
+    ai:aiChatHistory!==cur.ai?aiChatHistory.filter(m=>!m.hidden&&!String(m.content).startsWith('⚠️')):(old?old.ai:[]),insight:old?old.insight:'',later:old?old.later:'',laterAt:old?old.laterAt:0});
+}
+async function sync(force){
+  track(); await ready;
+  if(cur.nodes!==nodes||!nodes.length||mainNodes().length<positionsConfig.length) return;
+  if(!force&&(!auto||cur.skip)&&!cur.id) return; if(cur.skip&&!force) return;
+  const e=snapshot(); if(!e) return;
+  const first=!cur.id, sig=JSON.stringify([e.question,e.nodes,e.ai]); if(!first&&sig===cur.sig) return;
+  cur.id=e.id; cur.when=e.when; cur.sig=sig; cur.skip=false;
+  const ok=await save(e);
+  if(first&&!force) toast(ok?t('Розклад збережено в щоденник'):t('Пам’ять браузера недоступна: запис зникне після закриття'),t('Не зберігати'),()=>{ const id=cur.id; cur.id=null; cur.skip=true; remove(id); });
+}
+const _rb=renderBoard; renderBoard=function(){ track(); const r=_rb.apply(this,arguments); sync(); return r; };
+const _reset=resetToSetup; resetToSetup=function(){
+  const id=cur.id, e=id&&entries.find(x=>x.id===id); if(e&&!history.some(x=>x.id===id)) history.unshift(toHist(e));
+  return _reset.apply(this,arguments); };
+/* нотатки й відповіді ШІ дописуються, коли аркуш закрито або застосунок згорнуто */
+new MutationObserver(()=>{ if(!overlay.classList.contains('show')) sync(); }).observe(overlay,{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ sync(); flushEdit(); } });
+const _sum=showSummary; showSummary=function(){ sync(); const r=_sum.apply(this,arguments); const b=el('btnSaveNew'); if(b) b.textContent=auto&&!cur.skip?t('Почати новий розклад'):t('Зберегти в щоденник і почати нову'); return r; };
+
+let toastTimer=0;
+function toast(text,label,fn){
+  const old=el('dyToast'); if(old) old.remove(); clearTimeout(toastTimer);
+  const d=document.createElement('div'); d.id='dyToast'; d.setAttribute('role','status'); const s=document.createElement('span'); s.textContent=text; d.appendChild(s);
+  if(label){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.onclick=()=>{ d.remove(); fn(); }; d.appendChild(b); }
+  document.body.appendChild(d); toastTimer=setTimeout(()=>d.remove(),label?7000:3500);
+}
+
+/* ---------- екран ---------- */
+let layer=null, body=null, tab='list', openId=null, period=0, query='', limit=40, pushed=false, editTimer=0, dirty=null, wipe=0;
+const fmt=(w,o)=>new Date(w).toLocaleDateString(LOCALE,o||{day:'numeric',month:'long',year:'numeric'});
+const spreadName=e=>{ const m=SPREAD_META.find(x=>x[0]===e.spread); return m?m[1]:T`${e.pos.length} карт`; };
+/* назви позицій — мовою застосунку, якщо цей розклад досі є */
+const posOf=e=>{ const p=SPREADS[e.spread]; return p&&p.length===e.pos.length?p:e.pos; };
+const heads=e=>e.nodes.filter(n=>n.parentId===null).sort((a,b)=>a.posIndex-b.posIndex);
+const titleOf=e=>e.question?'« '+e.question+' »':e.type==='palm'?t('Лінії долоні'):e.type==='note'?(e.text.split('\n')[0].slice(0,90)||t('Мій запис')):t('Без питання');
+const nameOf=n=>DECK[n.deckIdx].name+(n.reversed?t(' (перевернута)'):'');
+const haystack=e=>[e.question,e.text,e.insight,e.later,...(e.nodes||[]).flatMap(n=>[DECK[n.deckIdx].name,n.note])].join(' ').toLowerCase();
+function flushEdit(){ clearTimeout(editTimer); if(dirty){ const e=dirty; dirty=null; save(e); if(e.id===cur.id) e.nodes&&e.nodes.forEach(n=>{ const k=nodes.find(x=>x.id===n.id); if(k) k.note=n.note; }); } }
+function edited(e){ dirty=e; clearTimeout(editTimer); editTimer=setTimeout(flushEdit,600); }
+/* український голос читає лише літери: числа в нотатках перетворюємо на слова */
+const NUM=[',один,два,три,чотири,п’ять,шість,сім,вісім,дев’ять,десять,одинадцять,дванадцять,тринадцять,чотирнадцять,п’ятнадцять,шістнадцять,сімнадцять,вісімнадцять,дев’ятнадцять',',,двадцять,тридцять,сорок,п’ятдесят,шістдесят,сімдесят,вісімдесят,дев’яносто',',сто,двісті,триста,чотириста,п’ятсот,шістсот,сімсот,вісімсот,дев’ятсот'].map(x=>x.split(',')); // i18n-ignore
+function numUk(n){ if(n===0) return 'нуль'; const th=Math.floor(n/1000), r=n%1000, u=r%100, o=[]; // i18n-ignore
+  if(th) o.push(['','тисяча','дві тисячі','три тисячі','чотири тисячі'][th]||NUM[0][th]+' тисяч'); // i18n-ignore
+  o.push(NUM[2][Math.floor(r/100)]); if(u<20) o.push(NUM[0][u]); else o.push(NUM[1][Math.floor(u/10)],NUM[0][u%10]); return o.filter(Boolean).join(' '); }
+const words=x=>window.LANG==='uk'?x.replace(/\d+/g,d=>d.length<5?numUk(+d):[...d].map(k=>numUk(+k)).join(' ')).replace(/%/g,' відсотків'):x; // i18n-ignore
+function say(btn,fn){ if(!btn) return; const label=btn.textContent; btn.addEventListener('click',()=>{ if(btn.onclick) return; ttsSpeakPlain(fn().filter(Boolean).map(words).map(x=>/[.!?…:]$/.test(x.trim())?x.trim():x.trim()+'.').join('\n'),btn,label); }); }
+const thumbs=e=>{ const a=heads(e); return `<span class="dyCards">${a.slice(0,8).map(n=>`<span class="${n.reversed?'rv':''}">${cardVisualHTML(DECK[n.deckIdx],n.deckIdx)}</span>`).join('')}${a.length>8?`<em>+${a.length-8}</em>`:''}</span>`; };
+const item=e=>`<button class="dyItem" data-open="${e.id}"><span class="q">${h(titleOf(e))}</span><span class="m">${fmt(e.when)}${e.type==='spread'?' · '+h(spreadName(e)):''}</span>${e.type==='spread'?thumbs(e):''}${e.insight?`<span class="t">${h(e.insight.slice(0,120))}${e.insight.length>120?'…':''}</span>`:''}</button>`;
+
+function listHTML(){
+  const q=query.trim().toLowerCase(), a=q?entries.filter(e=>q.split(/\s+/).every(w=>haystack(e).includes(w))):entries;
+  const back=!q&&entries.find(e=>e.type==='spread'&&!e.later&&Date.now()-e.when>7*864e5);
+  let out='',month='';
+  a.slice(0,limit).forEach(e=>{ const m=fmt(e.when,{month:'long',year:'numeric'}); if(m!==month){ month=m; out+=`<div class="dyMonth">${h(m)}</div>`; } out+=item(e); });
+  return `<h1>${T`Щоденник`}</h1><p class="sub">${T`Розклади зберігаються тут самі. Записи живуть лише на твоєму телефоні.`}</p><div class="divider"></div>
+    <div class="dyRow" style="margin:0 0 12px;"><button class="dyBtn gold" id="dyNew">${T`Новий запис`}</button></div>
+    ${entries.length>4||q?`<input type="search" id="dyQ" placeholder="${T`Пошук: карта, слово, питання`}" aria-label="${T`Пошук у щоденнику`}" value="${h(query)}">`:''}
+    <div id="dyList">${back?`<div class="box"><p class="ttl">${T`Повернись до запису`}</p><p class="note">${T`Минув час. Що змінилося відтоді?`}</p>${item(back)}</div>`:''}
+    ${out||`<div class="box"><p class="note">${q?t('Нічого не знайдено. Спробуй інше слово.'):t('Поки що порожньо. Зроби розклад або напиши перший запис.')}</p></div>`}
+    ${a.length>limit?`<div class="dyRow"><button class="dyBtn" id="dyMore">${T`Показати ще`}</button></div>`:''}</div>`;
+}
+function entryHTML(e){
+  let cards='';
+  if(e.type==='spread'){ const p=posOf(e); cards=heads(e).map(n=>{ const c=DECK[n.deckIdx], kids=[]; (function walk(id){ e.nodes.filter(k=>k.parentId===id).forEach(k=>{ kids.push(k); walk(k.id); }); })(n.id);
+      return `<div class="dyCard"><button class="pic ${n.reversed?'rv':''}" data-card="${n.deckIdx}" aria-label="${h(c.name)}">${cardVisualHTML(c,n.deckIdx)}</button><div><small>${h(p[n.posIndex].label)}</small><b>${h(nameOf(n))}</b><p>${n.reversed?c.rev:c.up}</p>${kids.length?`<p class="kid">${T`Уточнення:`} ${kids.map(k=>h(nameOf(k))).join(', ')}</p>`:''}
+        <textarea data-note="${n.id}" rows="1" aria-label="${T`Нотатка до карти`}" placeholder="${T`Нотатка до карти`}">${h(n.note)}</textarea></div></div>`; }).join(''); }
+  const old=Date.now()-e.when>864e5;
+  return `<div class="dyRow" style="margin-top:4px;"><button class="dyBtn" id="dyBack">${T`← До записів`}</button></div>
+    <div class="dyLamp"><p class="ttl">${fmt(e.when,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${e.type==='spread'?' · '+h(spreadName(e)):''}</p><h2>${h(e.type==='note'?t('Мій запис'):titleOf(e))}</h2>
+    ${e.sig?`<p style="text-align:center;color:#b8aecb;font-size:13px;">${T`Твоя енергія:`} ${h(nameOf(e.sig))}</p>`:''}
+    ${e.type==='note'?`<textarea id="dyText" style="min-height:180px;" placeholder="${T`Що сьогодні важливо?`}">${h(e.text)}</textarea>`:e.type==='palm'?`<p>${h(e.text)}</p>`:cards}
+    ${e.ai&&e.ai.length?`<h4>${T`Глибокий аналіз`}</h4>${e.ai.map(m=>`<p${m.role==='user'?' style="color:#e2b866;"':''}>${m.role==='user'?'— ':''}${h(m.content)}</p>`).join('')}`:''}
+    ${e.type!=='note'?`<h4>${T`Мій висновок`}</h4><textarea id="dyInsight" placeholder="${T`Одне речення, яке хочеш запам’ятати`}">${h(e.insight)}</textarea>`:''}
+    ${e.type!=='note'&&(old||e.later)?`<h4>${T`Погляд згодом`}</h4>${e.laterAt?`<p style="color:#b8aecb;font-size:12.5px;">${fmt(e.laterAt)}</p>`:''}<textarea id="dyLater" placeholder="${T`Що змінилося? Що карти допомогли помітити?`}">${h(e.later)}</textarea>`:''}
+    <div class="dyRow"><button class="dyBtn say" id="dySay">${T`🔊 Озвучити запис`}</button>${e.type==='spread'?`<button class="dyBtn" id="dyStory">${T`Прочитати як оповідання`}</button>`:''}<button class="dyBtn" id="dyDel">${T`Видалити запис`}</button></div><div id="dyStoryBox"></div></div>`;
+}
+function story(e){ // оповідання рахує зв'язки за поточним розкладом — на час читання підставляємо збережений
+  const s=[spreadType,nodes,history]; try{ spreadType=e.spread; nodes=e.nodes; history=[]; return buildNarrative(heads(e),posOf(e),e.nodes); } finally{ [spreadType,nodes,history]=s; } }
+function stats(){
+  const from=period?Date.now()-period*864e5:0, S=entries.filter(e=>e.type==='spread'&&e.when>=from), all=S.flatMap(e=>e.nodes.map(n=>({n,e}))), by=new Map();
+  all.forEach(x=>{ const r=by.get(x.n.deckIdx)||{i:x.n.deckIdx,k:0,ids:[],rev:0}; r.k++; if(!r.ids.includes(x.e.id)) r.ids.push(x.e.id); if(x.n.reversed) r.rev++; by.set(r.i,r); });
+  const el4={fire:0,water:0,air:0,earth:0}; all.forEach(x=>{ el4[cardElement(DECK[x.n.deckIdx],x.n.deckIdx)]++; });
+  return {S,n:all.length,rep:[...by.values()].filter(r=>r.ids.length>1).sort((a,b)=>b.ids.length-a.ids.length||b.k-a.k).slice(0,10),el4,rev:all.filter(x=>x.n.reversed).length,maj:all.filter(x=>DECK[x.n.deckIdx].arcana==='major').length};
+}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function statHTML(){
+  const s=stats(), chip=[[30,t('30 днів')],[90,t('90 днів')],[0,t('Увесь час')]].map(p=>`<button class="hdrBtn ${period===p[0]?'on':''}" data-period="${p[0]}">${p[1]}</button>`).join('');
+  const bar=(n,v)=>`<div class="dyBar"><div>${n}</div><span><b style="width:${v}%"></b></span><i>${v}%</i></div>`, top=Object.entries(s.el4).sort((a,b)=>b[1]-a[1]);
+  return `<h1>${T`Повтори`}</h1><p class="sub">${T`Карти й теми, що повертаються до тебе.`}</p><div class="divider"></div><div class="palmBar" style="padding:0 0 4px;">${chip}</div>`+
+    (s.n<5?`<div class="box"><p class="note">${T`Замало карт для висновків. Зроби кілька розкладів, і тут з’являться повтори.`}</p></div>`:
+    `<div class="box"><p class="ttl">${T`Розкладів: ${s.S.length} · карт: ${s.n}`}</p>${s.rep.length?s.rep.map(r=>`<button class="dyRep" data-rep="${r.i}"><span class="pic">${cardVisualHTML(DECK[r.i],r.i)}</span><span><b>${h(DECK[r.i].name)}</b><small>${r.rev?T`перевернута: ${r.rev} з ${r.k}`:t('завжди пряма')}</small></span><i>×${r.ids.length}</i></button>`).join('')+`<p class="note">${T`Торкнись карти, щоб побачити всі записи з нею. Кілька повторів — звичайна річ, бо карт лише 78. Це не знак долі, а привід спитати: що ця карта допомагає мені помітити?`}</p>`:`<p class="note">${T`Карти ще не повторювалися в різних розкладах.`}</p>`}</div>
+    <div class="box"><p class="ttl">${T`Стихії`}</p>${top.map(([k,v])=>bar(ELEM_NAME[k],pct(v,s.n))).join('')}<p class="note">${T`Найчастіше звучить ${ELEM_NAME[top[0][0]]}: ${ELEM_SPHERE[top[0][0]]}.`}</p></div>
+    <div class="box"><p class="ttl">${T`Старші Аркани й перевернуті`}</p>${bar(t('Старші'),pct(s.maj,s.n))}${bar(t('Перевернуті'),pct(s.rev,s.n))}<p class="note">${T`Для порівняння: випадково випадає близько 28% Старших Арканів і 38% перевернутих карт.`}</p></div>`)+
+    (s.n<5?'':`<div class="dyRow"><button class="dyBtn say" id="dySayStat">${T`🔊 Озвучити повтори`}</button></div>`);
+}
+function repHTML(i){ const a=entries.filter(e=>e.type==='spread'&&e.nodes.some(n=>n.deckIdx===i)), c=DECK[i];
+  return `<div class="dyRow" style="margin-top:4px;"><button class="dyBtn" id="dyBack">${T`← До повторів`}</button></div><div class="dyLamp"><div class="dyCard"><button class="pic" data-card="${i}" aria-label="${h(c.name)}">${cardVisualHTML(c,i)}</button><div><b>${h(c.name)}</b><p>${c.up}</p></div></div><h4>${T`Питання до себе`}</h4><p>${T`Що було спільного в моєму житті, коли випадала ця карта?`}</p></div>${a.map(item).join('')}`; }
+function archHTML(){
+  return `<h1>${T`Архів`}</h1><p class="sub">${T`Записів: ${entries.length}. Усі вони лише на цьому пристрої.`}</p><div class="divider"></div>
+    <div class="box"><p class="ttl">${T`Збереження`}</p><label class="dyChk"><input type="checkbox" id="dyAuto" ${auto?'checked':''}> <span>${T`Зберігати кожен завершений розклад автоматично`}</span></label></div>
+    <div class="box"><p class="ttl">${T`Резервна копія`}</p><p class="note">${T`Якщо видалити застосунок або очистити дані сайту, щоденник зникне. Збережи копію у надійному місці. У ній твої питання й нотатки відкритим текстом.`}</p>
+      <div class="dyRow"><button class="dyBtn gold" id="dyExp">${isNativeApp()?t('Скопіювати весь щоденник'):t('Зберегти файл')}</button></div>
+      <p class="note">${T`Щоб відновити записи, обери файл або встав скопійований текст. Наявні записи лишаться.`}</p>
+      <textarea id="dyPaste" rows="2" style="min-height:52px;" aria-label="${T`Текст резервної копії`}" placeholder="${T`Встав текст копії сюди`}"></textarea>
+      <input type="file" id="dyFile" accept=".json,application/json,text/plain" hidden>
+      <div class="dyRow"><button class="dyBtn" id="dyPick">${T`Обрати файл`}</button><button class="dyBtn" id="dyImp">${T`Відновити з тексту`}</button></div></div>
+    <div class="box"><p class="ttl">${T`Видалення`}</p><div class="dyRow" style="margin-top:0;"><button class="dyBtn" id="dyWipe" ${entries.length?'':'disabled style="opacity:.4;"'}>${T`Видалити всі записи`}</button></div></div>`;
+}
+let rep=null;
+function render(keep){
+  if(!layer) return; window.ttsStopAll&&ttsStopAll(); const e=openId&&entries.find(x=>x.id===openId); if(openId&&!e) openId=null;
+  layer.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  body.innerHTML=`<div class="dyWrap">${e?entryHTML(e):tab==='stat'?(rep!==null?repHTML(rep):statHTML()):tab==='arch'?archHTML():listHTML()}</div>`; if(!keep) body.scrollTop=0;
+  bind(e);
+}
+function bind(e){
+  const on=(id,ev,f)=>{ const x=el(id); if(x) x.addEventListener(ev,f); };
+  on('dyBack','click',back); on('dyMore','click',()=>{ limit+=40; render(true); });
+  on('dyNew','click',async()=>{ const n=clean({id:newId(),type:'note',when:Date.now(),text:''}); await save(n); openId=n.id; render(); el('dyText')&&el('dyText').focus(); });
+  on('dyQ','input',()=>{ query=el('dyQ').value; limit=40; const w=document.createElement('div'); w.innerHTML=listHTML(); el('dyList').innerHTML=w.querySelector('#dyList').innerHTML; const m=el('dyMore'); if(m) m.addEventListener('click',()=>{ limit+=40; render(true); }); });
+  if(e){
+    on('dyText','input',ev=>{ e.text=ev.target.value; edited(e); }); on('dyInsight','input',ev=>{ e.insight=ev.target.value; edited(e); });
+    on('dyLater','input',ev=>{ e.later=ev.target.value; e.laterAt=e.later?(e.laterAt||Date.now()):0; edited(e); });
+    body.querySelectorAll('[data-note]').forEach(x=>x.addEventListener('input',()=>{ const n=e.nodes.find(n=>n.id===+x.dataset.note); if(n){ n.note=x.value; edited(e); } }));
+    on('dyDel','click',()=>{ const c=JSON.parse(JSON.stringify(e)); dirty=null; if(cur.id===e.id){ cur.id=null; cur.skip=true; } remove(e.id); openId=null; render(); toast(t('Запис видалено'),t('Повернути'),async()=>{ await save(c); if(c.type==='spread') history.unshift(toHist(c)); render(true); }); });
+    on('dyStory','click',()=>{ el('dyStoryBox').innerHTML=`<h4>${T`Розклад як оповідання`}</h4>`+story(e).map(p=>`<p>${h(p)}</p>`).join(''); el('dyStoryBox').scrollIntoView({block:'start',behavior:'smooth'}); });
+    say(el('dySay'),()=>e.type==='spread'?[e.question,...heads(e).flatMap(n=>[posOf(e)[n.posIndex].label+': '+nameOf(n),n.reversed?DECK[n.deckIdx].rev:DECK[n.deckIdx].up,n.note&&t('Нотатка до карти')+': '+n.note]),...e.ai.filter(m=>m.role!=='user').map(m=>m.content),e.insight&&t('Мій висновок')+': '+e.insight,e.later&&t('Погляд згодом')+': '+e.later]:[e.text,e.insight,e.later]);
+  }
+  say(el('dySayStat'),()=>{ const s=stats(), top=Object.entries(s.el4).sort((a,b)=>b[1]-a[1])[0][0]; return [t('Повтори'),...s.rep.slice(0,5).map(r=>DECK[r.i].name+'. '+DECK[r.i].up),T`Найчастіше звучить ${ELEM_NAME[top]}: ${ELEM_SPHERE[top]}.`,t('Що було спільного в моєму житті, коли випадала ця карта?')]; });
+  on('dyAuto','change',ev=>{ auto=ev.target.checked; idbSetSetting('diaryAuto',auto); });
+  on('dyExp','click',exportAll); on('dyPick','click',()=>el('dyFile').click());
+  on('dyFile','change',async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(f){ if(f.size>40e6){ toast(t('Файл завеликий.')); return; } importText(await f.text()); } });
+  on('dyImp','click',()=>importText(el('dyPaste').value));
+  on('dyWipe','click',async()=>{ if(Date.now()-wipe>5000){ wipe=Date.now(); el('dyWipe').textContent=t('Натисни ще раз: записи зникнуть назавжди'); return; } wipe=0; try{ await Store.clear(); }catch(x){ toast(t('Не вдалося видалити записи.')); return; } entries=[]; history=[]; if(cur.id){ cur.id=null; cur.skip=true; } render(); toast(t('Усі записи видалено')); });
+}
+async function exportAll(){
+  flushEdit(); const text=JSON.stringify({app:'SnetTaro',kind:'diary',v:1,made:new Date().toISOString(),entries});
+  if(isNativeApp()){ try{ await navigator.clipboard.writeText(text); toast(t('Копію скопійовано. Встав її в нотатки або лист собі.')); }catch(e){ toast(t('Не вдалося скопіювати.')); } return; }
+  const a=document.createElement('a'), u=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.href=u; a.download='snettaro-diary-'+new Date().toLocaleDateString('sv')+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+async function importText(text){
+  let list=null; try{ const j=JSON.parse(text); if(j&&j.kind==='diary'&&Array.isArray(j.entries)) list=j.entries; }catch(e){}
+  if(!list){ toast(t('Це не схоже на копію щоденника SnetTaro.')); return; }
+  const good=list.slice(0,20000).map(clean).filter(Boolean), have=new Set(entries.map(e=>e.id)), add=good.filter(e=>!have.has(e.id)&&have.add(e.id));
+  for(const e of add) await save(e); history=entries.filter(e=>e.type==='spread').map(toHist); render(); toast(T`Додано записів: ${add.length}. Уже були: ${good.length-add.length}.`);
+}
+function back(){ flushEdit(); if(openId){ const e=entries.find(x=>x.id===openId); if(e&&e.type==='note'&&!e.text.trim()) remove(e.id); openId=null; render(); return true; } if(rep!==null){ rep=null; render(); return true; } return false; }
+async function openDiary(){
+  if(layer) return; await ready; await sync(); window.ttsStopAll&&ttsStopAll(); tab='list'; openId=rep=null; query=''; limit=40;
+  layer=document.createElement('div'); layer.id='diaryLayer';
+  layer.innerHTML=`<div class="palmBar"><button class="hdrBtn" data-tab="list">${T`Записи`}</button><button class="hdrBtn" data-tab="stat">${T`Повтори`}</button><button class="hdrBtn" data-tab="arch">${T`Архів`}</button><button class="hdrBtn" data-x>${T`Закрити`}</button></div><div id="dyBody"></div>`;
+  document.body.appendChild(layer); body=el('dyBody'); document.body.classList.add('diaryOn'); document.body.style.overflow='hidden';
+  layer.addEventListener('click',ev=>{ const b=ev.target.closest('[data-tab],[data-x],[data-open],[data-card],[data-period],[data-rep]'); if(!b) return; const d=b.dataset;
+    if('x' in d){ closeDiary(); return; } if(d.tab){ back(); openId=rep=null; tab=d.tab; render(); } else if(d.open){ flushEdit(); openId=d.open; render(); } else if(d.card) openCardInfo([+d.card],0); else if(d.period!==undefined){ period=+d.period; render(true); } else if(d.rep){ rep=+d.rep; render(); } });
+  if(!pushed){ window.history.pushState({diary:1},''); pushed=true; } render();
+}
+function closeDiary(){
+  if(!layer) return; while(back()); window.ttsStopAll&&ttsStopAll(); layer.remove(); layer=body=null; document.body.classList.remove('diaryOn'); document.body.style.overflow='';
+  if(pushed){ pushed=false; if(window.history.state&&window.history.state.diary) window.history.back(); }
+}
+window.addEventListener('popstate',()=>{ if(!layer||(window.history.state&&window.history.state.diary)) return;
+  if(overlay.classList.contains('show')){ overlay.classList.remove('show'); window.history.pushState({diary:1},''); return; }
+  if(back()){ window.history.pushState({diary:1},''); return; } pushed=false; closeDiary(); });
+window.Diary={ open:openDiary, close:closeDiary, back:()=>{ if(!back()) closeDiary(); }, get shown(){ return !!layer; }, saveCurrent:()=>sync(true),
+  async addPalm(text){ await ready; const e=clean({id:newId(),type:'palm',when:Date.now(),text}); return e&&e.text?save(e):false; } };
+el('histBtn').addEventListener('click',openDiary);
+})();
+</script>
+
 <!-- ================= Долоня: сканер ліній і атлас (palm/), читає той самий диктор ================= -->
 <style>
   body.palmOn #app{visibility:hidden;} body.palmOn #siDrawer{display:none !important;}
   #palmLayer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;}
-  #palmLayer .palmBar{display:flex;justify-content:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px;}
-  #palmLayer .palmBar .hdrBtn{font-size:12px;min-height:36px;padding:8px 14px;border-radius:18px;}
   #palmLayer .palmBar .hdrBtn.on{border-color:var(--gold);color:var(--gold);background:rgba(201,162,75,.08);}
   #palmLayer iframe{flex:1;width:100%;border:0;background:transparent;}
   .hdrRow{gap:5px;} .hdrBtn{padding:6px 9px;} .hdrBtn.hdrLang{padding:6px 7px;}

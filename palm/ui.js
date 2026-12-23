@@ -185,7 +185,9 @@ $('modes').setAttribute('aria-label',t('Що сканувати'));
 const short=id=>{const x=byId(id);return[x.name,x.now,x.ask]};
 const lineParts=k=>{const L=lines[k],x=entry(k,L.pick);return x?[t(KIND[k][0])+': '+x.name,x.look,x.old&&t('Стара традиція')+'. '+x.old,x.now&&t('Для самоаналізу')+'. '+x.now,x.ask]:[]};
 $('read').addEventListener('click',e=>{const b=e.target.closest('#sayLine');if(b)NARR.speak(lineParts(cur),b)},true);
-$('sayAll').addEventListener('click',()=>{const b=$('sayAll'),x=byId('e-'+type);const real=kinds.some(k=>lines[k].how!='example');NARR.speak([...kinds.flatMap(k=>{const L=lines[k],x=entry(k,L.pick);return x&&(real?L.how!='example':KIND[k][2]=='palm')?[t(KIND[k][0])+': '+x.name,x.now,x.ask]:[]}),...FEAT.flatMap(short),...markSay(),...mountSay(),...fingerIds().flatMap(short),t('Тип руки')+': '+x.name,x.now],b)});
+const allParts=()=>{const x=byId('e-'+type);const real=kinds.some(k=>lines[k].how!='example');return [...kinds.flatMap(k=>{const L=lines[k],x=entry(k,L.pick);return x&&(real?L.how!='example':KIND[k][2]=='palm')?[t(KIND[k][0])+': '+x.name,x.now,x.ask]:[]}),...FEAT.flatMap(short),...markSay(),...mountSay(),...fingerIds().flatMap(short),t('Тип руки')+': '+x.name,x.now]};
+$('sayAll').addEventListener('click',()=>NARR.speak(allParts(),$('sayAll')));
+$('toDiary').addEventListener('click',async()=>{const b=$('toDiary'),D=NARR.host.Diary;if(!D||!kinds.some(k=>lines[k].how!='example')&&!MARKS.length&&!MNT.size&&!fingerIds().length){say(t('Спершу проскануй руку або познач лінії.'));$('status').scrollIntoView({block:'start'});return}const ok=await D.addPalm(allParts().filter(Boolean).join('\n'));b.textContent=ok?t('✓ Збережено в щоденник'):t('Не вдалося зберегти');setTimeout(()=>{b.textContent=t('Зберегти в щоденник')},2500)});
 (async()=>{try{BOOK=await(await fetch('book-'+NARR.LANG+'.json')).json();render()}catch(e){say(t('Текст не завантажився. Закрий розділ і відкрий його знову.'))}})();
 
 // ——— Камера ———

@@ -257,6 +257,7 @@
         ov.classList.remove('show');
         return;
       }
+      if (window.Diary && window.Diary.shown) { window.Diary.back(); return; }
       /* Згортаємо, а не закриваємо, щоб не загубити розклад поточної сесії */
       AppPlugin.minimizeApp().catch(function () { AppPlugin.exitApp(); });
     });
