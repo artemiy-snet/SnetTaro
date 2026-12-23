@@ -21,6 +21,7 @@ function handPic(s,col){const[t,a,b]=s.split(' '),F=[[95,60,84,-95],[146,56,146,
  const cap=(x,y,X,Y,w,c,op=1)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`,dim='#5a4a80';
  F.forEach(([x,y,X,Y],i)=>{const on=t=='W'&&(a==i||a==9),k=on&&a!=9?+b:1,tx=x+(X-x)*k,ty=y+(Y-y)*k;o.push(cap(x,y,tx,ty,40,on?col:dim));
   if(t=='W'&&a==9&&b=='1')o.push(`<ellipse cx="${(x+X)/2}" cy="${(y+Y)/2}" rx="25" ry="13" fill="${col}"/>`)});
+ if(t=='V'&&a>4){o.push(cap(45,215,a=='5'?-70:-14,a=='5'?40:126,42,col));return`<svg viewBox="-90 -165 390 475" aria-hidden="true"><path d="${PALM}" fill="${dim}"/>${o.join('')}</svg>`}
  const th=t=='U'||(t=='V'&&a=='4');o.push(t=='U'&&a=='1'?`<path d="M45 215L-18 122Q-34 92 -62 98" stroke="${col}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`:cap(45,215,t=='V'&&a=='4'?-75:-42,t=='V'&&a=='4'?125:92,42,th?col:dim));
  if(t=='V'&&a!='4'){const p=F[+a],q=F[+a+1];o.push(`<path d="M${(p[0]+q[0])/2} 48L${p[2]+16} ${p[3]-14}L${q[2]-10} ${q[3]-14}Z" fill="${col}" opacity=".9"/>`)}
  return`<svg viewBox="-90 -165 390 475" aria-hidden="true"><path d="${PALM}" fill="${dim}"/>${o.join('')}</svg>`}

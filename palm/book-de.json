@@ -1015,6 +1015,16 @@
 "old": "Dale, indische Tradition: Fülle und Glück.",
 "now": "Vertrauen in den Fluss. Schatten: warten, was er bringt.",
 "ask": "Wo sollte ich treiben und wo rudern?"
+},
+{
+"id": "z-sister",
+"src": "C",
+"shape": "L 76,116 112,116 150,140 188,184;L 84,100 124,104 162,128 200,170",
+"name": "Doppellinie",
+"look": "Neben einer Hauptlinie läuft lange eine zweite.",
+"old": "Cheiro: Eine Schwesterlinie verdoppelt die Kraft der Hauptlinie.",
+"now": "Dieses Thema hat eine Reservestütze. Schatten: eine Arbeit doppelt tun.",
+"ask": "Wo wird mir geholfen, ohne dass ich es sehe?"
 }
 ]
 },
@@ -1276,6 +1286,26 @@
 "old": "Cheiro: Impulsivität, rasche Entscheidung.",
 "now": "Du vertraust dem ersten Eindruck. Schatten: ihn nicht prüfen.",
 "ask": "Welcher erste Eindruck hat mich getäuscht?"
+},
+{
+"id": "p-thumb-long",
+"src": "C",
+"shape": "V 5",
+"name": "Langer Daumen",
+"look": "Lang im Vergleich zum Zeigefinger.",
+"old": "Cheiro: Der Daumen ist der Wille. Ein langes oberstes Glied heißt starker Wille.",
+"now": "Du führst Geplantes zu Ende. Schatten: Kraft, wo Geduld genügt.",
+"ask": "Wo drückt mein Wille, statt zu führen?"
+},
+{
+"id": "p-thumb-short",
+"src": "C",
+"shape": "V 6",
+"name": "Kurzer Daumen",
+"look": "Kurz im Vergleich zum Zeigefinger.",
+"old": "Cheiro: Leidenschaft ohne Selbstbeherrschung. Ein hartes Urteil eines alten Buches.",
+"now": "Du lebst aus dem Gefühl des Augenblicks. Schatten: Die nächste Welle ändert den Entschluss.",
+"ask": "Welchen Entschluss will ich bis morgen halten?"
 }
 ]
 },

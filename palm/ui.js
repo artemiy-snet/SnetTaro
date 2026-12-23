@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),TR=window.PALM_TR||{};
 const t=(k,...v)=>(TR[k]||k).replace(/\{(\d)\}/g,(_,d)=>v[d]);
 {const w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,{acceptNode:n=>/SCRIPT|STYLE/.test(n.parentNode.nodeName)?2:1});for(let n;n=w.nextNode();){const k=n.nodeValue.trim();if(TR[k])n.nodeValue=n.nodeValue.replace(k,TR[k])}document.title=t('Лінії долоні')}
 
-const KIND={heart:['Серце','#ff6b6b','palm'],head:['Голова','#5db7ff','palm'],life:['Життя','#6fe08a','palm'],fate:['Доля','#e79bff','palm'],sun:['Сонце','#ffc94d','palm'],mercury:['Меркурій','#5fe0d0','palm'],mars:['Марс','#a4f08c','palm'],influence:['Вплив','#b48bff','palm'],girdle:['Пояс Венери','#ff9ecb','palm'],intuition:['Інтуїція','#e8e4ff','palm'],solomon:['Кільце Соломона','#fff08a','palm'],saturn:['Кільце Сатурна','#ffa25e','palm'],lasciva:['Via Lasciva','#7ff0ff','palm'],bracelets:['Браслети','#ffbf94','palm'],
+const KIND={heart:['Серце','#ff6b6b','palm'],head:['Голова','#5db7ff','palm'],life:['Життя','#6fe08a','palm'],fate:['Доля','#e79bff','palm'],sun:['Лінія Сонця','#ffc94d','palm'],mercury:['Меркурій','#5fe0d0','palm'],mars:['Марс','#a4f08c','palm'],influence:['Вплив','#b48bff','palm'],girdle:['Пояс Венери','#ff9ecb','palm'],intuition:['Інтуїція','#e8e4ff','palm'],solomon:['Кільце Соломона','#fff08a','palm'],saturn:['Кільце Сатурна','#ffa25e','palm'],lasciva:['Via Lasciva','#7ff0ff','palm'],bracelets:['Браслети','#ffbf94','palm'],
  bond:["Зв'язки",'#ff9ecb','edge'],travel:['Подорожі','#9fd6ff','edge'],bars:['Суглоби','#ffc94d','thumb'],rays:['Лінії Венери','#ff9ecb','thumb']};
 const OPTS={bond:['r-one','r-many','r-up','r-fork','r-island'],travel:['n-travel'],bars:['t-bars','t-barley'],rays:['t-rays']};
 const MODES={palm:'Долоня',edge:'Ребро під мізинцем',thumb:'Бік великого пальця'};
@@ -20,7 +20,8 @@ let cur='heart',src=null,drawing=false,stroke=null,lines={},type='earth',example
 const PT=[['Основа вказівного',.38,.42],['Основа мізинця',.66,.49],['Середина зап\'ястя',.47,.86],['Кінчик середнього',.52,.1]];
 const PTS={palm:PT,edge:[['Основа мізинця',.5,.16],["Зап'ястя з цього боку",.5,.86]],thumb:[['Кінчик великого пальця',.5,.12],["Зап'ястя з цього боку",.5,.88]]};
 const start=()=>PTS[MODE].map(p=>[p[1],p[2]]);
-let palmW=0,pts=start(),FIN=null,FEAT=[],fp={index:'mid',middle:'mid',ring:'mid',little:'mid',gap:null,thumb:null,joint:null};
+let palmW=0,pts=start(),FIN=null,FEAT=[],fp={index:'mid',middle:'mid',ring:'mid',little:'mid',gap:null,tlen:'mid',thumb:null,joint:null};
+let MARKS=[],MNT=new Set(),placing=null,THUMB=null,KNOT=null;
 const cv=$('cv'),cx=cv.getContext('2d'),S=3,newWarp=()=>{const c=document.createElement('canvas');c.width=PW*S;c.height=PH*S;return c};let warp=newWarp();
 const VIEW={edge:{src:null,warp:newWarp(),pts:PTS.edge.map(p=>[p[1],p[2]]),palmW:0},thumb:{src:null,warp:newWarp(),pts:PTS.thumb.map(p=>[p[1],p[2]]),palmW:0}};
 const inMode=()=>kinds.filter(k=>KIND[k][2]==MODE);
@@ -45,6 +46,8 @@ function paint(){
  const all=(k,w)=>{const L=lines[k];(L.paths||[L.path]).forEach(p=>ln(p,KIND[k][1],w,L.sure==1))};
  for(const k of inMode())if(k!=cur&&!(lines[k].sure==1&&MODE=='palm'))all(k,1.8);
  if(!stroke||lines[cur].paths)all(cur,3.6);if(stroke)ln(stroke,KIND[cur][1],3.6);cx.setLineDash([]);
+ if(MODE=='palm'){MARKS.forEach((q,i)=>{cx.strokeStyle='#120f1c';cx.lineWidth=4;cx.beginPath();cx.arc(q.x,q.y,11,0,7);cx.stroke();cx.strokeStyle='#fff0b8';cx.lineWidth=1.8;cx.stroke();cx.font='700 11px system-ui';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#120f1c';cx.strokeText(i+1,q.x+15,q.y-8);cx.fillStyle='#fff0b8';cx.fillText(i+1,q.x+15,q.y-8)});
+  for(const k of MNT){const c=MOUNTS[k];cx.beginPath();cx.arc(c[0],c[1],k=='venus'||k=='moon'?30:17,0,7);cx.fillStyle='rgba(255,178,122,.28)';cx.fill();cx.strokeStyle='#ffb27a';cx.lineWidth=1.4;cx.stroke()}}
 }
 function render(){
  if(!BOOK)return;NARR&&NARR.stop();
@@ -76,6 +79,7 @@ $('types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){type=b.dataset
 $('none').onclick=()=>{lines[cur]={path:null,paths:BASE[cur]?undefined:[],pick:'none',rank:[],how:'manual'};drawing=false;render()};
 $('draw').onclick=()=>{drawing=!drawing;stroke=null;render();if(drawing)cv.scrollIntoView({block:'center',behavior:'smooth'})};
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*PW,(e.clientY-r.top)/r.height*PH]};
+cv.onclick=e=>{if(!placing||MODE!='palm')return;const p=pos(e);MARKS.push({t:placing,x:p[0],y:p[1],mount:mountOf(...p),own:1});placing=null;render()};
 cv.onpointerdown=e=>{if(!drawing)return;cv.setPointerCapture(e.pointerId);stroke=[pos(e)];paint()};
 cv.onpointermove=e=>{if(!stroke)return;const p=pos(e);if(dist(p,stroke[stroke.length-1])>2.5){stroke.push(p);paint()}};
 cv.onpointerup=()=>{if(!stroke)return;const p=stroke;stroke=null;let len=0;for(let i=1;i<p.length;i++)len+=dist(p[i-1],p[i]);
@@ -88,7 +92,7 @@ $('file').onchange=$('snap').onchange=async e=>{const f=e.target.files[0];e.targ
  const url=URL.createObjectURL(f),im=new Image;im.src=url;
  try{await im.decode()}catch{URL.revokeObjectURL(url);say(t('Цей формат не відкрився. Обери JPG або PNG.'));return}
  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
- src=c;$('img').src=c.toDataURL('image/jpeg',.85);pts=start();if(MODE=='palm')FIN=null;
+ src=c;$('img').src=c.toDataURL('image/jpeg',.85);pts=start();if(MODE=='palm')FIN=THUMB=KNOT=null;
  if(MODE!='palm'){openAlign(SIDEMSG());return}
  const q=autoPoints(c);if(q)pts=q;openAlign(q?t('Рука знайдена, точки стоять. Перевір їх і натисни «Знайти лінії».'):t('Руку не розпізнано. Постав чотири точки сам.'))};
 const small=(c,m)=>{const k=m/Math.max(c.width,c.height),o=document.createElement('canvas');o.width=c.width*k|0;o.height=c.height*k|0;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,o.width,o.height);return x.getImageData(0,0,o.width,o.height)};
@@ -126,11 +130,14 @@ function findPalm(){
  draw(warp,S);const c=document.createElement('canvas');c.width=PW;c.height=PH;const d=draw(c,1).getImageData(0,0,PW,PH).data,g=new Float32Array(PW*PH);
  for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;
  const c2=document.createElement('canvas');c2.width=PW*2;c2.height=PH*2;const d2=draw(c2,2).getImageData(0,0,PW*2,PH*2).data,g2=new Float32Array(PW*PH*4);for(let i=0;i<g2.length;i++)g2[i]=d2[i*4]*.3+d2[i*4+1]*.6+d2[i*4+2]*.1;
- const R=analysePalm(g,g2,mine),f=R.lines;FEAT=R.feat;let n=0,maybe=0;
+ const z=small(src,220),zk=z.width/src.width,ZM=skinMask(z.data,z.width,z.height),skin=ZM&&((X,Y)=>{const q=ap(inv,[X,Y]),a=q[0]*zk|0,b=q[1]*zk|0;return a>=0&&b>=0&&a<ZM.w&&b<ZM.h&&ZM.l[b*ZM.w+a]>.5});
+ const R=analysePalm(g,g2,mine,skin),f=R.lines;FEAT=R.feat;MARKS=R.marks;MNT=new Set();placing=null;let n=0,maybe=0;
  for(const k of inMode()){const L=f[k];if(L)L.sure==1?maybe++:n++;lines[k]=L?{...L,pick:L.rank[0].id,how:'auto'}:{path:null,pick:k=='fate'?'none':null,rank:[],how:'auto'}}
  const base=ap(inv,[145,42]),palm=dist(base,a[2]),fin=dist(base,a[3])/palm,wid=(palmW?palmW*src.width:dist(ap(inv,[74,140]),ap(inv,[254,140])))/palm;
  if(wid<.5||wid>1.2){openAlign();say(t('Пропорції не схожі на долоню. Перевір, чи не переплутані вказівний і мізинець.'));$('status').scrollIntoView({block:'start'});return}
- Object.assign(fp,{index:'mid',middle:'mid',ring:'mid',little:'mid',gap:null});
+ Object.assign(fp,{index:'mid',middle:'mid',ring:'mid',little:'mid',gap:null,tlen:'mid',thumb:null,joint:null});
+ if(THUMB){if(THUMB.index)fp.tlen=THUMB.index>1.02?'long':THUMB.index<.68?'short':'mid';if(THUMB.bend>25&&THUMB.bend<60)fp.thumb='p-thumb-supple'}
+ if(KNOT)fp.joint=KNOT>1.08?'p-knotty':KNOT<.96?'p-smooth':null;
  if(FIN){const q=FIN.ratio,b=(v,s,l)=>v<s?'short':v>l?'long':'mid';fp.index=b(q[0]/q[2],.88,1.03);fp.ring=b(q[2]/q[0],.97,1.12);fp.middle=b(fin,.64,.86);fp.little=b(q[3]/q[2],.63,.8);const G=FIN.gap,m=G.indexOf(Math.max(...G)),o=[...G].sort((x,y)=>y-x);fp.gap=o[0]>11&&o[0]>o[1]*1.4?'p-gap-'+(m+1):null}
  type=wid>=.72?(fin<.82?'earth':'air'):(fin<.82?'fire':'water');
  $('ratio').textContent=t('Орієнтовно за точками: ширина долоні {0}% її довжини, середній палець {1}%. Якщо не згоден — обери сам.',Math.round(wid*100),Math.round(fin*100));
@@ -147,23 +154,38 @@ $('wipe').onclick=()=>{if(!mine.length){$('count').textContent=t('Твоїх з�
  mine=[];wipeArm=0;try{localStorage.removeItem(KEY)}catch{}kinds.forEach(k=>delete lines[k].saved);render()};
 const NARR=window.Narr;
 const FN={index:'Вказівний',middle:'Середній',ring:'Підмізинний',little:'Мізинець'},SZ={short:'короткий',mid:'середній',long:'довгий'};
-function readFingers(c,p,w0){const d=small(c,260),k=d.width/w0,M=skinMask(d.data,d.width,d.height);FIN=M?measureFingers(M,climb(soft(M,1),[p[0]*k,p[1]*k,p[2]*k,p[3],p[4],p[5]],[8,8,.04,.05,.03],12).p):null}
-const fingerIds=()=>[...Object.keys(FN).filter(f=>fp[f]!='mid').map(f=>`p-${f}-${fp[f]}`),fp.gap,fp.thumb,fp.joint].filter(Boolean);
+function readFingers(c,p,w0){const d=small(c,260),k=d.width/w0,M=skinMask(d.data,d.width,d.height);FIN=THUMB=KNOT=null;if(!M)return;
+ const q=climb(soft(M,1),[p[0]*k,p[1]*k,p[2]*k,p[3],p[4],p[5]],[8,8,.04,.05,.03],12).p;FIN=measureFingers(M,q);THUMB=measureThumb(M,q,FIN);
+ if(FIN){const h=small(c,1000),H=skinMask(h.data,h.width,h.height),s=h.width/d.width,up=v=>v.map(a=>[a[0]*s,a[1]*s]);if(H)KNOT=measureKnots(H,{base:up(FIN.base),tip:up(FIN.tip)})}}
+const fingerIds=()=>[...Object.keys(FN).filter(f=>fp[f]!='mid').map(f=>`p-${f}-${fp[f]}`),fp.gap,fp.tlen!='mid'&&'p-thumb-'+fp.tlen,fp.thumb,fp.joint].filter(Boolean);
 const mini=id=>{const x=byId(id);return`<details class="mini"><summary>${x.name}</summary><p class="dim">${x.look}</p><p>${x.now}</p><p class="ask">${x.ask}</p><a href="atlas.html#${id}">${t('Відкрити в атласі')}</a></details>`};
 function extras(){
- const palm=MODE=='palm';for(const i of['featBox','fingerBox','handBox'])$(i).hidden=!palm;if(!palm)return;
+ const palm=MODE=='palm';for(const i of['featBox','markBox','mountBox','fingerBox','handBox'])$(i).hidden=!palm;if(!palm)return;
  $('featBox').hidden=!FEAT.length;$('feat').innerHTML=FEAT.map(mini).join('');
+ marksUI();
  $('fingers').innerHTML=Object.keys(FN).map((f,i)=>`<div class="fr"><span>${t(FN[f])}</span><span class="fbar"><b style="width:${FIN?Math.min(100,FIN.ratio[i]*100/Math.max(...FIN.ratio)):0}%"></b></span><i>${FIN?Math.round(FIN.ratio[i]*100)+'%':'—'}</i></div><div class="fz">${Object.keys(SZ).map(z=>`<button class="chip" data-f="${f}" data-z="${z}" aria-pressed="${fp[f]==z}">${t(SZ[z])}</button>`).join('')}</div>`).join('');
- $('fnote').textContent=FIN?t('Відсоток рахуємо від середнього пальця. Похибка — кілька відсотків, тож поправ розмір, якщо бачиш інакше.'):t('Щоб виміряти пальці, зніми розкриту руку: пальці нарізно, фон однотонний. Або обери розміри сам.');
+ {const v=THUMB&&THUMB.index;$('fingers').innerHTML+=`<div class="fr"><span>${t('Великий')}</span><span class="fbar"><b style="width:${v?Math.min(100,v*85):0}%"></b></span><i>${v?Math.round(v*100)+'%':'—'}</i></div><div class="fz">${Object.keys(SZ).map(z=>`<button class="chip" data-f="tlen" data-z="${z}" aria-pressed="${fp.tlen==z}">${t(SZ[z])}</button>`).join('')}</div>`}
+ $('fnote').textContent=FIN?t('Відсоток рахуємо від середнього пальця, а для великого — від вказівного. Для великого похибка більша, до 12 %. Поправ розмір, якщо бачиш інакше.'):t('Щоб виміряти пальці, зніми розкриту руку: пальці нарізно, фон однотонний. Або обери розміри сам.');
  const ch=(k,o)=>o.map(([v,n])=>`<button class="chip" data-x="${k}" data-v="${v}" aria-pressed="${fp[k]==v}">${t(n)}</button>`).join('');
  $('fmore').innerHTML=ch('thumb',[['p-thumb-supple','Великий палець гнучкий'],['p-thumb-firm','Великий палець твердий']])+ch('joint',[['p-knotty','Вузлуваті суглоби'],['p-smooth','Гладкі суглоби']]);
  const ids=fingerIds();$('fread').innerHTML=ids.map(mini).join('')||`<p class="note">${t('Виразних відмінностей немає: пальці врівноважені.')}</p>`}
 $('fingerBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='sayFingers'){const i=fingerIds();NARR.speak([t('Пальці'),...(i.length?i.flatMap(short):[t('Виразних відмінностей немає: пальці врівноважені.')])],b);return}if(b.dataset.f)fp[b.dataset.f]=b.dataset.z;else if(b.dataset.x)fp[b.dataset.x]=fp[b.dataset.x]==b.dataset.v?null:b.dataset.v;else return;render()},true);
 $('sayFeat').addEventListener('click',()=>NARR.speak(FEAT.flatMap(short),$('sayFeat')));
+const SIGN={star:'z-star',cross:'z-cross',mystic:'n-mystic',square:'z-square',grille:'z-grille',island:'z-island',chain:'z-chain',triangle:'z-triangle',circle:'z-circle',spot:'z-spot'};
+const mountName=k=>byId('g-'+k).name;
+function marksUI(){
+ $('marks').innerHTML=MARKS.map((q,i)=>{const x=byId(SIGN[q.t]),g=byId('g-'+q.mount);return`<details class="mini"><summary>${i+1}. ${x.name}${q.own?'':' ?'} · ${g.name}</summary><p class="dim">${x.look}</p><p>${x.now}</p><p class="ask">${x.ask}</p><p class="dim">${t('Місце')}: ${g.name}. ${g.now}</p><button data-del="${i}">${t('Прибрати знак')}</button> <a href="atlas.html#${SIGN[q.t]}">${t('Відкрити в атласі')}</a></details>`}).join('');
+ $('markNote').textContent=placing?t('Торкнись місця на долоні, де бачиш знак.'):MARKS.some(q=>!q.own)?t('«?» — сканер не певен. Прибери знак, якщо його немає на руці, або додай свій.'):MARKS.length?'':t('Сканер знаків не бачить. Якщо бачиш ти — обери знак і торкнись місця на долоні.');
+ $('markAdd').innerHTML=Object.keys(SIGN).map(k=>`<button class="chip" data-add="${k}" aria-pressed="${placing==k}">${byId(SIGN[k]).name}</button>`).join('');$('sayMarks').hidden=!MARKS.length;
+ $('mountChips').innerHTML=Object.keys(MOUNTS).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${MNT.has(k)}">${mountName(k)}</button>`).join('');$('mountRead').innerHTML=[...MNT].map(k=>mini('g-'+k)).join('');$('sayMounts').hidden=!MNT.size}
+const markSay=()=>MARKS.flatMap(q=>{const x=byId(SIGN[q.t]);return[x.name+'. '+t('Місце')+': '+mountName(q.mount),x.now,x.ask]}),mountSay=()=>[...MNT].flatMap(k=>short('g-'+k));
+$('markBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='sayMarks')NARR.speak(markSay(),b);else if(b.dataset.del){MARKS.splice(+b.dataset.del,1);render()}else if(b.dataset.add){placing=placing==b.dataset.add?null:b.dataset.add;drawing=false;render();if(placing)cv.scrollIntoView({block:'center',behavior:'smooth'})}},true);
+$('mountBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='sayMounts')NARR.speak(mountSay(),b);else if(b.dataset.g){MNT.has(b.dataset.g)?MNT.delete(b.dataset.g):MNT.add(b.dataset.g);render()}},true);
+$('modes').setAttribute('aria-label',t('Що сканувати'));
 const short=id=>{const x=byId(id);return[x.name,x.now,x.ask]};
 const lineParts=k=>{const L=lines[k],x=entry(k,L.pick);return x?[t(KIND[k][0])+': '+x.name,x.look,x.old&&t('Стара традиція')+'. '+x.old,x.now&&t('Для самоаналізу')+'. '+x.now,x.ask]:[]};
 $('read').addEventListener('click',e=>{const b=e.target.closest('#sayLine');if(b)NARR.speak(lineParts(cur),b)},true);
-$('sayAll').addEventListener('click',()=>{const b=$('sayAll'),x=byId('e-'+type);const real=kinds.some(k=>lines[k].how!='example');NARR.speak([...kinds.flatMap(k=>{const L=lines[k],x=entry(k,L.pick);return x&&(real?L.how!='example':KIND[k][2]=='palm')?[t(KIND[k][0])+': '+x.name,x.now,x.ask]:[]}),...FEAT.flatMap(short),...fingerIds().flatMap(short),t('Тип руки')+': '+x.name,x.now],b)});
+$('sayAll').addEventListener('click',()=>{const b=$('sayAll'),x=byId('e-'+type);const real=kinds.some(k=>lines[k].how!='example');NARR.speak([...kinds.flatMap(k=>{const L=lines[k],x=entry(k,L.pick);return x&&(real?L.how!='example':KIND[k][2]=='palm')?[t(KIND[k][0])+': '+x.name,x.now,x.ask]:[]}),...FEAT.flatMap(short),...markSay(),...mountSay(),...fingerIds().flatMap(short),t('Тип руки')+': '+x.name,x.now],b)});
 (async()=>{try{BOOK=await(await fetch('book-'+NARR.LANG+'.json')).json();render()}catch(e){say(t('Текст не завантажився. Закрий розділ і відкрий його знову.'))}})();
 
 // ——— Камера ———

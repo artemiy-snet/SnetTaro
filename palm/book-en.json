@@ -1015,6 +1015,16 @@
 "old": "Dale, Indian tradition: plenty and happiness.",
 "now": "Trust in the flow. Shadow: waiting for what it brings.",
 "ask": "Where should I float, and where should I row?"
+},
+{
+"id": "z-sister",
+"src": "C",
+"shape": "L 76,116 112,116 150,140 188,184;L 84,100 124,104 162,128 200,170",
+"name": "Sister line",
+"look": "A second line runs beside a main one for a long way.",
+"old": "Cheiro: a sister line doubles the power of the main one.",
+"now": "This theme has a spare support. Shadow: doing one job twice.",
+"ask": "Where am I being helped without seeing it?"
 }
 ]
 },
@@ -1276,6 +1286,26 @@
 "old": "Cheiro: impulsiveness, quick decisions.",
 "now": "You trust the first impression. Shadow: not checking it.",
 "ask": "Which first impression misled me?"
+},
+{
+"id": "p-thumb-long",
+"src": "C",
+"shape": "V 5",
+"name": "Long thumb",
+"look": "Long compared with the index finger.",
+"old": "Cheiro: the thumb is will. A long top segment means strong will.",
+"now": "You carry through what you plan. Shadow: force where patience would do.",
+"ask": "Where does my will push instead of lead?"
+},
+{
+"id": "p-thumb-short",
+"src": "C",
+"shape": "V 6",
+"name": "Short thumb",
+"look": "Short compared with the index finger.",
+"old": "Cheiro: passion lacking self-control. A harsh verdict of an old book.",
+"now": "You live by the feeling of the moment. Shadow: the next wave changes the decision.",
+"ask": "Which decision do I want to hold until morning?"
 }
 ]
 },

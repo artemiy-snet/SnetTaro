@@ -217,8 +217,65 @@ function sideRead(L,kind){ // зони вздовж осі у частках 0..
  const h=L.filter(l=>z(l)>.15&&z(l)<.42).sort((a,b)=>b.gain-a.gain)[0],hz=h&&h.gain>3?z(h):.3;
  return{heart:h&&h.gain>3?h:null,bond:L.filter(l=>z(l)>.02&&z(l)<hz-.025),travel:L.filter(l=>z(l)>.52&&z(l)<.97)}}
 
+// ——— Знаки. «Промені» навколо точки: сила складки в 16 напрямках. Хрест — дві лінії, зірка — три й більше.
+const NR=16;
+function rays(F,x,y,r0=2,r1=11){const o=new Float32Array(NR);for(let k=0;k<NR;k++){const a=k*2*Math.PI/NR,c=Math.cos(a),s=Math.sin(a);let v=0,n=0,lo=9;for(let r=r0;r<=r1;r+=1.5){let b=0;for(const e of[-1.2,0,1.2])b=Math.max(b,resp(F,x+c*r-s*e,y+s*r+c*e,-s,c));v+=b;lo=Math.min(lo,b);n++}o[k]=v/n*.7+lo*.3}return o}
+function junctions(F,zone){ // кандидати на хрест і зірку
+ const out=[];for(let y=52;y<322;y+=2)for(let x=60;x<246;x+=2){if(!zone(x,y))continue;const q=rays(F,x,y),line=[];
+  for(let k=0;k<NR/2;k++)line.push(Math.min(q[k],q[k+NR/2]));
+  const pk=[];for(let k=0;k<NR/2;k++){const a=line[(k+7)%8],b=line[(k+1)%8];if(line[k]>.2&&line[k]>=a&&line[k]>b)pk.push([k,line[k]])}
+  pk.sort((a,b)=>b[1]-a[1]);if(pk.length<2)continue;const d=Math.min(Math.abs(pk[0][0]-pk[1][0]),8-Math.abs(pk[0][0]-pk[1][0]));
+  const bg=line.filter((v,k)=>!pk.some(p=>Math.min(Math.abs(p[0]-k),8-Math.abs(p[0]-k))<2)),m=bg.length?bg.reduce((s,v)=>s+v,0)/bg.length:0;
+  if(pk.length>=3&&pk[2][1]>.22)out.push({t:'star',x,y,s:pk[2][1]-m*.5+.1});else if(d>=2&&pk[1][1]>.24)out.push({t:'cross',x,y,s:pk[1][1]-m})}
+ return out}
+function squares(F,zone){const out=[];for(let y=60;y<312;y+=3)for(let x=70;x<238;x+=3){if(!zone(x,y))continue;let b=null;for(const h of[6,8,10])for(let k=0;k<6;k++){const a=k*Math.PI/12,c=Math.cos(a),s=Math.sin(a);let mn=9,sum=0;
+   for(let e=0;e<4&&mn>.17;e++){const nx=Math.cos(a+e*Math.PI/2),ny=Math.sin(a+e*Math.PI/2);let v=0,n=0;for(let u=-h*.8;u<=h*.8;u+=1.6){let z=0;for(const w of[-1,0,1])z=Math.max(z,resp(F,x+nx*(h+w)-ny*u,y+ny*(h+w)+nx*u,nx,ny));v+=z;n++}mn=Math.min(mn,v/n);sum+=v/n}
+   if(mn>.2){let inn=0;for(const[u,w]of[[0,0],[h*.4,0],[-h*.4,0],[0,h*.4],[0,-h*.4]])inn+=Math.max(resp(F,x+u,y+w,1,0),resp(F,x+u,y+w,0,1))/5;const sc=mn+sum/8-inn*.6;if(!b||sc>b.s)b={t:'square',x,y,s:sc,h,a}}}
+  if(b)out.push(b)}return out}
+function grilles(F,zone){const out=[];for(let y=70;y<300;y+=6)for(let x=76;x<232;x+=6){if(!zone(x,y))continue;let b=null;for(let k=0;k<6;k++){const a=k*Math.PI/12;const cnt=t=>{const c=Math.cos(t),s=Math.sin(t);let n=0,on=false;for(let d=-15;d<=15;d++){let v=0;for(let u=-9;u<=9;u+=3)v+=resp(F,x+c*d-s*u,y+s*d+c*u,c,s)/7;if(v>.2){if(!on)n++;on=true}else if(v<.12)on=false}return n};const p=cnt(a),q=cnt(a+Math.PI/2),s=Math.min(p,q);if(!b||s>b.s)b={t:'grille',x,y,s}}if(b.s>=3)out.push(b)}return out}
+function topMarks(L,n=2,gap=16){L.sort((a,b)=>b.s-a.s);const o=[];for(const m of L)if(!o.some(q=>Math.hypot(q.x-m.x,q.y-m.y)<gap)){o.push(m);if(o.length>=n)break}return o}
+function companion(F,path){ // друга складка поруч із лінією: короткий обхід — острівець, довга паралель — подвійна лінія
+ const N=path.length,off=[];for(let i=0;i<N;i++){const a=path[Math.max(0,i-1)],b=path[Math.min(N-1,i+1)],d=dist(a,b)||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;let best=[0,0];for(let o=-17;o<=17;o++){if(Math.abs(o)<4)continue;const v=resp(F,path[i][0]+nx*o,path[i][1]+ny*o,nx,ny);if(v>best[1])best=[o,v]}off.push(best[1]>.2?best[0]:0)}
+ const runs=[];let s=-1;for(let i=0;i<=N;i++){const ok=i<N&&off[i]&&(s<0||(Math.sign(off[i])==Math.sign(off[i-1])&&Math.abs(off[i]-off[i-1])<=3.5));if(ok&&s<0)s=i;else if(!ok&&s>=0){runs.push([s,i-1]);s=i<N&&off[i]?i:-1}}
+ const isl=[];let dbl=null;for(const[a,b]of runs){const n=b-a+1,m=off.slice(a,b+1).map(Math.abs),mx=Math.max(...m);if(n>=Math.max(9,N*.42)&&Math.max(...m)-Math.min(...m)<9)dbl=[a,b];else if(n>=3&&n<=7&&mx<=9&&a>1&&b<N-2&&m[0]<=mx-0&&Math.min(m[0],m[n-1])<=5.5)isl.push([a,b])}
+ return{isl,dbl,at:r=>path[(r[0]+r[1])>>1]}}
+function texture(F){ // частка складчастих точок довкола: у дрібній сітці шкіри окремих знаків не шукаємо
+ const D=new Float32Array(PW*PH);for(let y=3;y<PH-3;y++)for(let x=3;x<PW-3;x++){const i=y*PW+x;let v=0;for(const c of F){const a=c.xx[i],b=c.yy[i],q=c.xy[i];v=Math.max(v,(a+b)/2+Math.sqrt(((a-b)/2)**2+q*q))}D[i]=v>.22?1:0}
+ return blur(D,11)}
+const MOUNTS={jupiter:[95,76],saturn:[147,72],sun:[196,82],mercury:[236,112],marslow:[72,150],marsup:[238,182],plain:[160,185],moon:[220,268],venus:[88,235]};
+const mountOf=(x,y)=>Object.keys(MOUNTS).sort((a,b)=>Math.hypot(MOUNTS[a][0]-x,MOUNTS[a][1]-y)-Math.hypot(MOUNTS[b][0]-x,MOUNTS[b][1]-y))[0];
+function findMarks(F,lines,skin){
+ const main=Object.values(lines).filter(l=>l&&l.path&&l.sure!==1).flatMap(l=>l.path),T=texture(F),ok=(x,y)=>[[0,0],[13,0],[-13,0],[0,13],[0,-13]].every(d=>skin(x+d[0],y+d[1]));
+ const free=r=>(x,y)=>inPoly(PALM,x,y)&&ok(x,y)&&!main.some(q=>Math.abs(q[0]-x)<r&&Math.abs(q[1]-y)<r&&Math.hypot(q[0]-x,q[1]-y)<r),tx=(x,y)=>T[(y|0)*PW+(x|0)],calm=q=>{q.d=tx(q.x,q.y);return q.d<.3};
+ const J=junctions(F,free(11)).filter(calm),o=[...topMarks(J.filter(q=>q.t=='star'&&q.s>.3),1),...topMarks(J.filter(q=>q.t=='cross'&&q.s>.24),2),...topMarks(squares(F,free(11)).filter(q=>calm(q)&&q.s>.36),1),...topMarks(grilles(F,free(9)).filter(q=>tx(q.x,q.y)>.27&&q.s>=3),1)].map(m=>({...m,mount:mountOf(m.x,m.y)}));
+ // хрест між лініями серця й голови
+ const h=lines.heart,g=lines.head;if(h&&g)for(const m of o)if(m.t=='cross'){const a=yAt(h.path,m.x),b=yAt(g.path,m.x);if(a&&b&&m.y>a+5&&m.y<b-5&&m.x>112&&m.x<208)m.t='mystic'}
+ return o.filter((m,i)=>!o.slice(0,i).some(q=>Math.hypot(q.x-m.x,q.y-m.y)<13))}
+function yAt(P,X){let b=null;for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i];if((p[0]-X)*(q[0]-X)<=0)b=p[1]+(q[1]-p[1])*(X-p[0])/((q[0]-p[0])||1)}return b}
+function quadrangle(l){ // простір між лініями серця й голови
+ if(!l.heart||!l.head)return null;const w=[];for(let x=115;x<=215;x+=5){const a=yAt(l.heart.path,x),b=yAt(l.head.path,x);if(a!=null&&b!=null)w.push(b-a)}
+ if(w.length<4)return null;const m=w.reduce((s,v)=>s+v,0)/w.length;return{mean:m,min:Math.min(...w),max:Math.max(...w),id:m<30?'q-narrow':m>58?'q-wide':Math.max(...w)-Math.min(...w)<18?'q-even':null}}
+// ——— Великий палець: довжина від перетинки до кінчика, вигин верхньої фаланги. Суглоби: ширина пальця на суглобі й поруч.
+function measureThumb(M,p,f){ // f — результат measureFingers (або null)
+ const L=(x,y)=>x>=0&&y>=0&&x<M.w&&y<M.h?M.l[(y|0)*M.w+(x|0)]:0,U=p[2],c=Math.cos(p[3]),s=Math.sin(p[3]),inv=(X,Y)=>{const x=X-p[0],y=Y-p[1];return[(x*c+y*s)/U/p[4]/p[5]+145,(-x*s+y*c)/U+120]};
+ const near=(x,y)=>{let n=0;for(let a=-2;a<=2;a+=2)for(let b=-2;b<=2;b+=2)n+=L(x+a,y+b);return n};
+ let tip=null,far=0;const Q=place2(p,62,232);for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if(L(x,y)){const q=inv(x,y);if(q[0]>58-Math.max(0,75-q[1])*.45||q[0]<-190||q[1]>215||q[1]<-60)continue;const d=Math.hypot(x-Q[0],y-Q[1]);if(d>far&&near(x,y)>=6){far=d;tip=[x,y]}}
+ if(!tip)return null;const I=f?f.tip[0]:place2(p,82,-130),R=dist(tip,I),ux=(I[0]-tip[0])/R,uy=(I[1]-tip[1])/R,C=place2(p,150,190),sg=Math.sign((C[0]-tip[0])*-uy+(C[1]-tip[1])*ux);
+ // перетинка — найглибша точка «кишені» фону між великим і вказівним: заливаємо її від лінії між кінчиками
+ let web=null,deep=0;const seen=new Uint8Array(M.w*M.h),st=[];for(let t=.03;t<.97;t+=.004){const x=tip[0]+ux*R*t|0,y=tip[1]+uy*R*t|0;if(x>=0&&y>=0&&x<M.w&&y<M.h&&!L(x,y)&&!seen[y*M.w+x]){seen[y*M.w+x]=1;st.push(x,y)}}
+ while(st.length){const y=st.pop(),x=st.pop(),d=((x-tip[0])*-uy+(y-tip[1])*ux)*sg;if(d>deep){deep=d;web=[x,y]}
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=M.w||Y>=M.h)return null;if(seen[Y*M.w+X]||L(X,Y)||((X-tip[0])*-uy+(Y-tip[1])*ux)*sg<-1)continue;seen[Y*M.w+X]=1;st.push(X,Y)}}
+ if(!web||deep<25*U)return null;const l=dist(web,tip),vx=(tip[0]-web[0])/l,vy=(tip[1]-web[1])/l,o=Math.sign((I[0]-web[0])*-vy+(I[1]-web[1])*vx)||1;
+ // середня лінія пальця: на скільки верхня фаланга відхиляється від нижньої
+ const mid=t=>{let a=null,b=null;for(let d=-60*U;d<=60*U;d+=.5){const x=web[0]+vx*l*t-vy*d*o,y=web[1]+vy*l*t+vx*d*o;if(L(x,y)){if(a==null)a=d;b=d}}return a==null?0:(a+b)/2},sl=(a,b)=>(mid(b)-mid(a))/(l*(b-a));
+ return{len:l,index:f?l/f.len[0]:null,bend:(Math.atan(sl(.25,.55))-Math.atan(sl(.62,.92)))*57.3,web,tip}}
+function measureKnots(M,f){ // M — детальна маска; f — результат measureFingers у її пікселях
+ const L=(x,y)=>x>=0&&y>=0&&x<M.w&&y<M.h?M.l[(y|0)*M.w+(x|0)]:0,o=[];
+ for(let i=0;i<3;i++){const B=f.base[i],T=f.tip[i],l=dist(B,T),c=(T[0]-B[0])/l,s=(T[1]-B[1])/l,W=[];for(let t=.12;t<.82;t+=.02){const x=B[0]+c*l*t,y=B[1]+s*l*t;let a=0,b=0;while(a<l*.22&&L(x-s*a,y+c*a))a+=.5;while(b<l*.22&&L(x+s*b,y-c*b))b+=.5;W.push(a+b)}
+  const at=(p,q)=>W.slice(Math.round((p-.12)/.02),Math.round((q-.12)/.02)),md=v=>v.slice().sort((x,y)=>x-y)[v.length>>1],j=md(at(.4,.54)),k=(md(at(.2,.32))+md(at(.62,.74)))/2;o.push(j/k)}
+ return o.sort((a,b)=>a-b)[1]}
 // ——— Повний аналіз долоні: головні лінії, єдина складка, доля й рідкісні лінії, ознаки
-function analysePalm(gray,gray2,mine){
+function analysePalm(gray,gray2,mine,skin){
  const C=creases(gray),o={},one=findSingle(C);
  for(const k of['life','heart','head','fate']){const f=o[k]=findLine(C,k,mine);if(f){f.sure=2;occupy(C,f.path,k=='life'?118:0)}}
  const F=finer(gray2,C),hh=((o.heart||{}).gain||0)+((o.head||{}).gain||0),feat=features(C,o);
@@ -226,4 +283,11 @@ function analysePalm(gray,gray2,mine){
  if(!o.fate){const f=BASE.fate.map(v=>({...trim(trace(F,v.p)),tpl:v.p})).sort((x,y)=>y.gain-x.gain)[0],full=resample(spline(f.tpl),STEP).length;if(f.gain>1&&f.path.length/full>.45&&chance(F,f.tpl,f.gain)>=.8){o.fate={...f,sure:1,rank:rank('fate',f.path,mine)};occupy(F,f.path)}}
  findMinor(F,mine,o);if(!o.fate)o.influence=null;
  if(one.cover>.9&&one.seen>.9&&one.gain>hh*.75)feat.unshift('h-single');
- return{lines:o,feat}}
+ // острівці, ланцюг, подвійні лінії — на чистій карті складок
+ const X=finer(gray2,C.map(c=>c)),marks=[];X.used=null;let dbl=false;
+ for(const k of['life','heart','head']){const l=o[k];if(!l)continue;const c=companion(X,l.path);if(c.isl.length>=3)marks.push(mk('chain',c.at(c.isl[1])));else c.isl.forEach(q=>marks.push(mk('island',c.at(q))));
+  if(c.dbl){if(k=='head')feat.push('m-dual');else if(k=='life'&&o.mars){}else if(!dbl){feat.push('z-sister');dbl=true}}}
+ marks.push(...findMarks(X,o,skin||(()=>true)));
+ const q=quadrangle(o);if(q&&q.id)feat.push(q.id);if(o.head&&o.life&&o.mercury)feat.push('q-tri');
+ return{lines:o,feat,marks}}
+const mk=(t,p)=>({t,x:p[0],y:p[1],s:.3,mount:mountOf(p[0],p[1])});
