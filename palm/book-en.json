@@ -747,7 +747,7 @@
 "src": "C",
 "shape": "L 72,84 88,96 106,90 118,64",
 "name": "Ring of Solomon",
-"look": "An arc below the index finger.",
+"look": "One or more arcs below the index finger. Also called the magician's ring.",
 "old": "Cheiro: a pull to hidden knowledge and the wish to become a master.",
 "now": "You teach as you learn. Shadow: advice comes before the request.",
 "ask": "Was I asked for advice?"
@@ -797,10 +797,20 @@
 "src": "C",
 "shape": "X 166,128",
 "name": "Mystic cross",
-"look": "A small cross between heart and head lines.",
+"look": "A small cross between heart and head lines. There may be several.",
 "old": "Cheiro: a gift for the mystical. Nearer Jupiter for oneself, in the centre as a calling.",
 "now": "You are drawn to meaning behind facts. Shadow: a sign instead of a conversation.",
 "ask": "Where do I look for a sign although I could simply ask?"
+},
+{
+"id": "n-healer",
+"src": "T",
+"shape": "L 226,100 222,128;L 236,102 233,130;L 246,106 244,134",
+"name": "Healer's lines",
+"look": "Three or more fine upright lines under the little finger.",
+"old": "Modern palmists: a gift for helping people. There is no evidence for such a link.",
+"now": "You notice other people's pain. Shadow: rescuing when nobody asked.",
+"ask": "Whom do I help, and whom do I keep from growing?"
 }
 ]
 },
@@ -1343,6 +1353,56 @@
 "old": "Cheiro: people who left a mark on the heart. Many lines mean many attachments.",
 "now": "Those close to you change you. Shadow: dissolving in another.",
 "ask": "What came into me through another person?"
+},
+{
+"id": "t-line",
+"src": "T",
+"shape": "B 4",
+"name": "Single joint line",
+"look": "One even crease, with no grain.",
+"old": "Modern tradition: everything comes through work.",
+"now": "You rely on yourself. Shadow: refusing what comes easily.",
+"ask": "What can I accept without a fight?"
+},
+{
+"id": "t-open",
+"src": "T",
+"shape": "B 5",
+"name": "Open grain",
+"look": "Two creases part but do not meet on one side.",
+"old": "Modern tradition: money comes and quickly goes.",
+"now": "You give easily. Shadow: not noticing where it went.",
+"ask": "Where do my energy or money slip away?"
+},
+{
+"id": "t-small",
+"src": "T",
+"shape": "B 6",
+"name": "Small grain",
+"look": "A short grain only in the middle of the crease.",
+"old": "Modern tradition: a good period, though a brief one.",
+"now": "You value the moment. Shadow: fearing that it will end.",
+"ask": "What good thing is going on now?"
+},
+{
+"id": "t-two",
+"src": "T",
+"shape": "B 7",
+"name": "Two lines side by side",
+"look": "Two creases run alongside without touching.",
+"old": "Modern tradition: plenty while the lines run together.",
+"now": "You are stronger in a pair. Shadow: leaning everything on one support.",
+"ask": "Who is my partner, and do they know it?"
+},
+{
+"id": "t-torn",
+"src": "T",
+"shape": "B 8",
+"name": "Broken joint line",
+"look": "The crease stops and another begins beside it.",
+"old": "Modern tradition: a move or a major change.",
+"now": "You know how to start afresh. Shadow: breaking off where a pause would do.",
+"ask": "Which change has already begun?"
 }
 ]
 }

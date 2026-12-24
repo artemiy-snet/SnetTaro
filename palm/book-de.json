@@ -747,7 +747,7 @@
 "src": "C",
 "shape": "L 72,84 88,96 106,90 118,64",
 "name": "Salomonsring",
-"look": "Ein Bogen unter dem Zeigefinger.",
+"look": "Ein oder mehrere Bögen unter dem Zeigefinger. Auch Ring des Magiers genannt.",
 "old": "Cheiro: Hang zu verborgenem Wissen und der Wunsch, Meister zu werden.",
 "now": "Du lehrst, während du lernst. Schatten: Der Rat kommt vor der Bitte.",
 "ask": "Wurde ich um Rat gebeten?"
@@ -797,10 +797,20 @@
 "src": "C",
 "shape": "X 166,128",
 "name": "Mystisches Kreuz",
-"look": "Ein kleines Kreuz zwischen Herz- und Kopflinie.",
+"look": "Ein kleines Kreuz zwischen Herz- und Kopflinie. Es können mehrere sein.",
 "old": "Cheiro: Begabung für das Mystische. Näher am Jupiter für sich selbst, in der Mitte als Berufung.",
 "now": "Dich zieht der Sinn hinter den Tatsachen an. Schatten: ein Zeichen statt eines Gesprächs.",
 "ask": "Wo suche ich ein Zeichen, obwohl ich fragen könnte?"
+},
+{
+"id": "n-healer",
+"src": "T",
+"shape": "L 226,100 222,128;L 236,102 233,130;L 246,106 244,134",
+"name": "Heilerlinien",
+"look": "Drei oder mehr feine senkrechte Linien unter dem kleinen Finger.",
+"old": "Moderne Handleser: Begabung, Menschen zu helfen. Belege dafür gibt es nicht.",
+"now": "Du bemerkst fremden Schmerz. Schatten: retten, ohne gefragt zu sein.",
+"ask": "Wem helfe ich, und wen hindere ich am Wachsen?"
 }
 ]
 },
@@ -1343,6 +1353,56 @@
 "old": "Cheiro: Menschen, die Spuren im Herzen ließen. Viele Linien heißen viele Bindungen.",
 "now": "Nahestehende verändern dich. Schatten: im anderen aufgehen.",
 "ask": "Was kam durch einen anderen Menschen in mich?"
+},
+{
+"id": "t-line",
+"src": "T",
+"shape": "B 4",
+"name": "Eine Gelenklinie",
+"look": "Eine gerade Falte, ohne Korn.",
+"old": "Moderne Tradition: Alles kommt durch Arbeit.",
+"now": "Du verlässt dich auf dich. Schatten: Leichtes ablehnen.",
+"ask": "Was kann ich ohne Kampf annehmen?"
+},
+{
+"id": "t-open",
+"src": "T",
+"shape": "B 5",
+"name": "Offenes Korn",
+"look": "Zwei Falten teilen sich und treffen sich auf einer Seite nicht.",
+"old": "Moderne Tradition: Geld kommt und geht schnell.",
+"now": "Du gibst leicht. Schatten: nicht merken, wohin es geht.",
+"ask": "Wohin verschwinden meine Kraft oder mein Geld?"
+},
+{
+"id": "t-small",
+"src": "T",
+"shape": "B 6",
+"name": "Kleines Korn",
+"look": "Ein kurzes Korn nur in der Mitte der Falte.",
+"old": "Moderne Tradition: eine gute, aber kurze Zeit.",
+"now": "Du schätzt den Augenblick. Schatten: Angst, dass er endet.",
+"ask": "Was Gutes dauert gerade an?"
+},
+{
+"id": "t-two",
+"src": "T",
+"shape": "B 7",
+"name": "Zwei Linien nebeneinander",
+"look": "Zwei Falten laufen nebeneinander, ohne sich zu berühren.",
+"old": "Moderne Tradition: Fülle, solange die Linien zusammen laufen.",
+"now": "Zu zweit bist du stärker. Schatten: alles auf eine Stütze setzen.",
+"ask": "Wer ist mein Partner, und weiß er es?"
+},
+{
+"id": "t-torn",
+"src": "T",
+"shape": "B 8",
+"name": "Unterbrochene Gelenklinie",
+"look": "Die Falte bricht ab, daneben beginnt eine andere.",
+"old": "Moderne Tradition: Umzug oder große Veränderung.",
+"now": "Du kannst neu anfangen. Schatten: abbrechen, wo eine Pause reicht.",
+"ask": "Welche Veränderung hat schon begonnen?"
 }
 ]
 }

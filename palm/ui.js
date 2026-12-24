@@ -5,7 +5,8 @@ const t=(k,...v)=>(TR[k]||k).replace(/\{(\d)\}/g,(_,d)=>v[d]);
 
 const KIND={heart:['Серце','#ff6b6b','palm'],head:['Голова','#5db7ff','palm'],life:['Життя','#6fe08a','palm'],fate:['Доля','#e79bff','palm'],sun:['Лінія Сонця','#ffc94d','palm'],mercury:['Меркурій','#5fe0d0','palm'],mars:['Марс','#a4f08c','palm'],influence:['Вплив','#b48bff','palm'],girdle:['Пояс Венери','#ff9ecb','palm'],intuition:['Інтуїція','#e8e4ff','palm'],solomon:['Кільце Соломона','#fff08a','palm'],saturn:['Кільце Сатурна','#ffa25e','palm'],lasciva:['Via Lasciva','#7ff0ff','palm'],bracelets:['Браслети','#ffbf94','palm'],
  bond:["Зв'язки",'#ff9ecb','edge'],travel:['Подорожі','#9fd6ff','edge'],bars:['Суглоби','#ffc94d','thumb'],rays:['Лінії Венери','#ff9ecb','thumb']};
-const OPTS={bond:['r-one','r-many','r-up','r-fork','r-island'],travel:['n-travel'],bars:['t-bars','t-barley'],rays:['t-rays']};
+const OPTS={bond:['r-one','r-many','r-up','r-fork','r-island'],travel:['n-travel'],bars:['t-bars','t-line','t-two','t-barley','t-open','t-small','t-torn'],rays:['t-rays']};
+const pickOf=(q,n)=>q=='bond'?(n>1?'r-many':'r-one'):q=='bars'?(n==1?'t-line':n==2?'t-two':'t-bars'):OPTS[q][0];
 const MODES={palm:'Долоня',edge:'Ребро під мізинцем',thumb:'Бік великого пальця'};
 let MODE='palm';
 let BOOK=null;
@@ -37,21 +38,32 @@ function setMode(m){if(m==MODE)return;VIEW[MODE]={src,warp,pts,palmW};MODE=m;({s
 
 const HAND=new Path2D('M92 360 C84 325 40 285 12 238 C-6 205 -34 170 -40 140 C-38 118 -14 118 2 136 C18 156 36 172 50 160 C66 140 72 95 72 45 L70 -40 L118 -40 L120 38 Q124 46 128 38 L130 -60 L172 -60 L173 42 Q177 50 181 44 L190 -40 L224 -40 L219 70 Q222 84 228 78 L254 -10 L286 4 L258 100 C262 160 256 235 236 290 C226 320 222 340 222 360 Z');
 const SIDE={edge:new Path2D('M112 -10 L112 22 Q92 40 84 80 C70 150 74 250 96 370 L212 370 C230 250 226 150 214 80 Q206 40 184 22 L184 -10 Z'),thumb:new Path2D('M118 40 Q122 6 150 4 Q178 6 182 40 L186 100 Q194 118 192 150 C214 190 226 270 214 370 L88 370 C76 270 88 190 108 150 Q106 118 114 100 Z')};
+// вигляд знімка: вирівняне світло або негатив, щоб складки було видно оком
+let look='photo',bare=false,enh={};
+const LOOKS={photo:'Фото',contrast:'Контраст',negative:'Негатив'};
+function enhanced(){
+ const key=[look,warp.ver];if(enh.c&&enh.k==key.join()&&enh.w==warp)return enh.c;
+ const W=PW*2,H=PH*2,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(warp,0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data,N=(W+1)*(H+1),A=new Float64Array(N),Q=new Float64Array(N);
+ for(let y=0;y<H;y++){let a=0,q=0;for(let X=0;X<W;X++){const i=(y*W+X)*4,v=d[i+2]*.7+d[i+1]*.3,j=(y+1)*(W+1)+X+1;a+=v;q+=v*v;A[j]=A[j-W-1]+a;Q[j]=Q[j-W-1]+q}}
+ const box=(I,X,y,r)=>{const a=Math.max(0,X-r),b=Math.min(W,X+r+1),e=Math.max(0,y-r),f=Math.min(H,y+r+1);return(I[f*(W+1)+b]-I[e*(W+1)+b]-I[f*(W+1)+a]+I[e*(W+1)+a])/((b-a)*(f-e))};
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const mean=box(A,X,y,28),sd=Math.sqrt(Math.max(0,box(Q,X,y,40)-box(A,X,y,40)**2)),k=Math.max(0,Math.min(1,.55+(box(A,X,y,1)-mean)/(sd+3)*.24)),i=(y*W+X)*4,g=look=='negative'?1-k:k;d[i]=18+g*237;d[i+1]=15+g*220;d[i+2]=28+g*160}
+ x.putImageData(im,0,0);const o=document.createElement('canvas');o.width=warp.width;o.height=warp.height;o.getContext('2d').drawImage(c,0,0,o.width,o.height);enh={c:o,k:key.join(),w:warp};return o}
 function paint(){
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#1b1428';cx.fillRect(0,0,cv.width,cv.height);
- if(src)cx.drawImage(warp,0,0);
+ if(src)cx.drawImage(look=='photo'?warp:enhanced(),0,0);
  else{cx.setTransform(S,0,0,S,0,0);{const g=cx.createLinearGradient(0,0,0,PH);g.addColorStop(0,'#3a2f5c');g.addColorStop(1,'#221a38');cx.fillStyle=g;cx.fill(MODE=='palm'?HAND:SIDE[MODE]);cx.shadowColor='rgba(226,184,102,.6)';cx.shadowBlur=18;cx.strokeStyle='#c9a24b';cx.lineWidth=1.4;cx.stroke(MODE=='palm'?HAND:SIDE[MODE]);cx.shadowBlur=0}}
  cx.setTransform(S,0,0,S,0,0);cx.lineCap=cx.lineJoin='round';
  const ln=(p,c,w,d)=>{if(!p||p.length<2)return;cx.setLineDash(d?[6,6]:[]);cx.beginPath();p.forEach(q=>cx.lineTo(q[0],q[1]));cx.strokeStyle='#120f1cb0';cx.lineWidth=w+2.4;cx.stroke();cx.strokeStyle=c;cx.lineWidth=w;cx.stroke()};
  const all=(k,w)=>{const L=lines[k];(L.paths||[L.path]).forEach(p=>ln(p,KIND[k][1],w,L.sure==1))};
- for(const k of inMode())if(k!=cur&&!(lines[k].sure==1&&MODE=='palm'))all(k,1.8);
- if(!stroke||lines[cur].paths)all(cur,3.6);if(stroke)ln(stroke,KIND[cur][1],3.6);cx.setLineDash([]);
- if(MODE=='palm'){MARKS.forEach((q,i)=>{cx.strokeStyle='#120f1c';cx.lineWidth=4;cx.beginPath();cx.arc(q.x,q.y,11,0,7);cx.stroke();cx.strokeStyle='#fff0b8';cx.lineWidth=1.8;cx.stroke();cx.font='700 11px system-ui';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#120f1c';cx.strokeText(i+1,q.x+15,q.y-8);cx.fillStyle='#fff0b8';cx.fillText(i+1,q.x+15,q.y-8)});
+ if(!(bare&&src&&!drawing)){for(const k of inMode())if(k!=cur&&!(lines[k].sure==1&&MODE=='palm'))all(k,1.8);
+ if(!stroke||lines[cur].paths)all(cur,3.6);}if(stroke)ln(stroke,KIND[cur][1],3.6);cx.setLineDash([]);
+ if(MODE=='palm'&&!(bare&&src)){MARKS.forEach((q,i)=>{cx.strokeStyle='#120f1c';cx.lineWidth=4;cx.beginPath();cx.arc(q.x,q.y,11,0,7);cx.stroke();cx.strokeStyle='#fff0b8';cx.lineWidth=1.8;cx.stroke();cx.font='700 11px system-ui';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#120f1c';cx.strokeText(i+1,q.x+15,q.y-8);cx.fillStyle='#fff0b8';cx.fillText(i+1,q.x+15,q.y-8)});
   for(const k of MNT){const c=MOUNTS[k];cx.beginPath();cx.arc(c[0],c[1],k=='venus'||k=='moon'?30:17,0,7);cx.fillStyle='rgba(255,178,122,.28)';cx.fill();cx.strokeStyle='#ffb27a';cx.lineWidth=1.4;cx.stroke()}}
 }
 function render(){
  if(!BOOK)return;NARR&&NARR.stop();
  paint();const L=lines[cur];
+ $('looks').hidden=!src;$('looks').innerHTML=Object.keys(LOOKS).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${look==k}">${t(LOOKS[k])}</button>`).join('')+`<button class="chip" data-l="bare" aria-pressed="${bare}">${t('Без ліній')}</button>`;
  $('modes').innerHTML=Object.keys(MODES).map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m==MODE}">${t(MODES[m])}</button>`).join('');
  $('tabs').innerHTML=inMode().map(k=>`<button class="chip dot${has(lines[k])||k==cur?'':' off'}" data-k="${k}" aria-pressed="${k==cur}" style="--c:${KIND[k][1]}">${t(KIND[k][0])}${lines[k].sure==1&&MODE=='palm'?' ?':''}</button>`).join('');
  const top=L.rank[0];
@@ -71,6 +83,7 @@ function render(){
  $('typeText').textContent=byId('e-'+type).now;
  $('count').textContent=t('Вбудованих зразків: {0}. Твоїх: {1}.',Object.values(BASE).reduce((s,b)=>s+b.length,0),mine.length);
 }
+$('looks').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l=='bare')bare=!bare;else look=b.dataset.l;render()};
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){cur=b.dataset.k;drawing=false;stroke=null;render()}};
 $('vars').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const L=lines[cur];L.pick=b.dataset.v;
@@ -84,7 +97,7 @@ cv.onpointerdown=e=>{if(!drawing)return;cv.setPointerCapture(e.pointerId);stroke
 cv.onpointermove=e=>{if(!stroke)return;const p=pos(e);if(dist(p,stroke[stroke.length-1])>2.5){stroke.push(p);paint()}};
 cv.onpointerup=()=>{if(!stroke)return;const p=stroke;stroke=null;let len=0;for(let i=1;i<p.length;i++)len+=dist(p[i-1],p[i]);
  if(len<30){say(t('Лінія закоротка. Проведи ще раз.'));paint();return}
- if(!BASE[cur]){const L=lines[cur],q=[...(L.how=='example'?[]:L.paths||[]),p];lines[cur]={paths:q,rank:[],how:'draw',pick:cur=='bond'?(q.length>1?'r-many':'r-one'):OPTS[cur][0]};drawing=false;render();return}
+ if(!BASE[cur]){const L=lines[cur],q=[...(L.how=='example'?[]:L.paths||[]),p];lines[cur]={paths:q,rank:[],how:'draw',pick:pickOf(cur,q.length)};drawing=false;render();return}
  const r=rank(cur,p,mine);lines[cur]={path:p,rank:r,pick:r[0].id,how:'draw'};drawing=false;example=false;say(t('{0}: найближчий зразок — «{1}», {2}%.',t(KIND[cur][0]),entry(cur,r[0].id).name,r[0].sim));render()};
 cv.onpointercancel=()=>{stroke=null;paint()};
 
@@ -117,23 +130,26 @@ function find(){say(t('Аналізую лінії…'));$('find').disabled=true
 function findSide(){
  const A=pts.map(p=>[p[0]*src.width,p[1]*src.height]);if(dist(A[0],A[1])<src.height*.12){openAlign(t('Точки надто близько. Розстав їх за підписами.'));return}
  const m=sideMap(A[0],A[1]),dr=(c,s,dx)=>{const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,1,0,0);x.fillStyle='#1b1428';x.fillRect(0,0,c.width,c.height);x.setTransform(m[0]*s,m[3]*s,m[1]*s,m[4]*s,(m[2]+dx)*s,m[5]*s);x.imageSmoothingQuality='high';x.drawImage(src,0,0);return x};
- dr(warp,S,70);const c=document.createElement('canvas');c.width=SW;c.height=SH;const d=dr(c,1,0).getImageData(0,0,SW,SH).data,g=new Float32Array(SW*SH);for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;
+ dr(warp,S,70);warp.ver=(warp.ver||0)+1;const c=document.createElement('canvas');c.width=SW;c.height=SH;const d=dr(c,1,0).getImageData(0,0,SW,SH).data,g=new Float32Array(SW*SH);for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;
  const z=small(src,220),k=z.width/src.width,M=skinMask(z.data,z.width,z.height,[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2,.05]);let mask=null;
  if(M){mask=new Float32Array(SW*SH);const D=m[0]*m[4]-m[1]*m[3];for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const u=x-m[2],v=y-m[5],X=(m[4]*u-m[1]*v)/D*k|0,Y=(m[0]*v-m[3]*u)/D*k|0;mask[y*SW+x]=X>=0&&Y>=0&&X<M.w&&Y<M.h?M.l[Y*M.w+X]:0}}
  const R=sideRead(sideLines(g,mask),MODE);let n=0;
- for(const q of inMode()){const p=(R[q]||[]).map(l=>l.path.map(a=>[a[0]+70,a[1]]));n+=p.length;lines[q]={paths:p,rank:[],how:'auto',sure:1,pick:p.length?(q=='bond'?(p.length>1?'r-many':'r-one'):OPTS[q][0]):null}}
+ for(const q of inMode()){const p=(R[q]||[]).map(l=>l.path.map(a=>[a[0]+70,a[1]]));n+=p.length;lines[q]={paths:p,rank:[],how:'auto',sure:1,pick:p.length?pickOf(q,p.length):null}}
  closeAlign();say(n?t('Знайдено рисок: {0}. Перевір кожну на фото.',n):t('Рисок не видно. Спробуй бокове світло або обведи їх пальцем.'));render();$('status').scrollIntoView({block:'start'})}
 function findPalm(){
- const a=pts.map(p=>[p[0]*src.width,p[1]*src.height]),m=affine(a.slice(0,3),CAN),inv=affine(CAN,a.slice(0,3));
+ const a=pts.map(p=>[p[0]*src.width,p[1]*src.height]),inv0=affine(CAN,a.slice(0,3));let m=affine(a.slice(0,3),CAN),inv=inv0;
  if(!m||!inv||Math.abs(inv[0]*inv[4]-inv[1]*inv[3])<.02){say(t('Точки стоять майже в одну лінію. Розстав їх за підписами.'));return}
  const draw=(c,s)=>{const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,1,0,0);x.fillStyle='#1b1428';x.fillRect(0,0,c.width,c.height);x.setTransform(m[0]*s,m[3]*s,m[1]*s,m[4]*s,m[2]*s,m[5]*s);x.imageSmoothingQuality='high';x.drawImage(src,0,0);return x};
- draw(warp,S);const c=document.createElement('canvas');c.width=PW;c.height=PH;const d=draw(c,1).getImageData(0,0,PW,PH).data,g=new Float32Array(PW*PH);
+ const blueOf=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;const d=draw(c,1).getImageData(0,0,PW,PH).data,g=new Float32Array(PW*PH);for(let i=0;i<g.length;i++)g[i]=d[i*4+2];return g};
+ // сітку ліній підганяємо до цієї руки: три головні лінії разом показують, де вона зсунута чи повернута
+ const pose=findPose(creaseMap(blueOf())),b3=CAN.map(p=>ap(inv0,posed(pose,p)));m=affine(b3,CAN);inv=affine(CAN,b3);
+ draw(warp,S);warp.ver=(warp.ver||0)+1;const c=document.createElement('canvas');c.width=PW;c.height=PH;const d=draw(c,1).getImageData(0,0,PW,PH).data,g=new Float32Array(PW*PH);
  for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;
  const c2=document.createElement('canvas');c2.width=PW*2;c2.height=PH*2;const d2=draw(c2,2).getImageData(0,0,PW*2,PH*2).data,g2=new Float32Array(PW*PH*4);for(let i=0;i<g2.length;i++)g2[i]=d2[i*4]*.3+d2[i*4+1]*.6+d2[i*4+2]*.1;
  const z=small(src,220),zk=z.width/src.width,ZM=skinMask(z.data,z.width,z.height),skin=ZM&&((X,Y)=>{const q=ap(inv,[X,Y]),a=q[0]*zk|0,b=q[1]*zk|0;return a>=0&&b>=0&&a<ZM.w&&b<ZM.h&&ZM.l[b*ZM.w+a]>.5});
- const R=analysePalm(g,g2,mine,skin),f=R.lines;FEAT=R.feat;MARKS=R.marks;MNT=new Set();placing=null;let n=0,maybe=0;
+ const R=analysePalm(g,g2,mine,skin,blueOf()),f=R.lines;FEAT=R.feat;MARKS=R.marks;MNT=new Set();placing=null;let n=0,maybe=0;
  for(const k of inMode()){const L=f[k];if(L)L.sure==1?maybe++:n++;lines[k]=L?{...L,pick:L.rank[0].id,how:'auto'}:{path:null,pick:k=='fate'?'none':null,rank:[],how:'auto'}}
- const base=ap(inv,[145,42]),palm=dist(base,a[2]),fin=dist(base,a[3])/palm,wid=(palmW?palmW*src.width:dist(ap(inv,[74,140]),ap(inv,[254,140])))/palm;
+ const base=ap(inv0,[145,42]),palm=dist(base,a[2]),fin=dist(base,a[3])/palm,wid=(palmW?palmW*src.width:dist(ap(inv0,[74,140]),ap(inv0,[254,140])))/palm;
  if(wid<.5||wid>1.2){openAlign();say(t('Пропорції не схожі на долоню. Перевір, чи не переплутані вказівний і мізинець.'));$('status').scrollIntoView({block:'start'});return}
  Object.assign(fp,{index:'mid',middle:'mid',ring:'mid',little:'mid',gap:null,tlen:'mid',thumb:null,joint:null});
  if(THUMB){if(THUMB.index)fp.tlen=THUMB.index>1.02?'long':THUMB.index<.68?'short':'mid';if(THUMB.bend>25&&THUMB.bend<60)fp.thumb='p-thumb-supple'}
@@ -171,7 +187,7 @@ function extras(){
  const ids=fingerIds();$('fread').innerHTML=ids.map(mini).join('')||`<p class="note">${t('Виразних відмінностей немає: пальці врівноважені.')}</p>`}
 $('fingerBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='sayFingers'){const i=fingerIds();NARR.speak([t('Пальці'),...(i.length?i.flatMap(short):[t('Виразних відмінностей немає: пальці врівноважені.')])],b);return}if(b.dataset.f)fp[b.dataset.f]=b.dataset.z;else if(b.dataset.x)fp[b.dataset.x]=fp[b.dataset.x]==b.dataset.v?null:b.dataset.v;else return;render()},true);
 $('sayFeat').addEventListener('click',()=>NARR.speak(FEAT.flatMap(short),$('sayFeat')));
-const SIGN={star:'z-star',cross:'z-cross',mystic:'n-mystic',square:'z-square',grille:'z-grille',island:'z-island',chain:'z-chain',triangle:'z-triangle',circle:'z-circle',spot:'z-spot'};
+const SIGN={star:'z-star',cross:'z-cross',mystic:'n-mystic',healer:'n-healer',square:'z-square',grille:'z-grille',island:'z-island',chain:'z-chain',triangle:'z-triangle',circle:'z-circle',spot:'z-spot'};
 const mountName=k=>byId('g-'+k).name;
 function marksUI(){
  $('marks').innerHTML=MARKS.map((q,i)=>{const x=byId(SIGN[q.t]),g=byId('g-'+q.mount);return`<details class="mini"><summary>${i+1}. ${x.name}${q.own?'':' ?'} · ${g.name}</summary><p class="dim">${x.look}</p><p>${x.now}</p><p class="ask">${x.ask}</p><p class="dim">${t('Місце')}: ${g.name}. ${g.now}</p><button data-del="${i}">${t('Прибрати знак')}</button> <a href="atlas.html#${SIGN[q.t]}">${t('Відкрити в атласі')}</a></details>`}).join('');

@@ -54,10 +54,10 @@ function creases(gray){ // другі похідні темних складок
    xx[i]=(b[i-1]+b[i+1]-2*b[i])*s*s;yy[i]=(b[i-PW]+b[i+PW]-2*b[i])*s*s;xy[i]=(b[i+PW+1]+b[i-PW-1]-b[i+PW-1]-b[i-PW+1])/4*s*s}
   return{xx,yy,xy}})
 }
-function resp(C,x,y,nx,ny){x|=0;y|=0;if(x<2||y<2||x>PW-3||y>PH-3)return 0;const i=y*PW+x;if(C.used&&C.used[i])return 0;let v=0;
+function resp(C,x,y,nx,ny){x|=0;y|=0;if(x<2||y<2||x>PW-3||y>PH-3)return 0;const i=y*PW+x;if(C.used&&C.used[i])return 0;if(C.maps){let a=Math.atan2(ny,nx);if(a<0)a+=Math.PI;return Math.min(1.2,C.maps[Math.round(a*NO/Math.PI)%NO][i]*C.g)}let v=0;
  for(const c of C)v=Math.max(v,c.xx[i]*nx*nx+c.yy[i]*ny*ny+2*c.xy[i]*nx*ny);return Math.min(1.2,v)}
-const STEP=5,R=18,THR=.17;
-function trace(C,tpl){ // найкращий шлях у коридорі ±R навколо зразка
+const STEP=5,THR=.17;
+function trace(C,tpl,R=18){ // найкращий шлях у коридорі ±R навколо зразка
  const p=resample(spline(tpl),STEP),N=p.length,W=2*R+1,cost=[],bk=[],rs=[];
  const nr=p.map((_,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(N-1,i+1)],d=dist(a,b)||1;return[-(b[1]-a[1])/d,(b[0]-a[0])/d]});
  for(let i=0;i<N;i++){cost.push(new Float32Array(W));bk.push(new Int8Array(W));rs.push(new Float32Array(W));
@@ -275,9 +275,9 @@ function measureKnots(M,f){ // M — детальна маска; f — резу
   const at=(p,q)=>W.slice(Math.round((p-.12)/.02),Math.round((q-.12)/.02)),md=v=>v.slice().sort((x,y)=>x-y)[v.length>>1],j=md(at(.4,.54)),k=(md(at(.2,.32))+md(at(.62,.74)))/2;o.push(j/k)}
  return o.sort((a,b)=>a-b)[1]}
 // ——— Повний аналіз долоні: головні лінії, єдина складка, доля й рідкісні лінії, ознаки
-function analysePalm(gray,gray2,mine,skin){
- const C=creases(gray),o={},one=findSingle(C);
- for(const k of['life','heart','head','fate']){const f=o[k]=findLine(C,k,mine);if(f){f.sure=2;occupy(C,f.path,k=='life'?118:0)}}
+function analysePalm(gray,gray2,mine,skin,blue){ // blue: синій канал — на ньому складки шкіри найконтрастніші
+ const C=creases(gray),o={},D=creaseMap(blue||gray),one=findSingle(D);C.used=D.used=new Uint8Array(PW*PH);
+ for(const k of['life','heart','head','fate']){const f=o[k]=findLine(D,k,mine);if(f){f.sure=2;occupy(C,f.path,k=='life'?118:0)}}
  const F=finer(gray2,C),hh=((o.heart||{}).gain||0)+((o.head||{}).gain||0),feat=features(C,o);
  F.used=C.used;
  if(!o.fate){const f=BASE.fate.map(v=>({...trim(trace(F,v.p)),tpl:v.p})).sort((x,y)=>y.gain-x.gain)[0],full=resample(spline(f.tpl),STEP).length;if(f.gain>1&&f.path.length/full>.45&&chance(F,f.tpl,f.gain)>=.8){o.fate={...f,sure:1,rank:rank('fate',f.path,mine)};occupy(F,f.path)}}
@@ -285,9 +285,35 @@ function analysePalm(gray,gray2,mine,skin){
  if(one.cover>.9&&one.seen>.9&&one.gain>hh*.75)feat.unshift('h-single');
  // острівці, ланцюг, подвійні лінії — на чистій карті складок
  const X=finer(gray2,C.map(c=>c)),marks=[];X.used=null;let dbl=false;
- for(const k of['life','heart','head']){const l=o[k];if(!l)continue;const c=companion(X,l.path);if(c.isl.length>=3)marks.push(mk('chain',c.at(c.isl[1])));else c.isl.forEach(q=>marks.push(mk('island',c.at(q))));
+ for(const k of['life','heart','head']){const l=o[k];if(!l)continue;const c=companion(X,l.path);{const near=q=>{const p=c.at(q);return['life','heart','head','fate'].some(z=>z!=k&&o[z]&&o[z].path.some(w=>dist(w,p)<15))};c.isl=c.isl.filter(q=>!near(q))} /* де сходяться дві лінії — це не острівець */if(c.isl.length>=3)marks.push(mk('chain',c.at(c.isl[1])));else c.isl.forEach(q=>marks.push(mk('island',c.at(q))));
   if(c.dbl){if(k=='head')feat.push('m-dual');else if(k=='life'&&o.mars){}else if(!dbl){feat.push('z-sister');dbl=true}}}
  marks.push(...findMarks(X,o,skin||(()=>true)));
  const q=quadrangle(o);if(q&&q.id)feat.push(q.id);if(o.head&&o.life&&o.mercury)feat.push('q-tri');
  return{lines:o,feat,marks}}
 const mk=(t,p)=>({t,x:p[0],y:p[1],s:.3,mount:mountOf(p[0],p[1])});
+// ——— Спрямована карта складок. Світло вирівнюємо лише за шкірою; складка мусить бути темнішою за ОБИДВА боки (межа тіні темніша лише за один) і тягтися вздовж свого напрямку (зморшки й шум коротші).
+const NO=12;
+function creaseMap(gray,skin,cfg={}){
+ const N=PW*PH,k=new Float32Array(N);for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)k[y*PW+x]=!skin||skin(x,y)?1:0;
+ const kb=blur(k,cfg.a||12),m=blur(gray.map((v,i)=>v*k[i]),cfg.a||12).map((v,i)=>v/(kb[i]+1e-3)),kq=blur(k,20),q=blur(gray.map((v,i)=>k[i]*(v-m[i])**2),20).map((v,i)=>v/(kq[i]+1e-3));
+ const n=gray.map((v,i)=>k[i]?Math.max(-3,Math.min(3,(v-m[i])/(Math.sqrt(q[i])+(cfg.e||2)))):0),B=(cfg.s||[1.3,2.2]).map(s=>[blur(n,s),Math.round(s*2.2)]),ke=blur(k,3),maps=[],L=cfg.L||10;
+ for(let o=0;o<NO;o++){const a=o*Math.PI/NO,nx=Math.cos(a),ny=Math.sin(a),v=new Float32Array(N);
+  for(const[b,d]of B){const X=Math.round(nx*d),Y=Math.round(ny*d),D=Y*PW+X;for(let y=8;y<PH-8;y++)for(let x=8;x<PW-8;x++){const i=y*PW+x;if(ke[i]<.93)continue;const p=b[i+D]-b[i],r=b[i-D]-b[i],e=p<r?p:r,z=e+.25*((p>r?p:r)-e);if(z>v[i])v[i]=z}}
+  for(let i=0;i<N;i++)if(v[i]>1.1)v[i]=1.1;
+  const s=new Float32Array(N);for(let y=8;y<PH-8;y++)for(let x=8;x<PW-8;x++){const i=y*PW+x;let t=0,w=0;for(let j=-L;j<=L;j+=2){const xx=Math.round(x-ny*j),yy=Math.round(y+nx*j);if(xx<0||yy<0||xx>=PW||yy>=PH)continue;t+=v[yy*PW+xx];w++}s[i]=t/w}
+  maps.push(s)}
+ return{maps,g:cfg.g||1.15}}
+const POSE0=[0,0,0,1];
+const posed=(q,p)=>{const c=Math.cos(q[2])*q[3],s=Math.sin(q[2])*q[3],x=p[0]-160,y=p[1]-160;return[160+x*c-y*s+q[0],160+x*s+y*c+q[1]]};
+function poseScore(M,q){ // три головні лінії разом: кожна сама може збрехати, а разом майже ні
+ const one=k=>{let b=0,P=null;for(const v of BASE[k]){const t=trim(trace(M,v.p.map(p=>posed(q,p)),POSER)),g=t.gain/Math.sqrt(t.path.length+8);if(t.path.length>7&&g>b){b=g;P=t.path}}return[b,P]};
+ const[h,H]=one('heart'),[m,D]=one('head'),[l]=one('life');let s=Math.min(h,1)+Math.min(m,1)+Math.min(l,1);
+ if(H&&D){let n=0;for(const p of D)if(H.some(z=>dist(p,z)<6))n++;if(n>D.length*.3)s-=Math.min(h,m,1)*Math.min(1,n/D.length*2)}
+ return s-LAM*((q[0]/22)**2+(q[1]/26)**2+(q[2]/.22)**2+((q[3]-1)/.14)**2)}
+let POSER=10,LAM=.1;
+function findPose(M){let c=[];
+ for(let y=-36;y<=48;y+=12)for(let x=-24;x<=24;x+=12)for(const r of[-.2,0,.2]){const q=[x,y,r,1];c.push([poseScore(M,q),q])}
+ c.sort((a,b)=>b[0]-a[0]);let best=null;
+ for(let[s,q]of c.slice(0,3)){let st=[6,6,.1,.07];for(let k=0;k<3;k++){for(let j=0;j<4;j++)for(const g of[1,-1]){const z=q.slice();z[j]+=g*st[j];const v=poseScore(M,z);if(v>s){s=v;q=z}}st=st.map(v=>v/2)}
+  if(!best||s>best[0])best=[s,q]}
+ return best[1]}
