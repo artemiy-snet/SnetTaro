@@ -1907,5 +1907,8 @@ window.SNET_I18N={lang:"de",s:{
 "kcaprk0": "Sprechweise: ",
 "k17agenf": "Keine Verbindung zu Anthropic. Prüfe das Internet und versuche es noch einmal.",
 "k105gftp": "Der Anthropic-Schlüssel wurde nicht akzeptiert. Prüfe ihn in den KI-Einstellungen.",
-"k16ogj5a": "Claude ist gerade überlastet. Versuche es in einer Minute."
+"k16ogj5a": "Claude ist gerade überlastet. Versuche es in einer Minute.",
+"kr4ukar": "Handscan",
+"k1et3t8": "Genau: Sonnet liest alles, 30–60 Cent",
+"k1h8jrgo": "Günstig: Haiku liest die Quadrate, 15–25 Cent"
 }};

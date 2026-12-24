@@ -1907,5 +1907,8 @@ window.SNET_I18N={lang:"en",s:{
 "kcaprk0": "Manner of speaking: ",
 "k17agenf": "No connection to Anthropic. Check your internet and try again.",
 "k105gftp": "The Anthropic key was not accepted. Check it in the AI settings.",
-"k16ogj5a": "Claude is overloaded right now. Try again in a minute."
+"k16ogj5a": "Claude is overloaded right now. Try again in a minute.",
+"kr4ukar": "Palm scan",
+"k1et3t8": "Exact: Sonnet reads everything, 30–60 cents",
+"k1h8jrgo": "Low cost: Haiku reads the squares, 15–25 cents"
 }};

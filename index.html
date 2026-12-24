@@ -1708,7 +1708,7 @@ function openSources(){
   el('btnSrcBack').addEventListener('click', openAISettings); el('btnSrcClose').addEventListener('click', ()=>overlay.classList.remove('show'));
 }
 function openAISettings(){
-  Promise.all([idbGetSetting('apiKey'), idbGetSetting('model'), idbGetSetting('aiMode')]).then(([key, model, aiMode])=>{
+  Promise.all([idbGetSetting('apiKey'), idbGetSetting('model'), idbGetSetting('aiMode'), idbGetSetting('palmMode')]).then(([key, model, aiMode, palmMode])=>{
     model = model || 'claude-haiku-4-5-20251001';
     aiMode = aiMode || 'default';
     const modeGridHTML = Object.entries(AI_MODES).map(([k,m])=>
@@ -1728,6 +1728,11 @@ function openAISettings(){
       <select id="modelSelect" style="width:100%;border:1px solid #d8cfb5;border-radius:8px;padding:11px;font-family:var(--sans);font-size:13px;color:var(--ink);background:#fbf9f2;box-sizing:border-box;">
         <option value="claude-haiku-4-5-20251001" ${model==='claude-haiku-4-5-20251001'?'selected':''}>${T`Швидко й дешево (Haiku)`}</option>
         <option value="claude-sonnet-5" ${model==='claude-sonnet-5'?'selected':''}>${T`Глибше й якісніше (Sonnet)`}</option>
+      </select>
+      <h4>${T`Скан долоні`}</h4>
+      <select id="palmModeSelect" style="width:100%;border:1px solid #d8cfb5;border-radius:8px;padding:11px;font-family:var(--sans);font-size:13px;color:var(--ink);background:#fbf9f2;box-sizing:border-box;">
+        <option value="exact" ${palmMode!=='cheap'?'selected':''}>${T`Точно: усе читає Sonnet, 30–60 центів`}</option>
+        <option value="cheap" ${palmMode==='cheap'?'selected':''}>${T`Дешево: квадрати читає Haiku, 15–25 центів`}</option>
       </select>
       <h4>${T`Голос тлумачення`}</h4>
       <div class="spread-row" id="modeGrid" style="margin-bottom:6px;">${modeGridHTML}</div>
@@ -1756,6 +1761,7 @@ function openAISettings(){
       const m = el('modelSelect').value;
       if(v) idbSetSetting('apiKey', v);
       idbSetSetting('model', m);
+      idbSetSetting('palmMode', el('palmModeSelect').value);
       idbSetSetting('aiMode', pickedMode);
       overlay.classList.remove('show');
     });
@@ -4533,6 +4539,7 @@ window.PalmLayer={ open:openPalm, close:()=>{ sheet()||closePalm(); }, get shown
 window.PalmAI={
   key:async()=>!!(await idbGetSetting('apiKey')),
   consent:async v=>{ if(v===true) await idbSetSetting('palmAI',true); return (await idbGetSetting('palmAI'))===true; },
+  cheap:async()=>(await idbGetSetting('palmMode'))==='cheap',
   voice:async()=>{ const m=await idbGetSetting('aiMode'); return m && m!=='default' && AI_MODES[m] ? t('Манера мовлення: ')+AI_MODES[m].flavor : ''; },
   settings(done){ let seen=false; const o=new MutationObserver(()=>{ if(overlay.classList.contains('show')) seen=true; else if(seen){ o.disconnect(); setTimeout(()=>layer&&done&&done(),250); } }); o.observe(overlay,{attributes:true,attributeFilter:['class']}); openAISettings(); },
   async diary(text){ if(window.Diary && (await idbGetSetting('diaryAuto'))!==false) return Diary.addPalm(text); },

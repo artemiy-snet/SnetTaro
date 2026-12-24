@@ -3,14 +3,14 @@ if(window.Narr){
 const $=i=>document.getElementById(i),TR=window.PALM_TR||{},N=window.Narr,H=N.host,M=window.PalmMap;
 const t=(k,...v)=>(TR[k]||k).replace(/\{(\d)\}/g,(_,d)=>v[d]),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const KIND={heart:['Лінія серця','#ff6b6b'],head:['Лінія голови','#5db7ff'],life:['Лінія життя','#6fe08a'],fate:['Лінія долі','#e79bff'],sun:['Лінія Сонця','#ffc94d'],mercury:['Лінія Меркурія','#5fe0d0'],mars:['Лінія Марса','#a4f08c'],influence:['Лінія впливу','#b48bff'],girdle:['Пояс Венери','#ff9ecb'],intuition:['Лінія інтуїції','#e8e4ff'],solomon:['Кільце Соломона','#fff08a'],saturn:['Кільце Сатурна','#ffa25e'],lasciva:['Via Lasciva','#7ff0ff'],bracelets:['Браслети','#ffbf94'],bond:["Лінія зв'язку",'#ff9ecb'],travel:['Лінія подорожей','#9fd6ff'],accident:['Спадна лінія від Сатурна','#d9a0a0'],other:['Лінія без назви','#d8cfa8'],children:['Лінії дітей','#ffd0e4'],healer:['Лінії цілителя','#a8ffd8'],sister:['Сестринська лінія','#c3b4ff'],single:['Єдина поперечна складка','#ff8f6b']};
-const HT={earth:'Земля',air:'Повітря',water:'Вода',fire:'Вогонь'},MODEL='claude-sonnet-5-6',S=2.5,Q=3.6,FR=M.FR,W=FR.w*Q,HH=FR.h*Q,TILES=[];
+const HT={earth:'Земля',air:'Повітря',water:'Вода',fire:'Вогонь'},MODEL='claude-sonnet-5-6',FAST='claude-haiku-5-5',S=2.5,Q=3.6,FR=M.FR,W=FR.w*Q,HH=FR.h*Q,TILES=[];
 for(const y of[25,106,187,268])for(const x of[0,90,180])TILES.push([x,y,90,81]);
 document.title=t('Лінії долоні');
 for(const[i,l]of[['galL','Фото з галереї'],['ring','Зняти'],['torch','Ліхтарик'],['again','Новий скан']])$(i).setAttribute('aria-label',t(l));
-$('again').textContent='↻';
+$('again').textContent='↻';$('kept').textContent=t('Прочитати збережену руку');
 let BOOK=null,src=null,pts=null,palmW=0,FIN=null,THUMB=null,KNOT=null,R=null,shot=null,run=0,layer=0,abort=null;
 const byId=id=>{for(const c of BOOK.chapters)for(const x of c.items)if(x.id==id)return x},zn=k=>byId('g-'+k).name;
-const state=s=>{$('scan').dataset.st=s;$('vid').hidden=$('ov').hidden=s!='cam';$('cv').hidden=$('fx').hidden=s=='cam';$('deck').hidden=s!='cam';$('scan').classList.toggle('lit',s!='cam');if(s=='cam')try{fxClear()}catch{}$('again').hidden=s!='done'};
+const state=s=>{$('scan').dataset.st=s;$('vid').hidden=$('ov').hidden=s!='cam';$('cv').hidden=$('fx').hidden=s=='cam';$('deck').hidden=s!='cam';$('kept').hidden=s!='cam'||!kept();$('scan').classList.toggle('lit',s!='cam');if(s=='cam')try{fxClear()}catch{}$('again').hidden=s!='done'};
 const hint=m=>{if($('hint').textContent!=m)$('hint').textContent=m};
 
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -227,7 +227,7 @@ function build(L,G,marks,ai,fl){
  const hits=M.match(lines,signs,(k,p)=>rank(k,p)[0].id,shot.q.soft||shot.q.dark);
  for(const l of lines)l.route=M.route(l.path);
  const type=shot.shape.type;try{localStorage.setItem('palm-hand',JSON.stringify({marks,type,lines:lines.map(l=>({k:l.kind,p:[l.path,...l.branches].map(q=>q.map(v=>v.map(Math.round))),w:l.weak?1:0})),fing:shot.fing}))}catch{}
- return{lines,signs,hits,fit:f,cross:M.crossings(lines),ai,...shot.shape,fingers:hf.ids,finfo:hf.info,fing:shot.fing}}
+ return{lines,signs,hits,marks,fit:f,cross:M.crossings(lines),ai,...shot.shape,fingers:hf.ids,finfo:hf.info,fing:shot.fing}}
 const GAP=['між вказівним і середнім','між середнім і безіменним','між безіменним і мізинцем'];
 const at=q=>{const g=M.gapOf(...q);return place(M.zoneOf(...q),M.cell(...q))+(g==null?'':', '+t(GAP[g]))};
 const place=(z,c)=>t('{0}, клітинка {1}',zn(z.z),c)+(z.near?' '+t('(на межі з ділянкою {0})',zn(z.near)):'');
@@ -235,7 +235,7 @@ const routeText=l=>t('Початок: {0}. Кінець: {1}.',at(l.path[0]),at(
 const lineName=l=>t(KIND[l.kind][0]);
 const FNAME={thumb:'Великий',index:'Вказівний',middle:'Середній',ring:'Безіменний',little:'Мізинець'},TIPS={pointed:'загострений кінчик',conic:'конічний кінчик',round:'округлий кінчик',square:'квадратний кінчик',spatulate:'лопатоподібний кінчик'};
 /* промт для глибокого аналізу: виміри, маршрути, перетини й тексти атласу саме для цих ознак */
-function prompt(r){
+function prompt(r,q){
  const o=[],put=(...a)=>o.push(...a),ent=h=>{const x=byId(h.id);if(!x)return'';return`  • ${x.name}${h.weak?' ('+t('не певно')+')':''}${h.at?' — '+place(M.zoneOf(...h.at),M.cell(...h.at)):''}. ${x.look}\n    ${t('Стара традиція')}: ${x.old||'—'}\n    ${t('Для самоаналізу')}: ${x.now}\n    ${t('Питання')}: ${x.ask}${x.alt?`\n    ${t('Інші трактування')}: ${x.alt.slice(0,4).join(' ')}`:''}`};
  put(t('Ти — досвідчений хіромант і уважний співрозмовник. Прочитай долоню за даними нижче. Лінії знято з фото, їхні координати приведено до карти долоні цієї людини й звірено з атласом.'),'');
  put('# '+t('Форма руки'),t('Тип: {0}. {1}',t(HT[r.type]),byId('e-'+r.type).now));
@@ -249,6 +249,7 @@ function prompt(r){
  const G=r.hits.filter(h=>h.line<0);if(G.length)put('','# '+t('Знаки й простір між лініями'),...G.map(ent));
  const Z=[...new Set(r.lines.flatMap(l=>[l.route.start.z,l.route.end.z,l.route.start.near,l.route.end.near,...l.branches.map(b=>M.zoneOf(...b[b.length-1]).z)]).concat(r.signs.map(s=>M.zoneOf(s.x,s.y).z)).filter(Boolean))];
  put('','# '+t('Ділянки, де лінії починаються й закінчуються'),...Z.map(z=>{const x=byId('g-'+z);return`- ${x.name}: ${x.old} ${x.now}`}));
+ if(q)put('','# '+t('Питання людини'),q.replace(/\s+/g,' '),t('Почни з відповіді на це питання і тримай його в центрі всього читання.'));
  put('','# '+t('Як відповідати'),
   '- '+t('Спершу дивись, у якій ділянці лінія починається і в яку приходить: це головне. Поясни, що це означає саме для цієї лінії. Якщо кінець на межі двох ділянок, дай обидва прочитання.'),
   '- '+t('Зв’яжи лінії між собою: що повторюється, що сперечається, як їх змінюють перетини, гілки й форма руки. Не переказуй довідник по черзі.'),
@@ -266,33 +267,47 @@ function localText(r){const o=[];r.lines.forEach((l,i)=>{const H=r.hits.filter(h
 async function start(my){
  const A=H.PalmAI,key=await A.key();if(my!=run)return;
  if(!key)return ask(t('Для глибокого читання потрібен твій ключ Anthropic. Без нього застосунок сам знайде лише головні лінії, і не завжди точно.'),[[t('Додати ключ'),()=>{A.settings(()=>{if(my==run)start(my)})},1],[t('Без ШІ'),()=>local(my)]]);
- if(!await A.consent())return my==run&&ask(t('Щоб прочитати лінії, знімок руки й результат звірки підуть до Anthropic (Claude) з твого ключа. Кімнату навколо руки зафарбовано. Фото застосунок не зберігає. Кожен квадрат сітки читається окремо, тому одне читання коштує орієнтовно 30–60 центів із твого рахунку.'),[[t('Надіслати'),async()=>{await A.consent(true);if(my==run)see(my)},1],[t('Без ШІ'),()=>local(my)]]);
+ if(!await A.consent())return my==run&&ask(t('Щоб прочитати лінії, знімок руки й результат звірки підуть до Anthropic (Claude) з твого ключа. Кімнату навколо руки зафарбовано. Фото застосунок не зберігає. Кожен квадрат сітки читається окремо, тому одне читання коштує орієнтовно від 15 до 60 центів із твого рахунку, залежно від режиму в налаштуваннях ШІ.'),[[t('Надіслати'),async()=>{await A.consent(true);if(my==run)see(my)},1],[t('Без ШІ'),()=>local(my)]]);
  if(my==run)see(my)}
-const PRICE=[2,10]; // Sonnet 5.6, доларів за мільйон токенів: запит і відповідь
-const call=async(body,my)=>{const r=await H.PalmAI.call({model:MODEL,...body},abort.signal);if(my!=run)throw{stale:1};const u=r.usage||{};shot.cost=(shot.cost||0)+((u.input_tokens||0)*PRICE[0]+(u.output_tokens||0)*PRICE[1])/1e6;return r};
+const PRICE={[MODEL]:[2,10],[FAST]:[.1,.5]}; // доларів за мільйон токенів: запит і відповідь
+const call=async(body,my)=>{const q={model:MODEL,...body},r=await H.PalmAI.call(q,abort.signal);if(my!=run)throw{stale:1};const u=r.usage||{},c=PRICE[q.model];shot.cost=(shot.cost||0)+((u.input_tokens||0)*c[0]+(u.output_tokens||0)*c[1])/1e6;return r};
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),undone=()=>({message:t('Claude не завершив розбір знімка. Спробуй ще раз.')});
-async function json(content,schema,effort,max,my){for(let n=0;;n++){try{const r=await call({max_tokens:max,output_config:{effort,format:{type:'json_schema',schema}},messages:[{role:'user',content}]},my);if(r.stop_reason!='end_turn')throw{...undone(),again:1};try{return JSON.parse(textOf(r))}catch{throw{...undone(),again:1}}}
-  catch(e){if(e.stale||my!=run)throw{stale:1};if(n>=2||!(e.again||e.status==429||e.status>=500))throw e;await wait([3000,9000][n]*(1+Math.random()*.4))}}}
+async function json(content,schema,effort,max,my,model=MODEL){for(let n=0;;n++){try{const r=await call({model,max_tokens:max,output_config:{effort,format:{type:'json_schema',schema}},messages:[{role:'user',content}]},my);if(r.stop_reason!='end_turn')throw{...undone(),again:1};try{return JSON.parse(textOf(r))}catch{throw{...undone(),again:1}}}
+  catch(e){if(e.stale||my!=run)throw{stale:1};if(model!=MODEL&&(e.status==400||e.status==404||e.status==403||n>=1&&e.again)){model=MODEL;n=-1;shot.swap=1;continue}if(n>=2||!(e.again||e.status==429||e.status>=500))throw e;await wait([3000,9000][n]*(1+Math.random()*.4))}}}
 function oops(e,again,my){if(e&&e.stale||my!=run)return;ask(e&&e.message||t('Не вдалося отримати відповідь.'),[[t('Спробувати ще'),again,1],...(R?[[t('Показати без аналізу'),()=>finish(localText(R),my)]]:[[t('Без ШІ'),()=>local(my)]])])}
+/* квадрат без складок: читати там нічого, запит не шлемо */
+function crease(T){const m=shot.crease.maps;let n=0,a=0;for(let y=T[1]+2;y<T[1]+T[3]-2;y+=2)for(let x=T[0]+2;x<T[0]+T[2]-2;x+=2){if(x<8||y<8||x>PW-9||y>PH-9||!solid(x,y))continue;n++;let v=0;for(const q of m)v=Math.max(v,q[y*PW+x]);if(v>.2)a++}return n?a/n:0}
+const bare=T=>crease(T)<BARE;const BARE=.01;
 async function see(my){state('work');abort=new AbortController();
  const cover=T=>{let n=0,a=0;for(let i=0;i<6;i++)for(let j=0;j<6;j++){n++;if(solid(T[0]+(i+.5)*T[2]/6,T[1]+(j+.5)*T[3]/6))a++}return a/n};
- shot.tiles=shot.tiles||TILES.filter(T=>cover(T)>.25).map((T,i)=>({T,n:i+1,segs:null}));const jobs=shot.tiles.filter(q=>!q.segs),all=shot.tiles.length+1;if(!shot.fl)jobs.push({fing:1});
+ shot.tiles=shot.tiles||TILES.filter(T=>cover(T)>.25).map((T,i)=>({T,n:i+1,segs:null}));const fast=await H.PalmAI.cheap()?FAST:MODEL;if(my!=run)return;shot.cheap=fast==FAST;for(const q of shot.tiles)if(!q.segs&&bare(q.T)){q.segs=[];q.signs=[];q.skip=1}const jobs=shot.tiles.filter(q=>!q.segs),all=shot.tiles.length+1;if(!shot.fl)jobs.push({fing:1});
  const say=()=>hint(t('Читаю квадрат за квадратом: {0} із {1}',shot.tiles.filter(q=>q.segs).length+(shot.fl?1:0),all));say();fxWork();
  let hard=null;const one1=async q=>{q.on=1;try{
-   if(q.fing){const j=await json([part(FR.x,FR.y,FR.w,400,1,100,{lines:true}),{type:'text',text:P_FING}].map((v,i)=>i?v:jpg(v)),S_FING,'low',8000,my);shot.fl=j.fingers||[]}
-   else{const[x,y,w,h]=q.T,m=13,k=2.6,b=[x,y,x+w,y+h].map((v,i)=>Math.round((v-(i%2?FR.y:FR.x))*Q)),j=await json([jpg(part(x-m,y-m,w+2*m,h+2*m,k,50,{relief:70})),{type:'text',text:P_TILE(q.n,b)}],S_TILE,'low',12000,my);
+   if(q.fing){const j=await json([part(FR.x,FR.y,FR.w,400,fast==FAST?.75:1,100,{lines:true}),{type:'text',text:P_FING}].map((v,i)=>i?v:jpg(v)),S_FING,'low',8000,my,fast);shot.fl=j.fingers||[]}
+   else{const[x,y,w,h]=q.T,m=13,k=2.6,b=[x,y,x+w,y+h].map((v,i)=>Math.round((v-(i%2?FR.y:FR.x))*Q)),j=await json([jpg(part(x-m,y-m,w+2*m,h+2*m,k,50,{relief:70})),{type:'text',text:P_TILE(q.n,b)}],S_TILE,'low',12000,my,fast);
     q.segs=(j.creases||[]).map(c=>({...c,px:cvP(c.points)})).filter(c=>c.px.length>1);q.signs=j.signs||[]}
   }catch(e){if(e.stale)throw e;if([400,401,403,404].includes(e.status)||e.net)hard=hard||e;q.err=e}finally{q.on=0;if(my==run)say()}};
  try{const line=jobs.slice(),work=async()=>{while(line.length&&!hard&&my==run)await one1(line.shift())};await Promise.all([work(),work(),work(),work()]);if(my!=run)return;
-  if(hard)throw hard;const done=shot.tiles.filter(q=>q.segs);if(done.length<shot.tiles.length*.7)throw(shot.tiles.find(q=>q.err)||{}).err||undone();
+  if(hard)throw hard;const done=shot.tiles.filter(q=>q.segs&&!q.skip);if(shot.tiles.filter(q=>q.segs).length<shot.tiles.length*.7)throw(shot.tiles.find(q=>q.err)||{}).err||undone();
   if(!done.some(q=>q.segs.length))return ask(t('Claude не бачить на цьому знімку ліній. Спробуй інше світло.'),[[t('Перезняти'),openCam,1]]);
   hint(t('Збираю шматки в цілі лінії'));const txt=done.map(q=>`Square ${q.n}:\n`+q.segs.map(c=>`${c.strength}${c.note&&c.note!='plain'?' '+c.note:''} ${JSON.stringify(c.points)}`).join('\n')+(q.signs.length?'\nsigns: '+q.signs.map(g=>`${g.certainty} ${g.type} ${JSON.stringify(g.at)}`).join('; '):'')).join('\n\n');
   const j=await json([jpg(part(FR.x,FR.y,FR.w,FR.h,1,100,{lines:true})),jpg(part(-8,18,292,342,1.2,100,{relief:90})),{type:'text',text:P_JOIN(txt)}],S_JOIN,'medium',32000,my);
   if(!j.usable||!(j.lines||[]).length)return ask(t('Claude не бачить на цьому знімку ліній. Спробуй інше світло.'),[[t('Перезняти'),openCam,1]]);
-  R=parse(j);if(!R.lines.length)throw undone();R.prompt=prompt(R);await reveal(my);if(my==run)think(my)}catch(e){oops(e,()=>see(my),my)}}
-async function think(my){state('work');abort=abort&&!abort.signal.aborted?abort:new AbortController();hint(t('Claude читає маршрути ліній'));
+  R=parse(j);if(!R.lines.length)throw undone();keep();R.prompt=prompt(R);await reveal(my);if(my==run)think(my)}catch(e){oops(e,()=>see(my),my)}}
+/* збережена рука: лише координати й виміри, без фото */
+const KEEP='palm-last',r1=p=>p.map(q=>q.map(v=>Math.round(v*10)/10));
+function keep(){try{localStorage.setItem(KEEP,JSON.stringify({v:1,when:Date.now(),marks:R.marks,type:R.type,fingers:R.fingers,finfo:R.finfo,fing:R.fing,cross:R.cross,hits:R.hits,signs:R.signs,lines:R.lines.map(l=>({kind:l.kind,weak:l.weak,chained:l.chained,route:l.route,px:r1(l.px),bpx:l.bpx.map(r1),path:r1(l.path),branches:l.branches.map(r1),gaps:l.gaps.map(r1),islands:r1(l.islands)}))}))}catch{}}
+const kept=()=>{try{const k=JSON.parse(localStorage.getItem(KEEP));return k&&k.v==1&&k.lines.length&&k.fing?k:null}catch{return null}};
+function recall(){const k=kept();if(!k)return;stopCam();run++;abort&&abort.abort();const my=run,f=M.fit(k.marks||{}),b=mk(FR.w*S,FR.h*S),x=b.getContext('2d'),fill=p=>{x.beginPath();p.forEach(q=>x.lineTo(...P0(q)));x.closePath();x.fill()};
+ x.fillStyle='#b98a78';fill(M.OUT.map(q=>f.to(...q)));for(const n in k.fing)fill(M.fingerOutline(k.fing[n]));shot={base:b,night:night(b),marks:k.marks||{},fing:k.fing,tiles:[],fl:[]};
+ R={...k,fit:f,ai:true};layer=0;$('cv').width=FR.w*S;$('cv').height=FR.h*S;state('done');$('out').hidden=true;paint();
+ const d=new Date(k.when).toLocaleDateString(N.LANG,{day:'numeric',month:'long'});hint(t('Збережена рука, {0}',d));
+ $('ask').hidden=false;$('ask').innerHTML=`<label for="qq">${t('Про що спитати руку? Можна лишити порожнім.')}</label><textarea id="qq" rows="2" maxlength="300"></textarea><p class="dim">${t('Лінії вже прочитано, тож це один запит: кілька центів.')}</p><div><button class="main">${t('Прочитати')}</button></div>`;
+ $('ask').onclick=async e=>{if(!e.target.closest('.main'))return;const q=$('qq').value.trim();$('ask').hidden=true;R.prompt=prompt(R,q);const A=H.PalmAI;if(!await A.key())return A.settings(()=>my==run&&recall());if(!await A.consent())return ask(t('Координати ліній і тексти атласу підуть до Anthropic (Claude) з твого ключа. Фото не надсилається.'),[[t('Надіслати'),()=>my==run&&think(my),1]]);if(my==run)think(my)}}
+$('kept').onclick=recall;
+async function think(my){state('work');abort=abort&&!abort.signal.aborted?abort:new AbortController();hint(t('Claude читає маршрути ліній'));if(!shot.tiles.length)fxFlow();
  try{const v=await H.PalmAI.voice(),r=await call({max_tokens:12000,messages:[{role:'user',content:R.prompt+(v?'\n\n'+v:'')}]},my),x=textOf(r);if(!x||r.stop_reason=='refusal')throw{message:t('Не вдалося отримати відповідь.')};
-  R.done=true;finish(x+(r.stop_reason=='max_tokens'?'…':''),my,true)}catch(e){oops(e,()=>think(my),my)}}
+  finish(x+(r.stop_reason=='max_tokens'?'…':''),my,true)}catch(e){oops(e,()=>think(my),my)}}
 function local(my){state('work');hint(t('Аналізую лінії…'));setTimeout(()=>{if(my!=run)return;const m=shot.m,g=(s,ch)=>{const d=draw(mk(PW*s,PH*s),m,s).getImageData(0,0,PW*s,PH*s).data,o=new Float32Array(PW*PH*s*s);for(let i=0;i<o.length;i++)o[i]=ch?d[i*4+2]:d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;return o};
   const A=analysePalm(g(1),g(2),[],null,g(1,1)).lines,L=['heart','head','life','fate'].filter(k=>A[k]).map(k=>({kind:k,px:A[k].path,bpx:[],gpx:[],ipx:[],chained:false,weak:A[k].sure==1||A[k].strength<.33}));
   if(!L.length)return ask(t('Ліній не видно. Спробуй бокове світло.'),[[t('Перезняти'),openCam,1]]);
@@ -336,7 +351,7 @@ const r_f=()=>R.fingers.map(byId).filter(Boolean).map(x=>`<li style="--c:#c9b8ff
 const plain=s=>s.replace(/^#+\s*(.+)$/gm,(_,a)=>/[.!?…:]$/.test(a)?a:a+'.').replace(/\*\*/g,'').replace(/^[-*•]\s+/gm,'');
 function finish(text,my,ai){if(my!=run)return;state('done');layer=0;paint();hint(t('торкнись фото, щоб змінити вигляд'));
  const rows=R.lines.map((l,i)=>{const h=R.hits.filter(q=>q.line==i);return`<li style="--c:${KIND[l.kind][1]}"><b>${esc(lineName(l))}${l.weak?' ?':''}</b><span>${esc(routeText(l))}</span>${h.map(q=>`<a href="atlas.html#${q.id}">${esc(byId(q.id).name)}${q.weak?' ?':''}</a>`).join('')}</li>`}).join('')+r_f()+R.hits.filter(q=>q.line<0).map(q=>`<li style="--c:#fff0b8"><b><a href="atlas.html#${q.id}">${esc(byId(q.id).name)}${q.weak?' ?':''}</a></b>${q.at?`<span>${esc(place(M.zoneOf(...q.at),M.cell(...q.at)))}</span>`:''}</li>`).join('');
- $('out').innerHTML=`<article class="lamp"><button id="say" class="ico" aria-label="${t('Озвучити')}">🔊</button>${html(text)}${ai?`<button id="flag">${t('⚑ Поскаржитися')}</button>`:''}</article><details><summary>${t('Звірено з атласом')} · ${R.hits.length}</summary><ul class="hits">${rows}</ul></details><details><summary>${t('Промт для глибокого аналізу')}</summary>${shot.cost?`<p class="dim">${t('Це читання коштувало приблизно {0} $.',shot.cost.toFixed(2))}</p>`:''}<button id="copy">${t('Скопіювати')}</button><pre>${esc(R.prompt)}</pre></details>`;
+ $('out').innerHTML=`<article class="lamp"><button id="say" class="ico" aria-label="${t('Озвучити')}">🔊</button>${html(text)}${ai?`<button id="flag">${t('⚑ Поскаржитися')}</button>`:''}</article><details><summary>${t('Звірено з атласом')} · ${R.hits.length}</summary><ul class="hits">${rows}</ul></details><details><summary>${t('Промт для глибокого аналізу')}</summary>${shot.cost?`<p class="dim">${t('Це читання коштувало приблизно {0} $.',shot.cost.toFixed(shot.cost<.1?3:2))}${shot.tiles.length?' '+t(shot.swap?'Haiku не впорався з частиною квадратів, їх прочитав Sonnet.':shot.cheap?'Режим: дешево.':'Режим: точно.'):''}</p>`:''}<button id="copy">${t('Скопіювати')}</button><pre>${esc(R.prompt)}</pre></details>`;
  $('out').hidden=false;$('out').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='flag')H.PalmAI.report(text);if(b.id=='copy'){try{await navigator.clipboard.writeText(R.prompt);b.textContent=t('Скопійовано')}catch{b.textContent=t('Браузер не дозволив копіювання.')}}};
  $('say').addEventListener('click',()=>N.speak([plain(text)],$('say')));
  H.PalmAI.diary(plain(text));if(ai)N.speak([plain(text)],$('say'))}
