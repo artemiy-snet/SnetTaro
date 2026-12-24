@@ -32,7 +32,8 @@
 "myhand": "My hand",
 "anyhand": "Model",
 "hand": "Hand shape",
-"zhint": "Where a line starts and where it ends changes its meaning. Tap a zone to see its lines."
+"zhint": "Where a line starts and where it ends changes its meaning. Tap a zone to see its lines.",
+"phal": "Phalanges: the world of ideas, of work, of the body"
 },
 "chapters": [
 {
@@ -484,6 +485,16 @@
 "alt": [
 "Cheiro: if it joins the heart line, a happy and prosperous marriage by a whim of fate."
 ]
+},
+{
+"id": "f-jupiter",
+"src": "CM",
+"shape": "L 208,300 184,250 165,180 156,130 144,85 118,46",
+"name": "To Jupiter",
+"look": "The fate line leaves the middle finger aside and arrives under the index finger.",
+"old": "Cheiro: a rare mark. The path leads to influence and recognition, and the person rises above their circle.",
+"now": "Your road is to lead, teach and answer for others. Shadow: measuring yourself by rank alone.",
+"ask": "Where am I leading people, and do they want to go there?"
 },
 {
 "id": "f-middle",
@@ -1629,6 +1640,86 @@
 "alt": [
 "Cheiro: the “murderer’s thumb”: blind rage and jealousy, marriage to such a person is dangerous. In fact it is an ordinary inherited thumb shape."
 ]
+},
+{
+"id": "p-tip-pointed",
+"src": "C",
+"shape": "F pointed",
+"name": "Pointed tips",
+"look": "The fingers narrow and end in a point.",
+"old": "Cheiro: the psychic type, the most delicate. Idealists who find the rough world hard.",
+"now": "You catch the mood before the words. Shadow: the work stays a dream.",
+"ask": "Which single step would make my idea real?"
+},
+{
+"id": "p-tip-conic",
+"src": "C",
+"shape": "F conic",
+"name": "Conic tips",
+"look": "The tips are smoothly rounded and slightly narrowed.",
+"old": "Cheiro: the artistic type. Lives by inspiration, impulse and impressions.",
+"now": "Beauty and people switch you on. Shadow: you quit when the spark fades.",
+"ask": "What do I love enough to finish without inspiration?"
+},
+{
+"id": "p-tip-square",
+"src": "C",
+"shape": "F square",
+"name": "Square tips",
+"look": "The tips are almost straight, the width holds to the very end.",
+"old": "Cheiro: order, method, respect for rules and accuracy in affairs.",
+"now": "You give shape to chaos. Shadow: the rule matters more than the person.",
+"ask": "Where does order help me, and where is it in the way?"
+},
+{
+"id": "p-tip-spatulate",
+"src": "C",
+"shape": "F spatulate",
+"name": "Spatulate tips",
+"look": "The finger widens towards the tip like a spatula.",
+"old": "Cheiro: energy, movement, invention. Engineers, travellers, pioneers.",
+"now": "You think with your hands and through action. Shadow: you cannot stop.",
+"ask": "What do I do only because I cannot sit still?"
+},
+{
+"id": "p-phal-top",
+"src": "M",
+"shape": "F top",
+"name": "Long upper phalanges",
+"look": "The top third of the fingers is longer than the others.",
+"old": "Tradition sees the world of mind and spirit here: ideas, faith, learning.",
+"now": "You need meaning first and a plan second. Shadow: living in your head.",
+"ask": "Which thought have I still not tested in action?"
+},
+{
+"id": "p-phal-mid",
+"src": "M",
+"shape": "F mid",
+"name": "Long middle phalanges",
+"look": "The middle third of the fingers is longer than the others.",
+"old": "Tradition sees the world of work here: craft, organisation, good management.",
+"now": "You ask “how is it done” and do it. Shadow: the useful crowds out the important.",
+"ask": "What do I do well but no longer with joy?"
+},
+{
+"id": "p-phal-base",
+"src": "CM",
+"shape": "F base",
+"name": "Long lower phalanges",
+"look": "The lower third of the fingers is longer or fuller than the others.",
+"old": "Tradition sees the world of body and things here. Cheiro: full finger bases mean love of comfort.",
+"now": "You trust what you can hold. Shadow: comfort instead of change.",
+"ask": "Which comfort has become too tight for me?"
+},
+{
+"id": "p-little-low",
+"src": "M",
+"shape": "F low",
+"name": "Low-set little finger",
+"look": "The base of the little finger sits clearly lower than the others.",
+"old": "Modern tradition: confidence does not come at once, it is built from experience.",
+"now": "You judge yourself more strictly than others. Shadow: keeping silent about your merits.",
+"ask": "What can I already do but still do not say aloud?"
 }
 ]
 },

@@ -2,10 +2,10 @@
 <html lang="uk"><head><meta charset="utf-8"><title>Атлас ліній долоні</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="app.css"><script src="narr.js"></script></head><body>
+<link rel="stylesheet" href="app.css"><script src="narr.js"></script></head><body class="sky">
 <main>
 <h1 id="h1"></h1><p class="sub" id="sub"></p><div class="divider"></div>
-<div class="box"><svg id="hand" viewBox="-46 -70 372 442"></svg><div id="types" class="chips" role="group"></div><div id="zone"></div></div>
+<div class="box"><svg id="hand" viewBox="-112 -236 424 612"></svg><div id="types" class="chips" role="group"></div><div id="zone"></div></div>
 <div id="bar"><nav id="nav" class="chips"></nav></div>
 <input id="q" type="search" autocomplete="off"><div id="out"></div>
 </main>
@@ -13,7 +13,7 @@
 <script>
 if(window.Narr){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const {COL,HAND,MAIN,curve,draw}=PalmShapes;
+const {COL,MAIN,curve,draw}=PalmShapes;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const M=window.PalmMap,ZC={jupiter:'#7fa8ff',saturn:'#b9a3d9',sun:'#ffc94d',mercury:'#5fe0d0',marslow:'#ff8a6b',marsup:'#ff6b8f',plain:'#e8b48a',venus:'#6fe08a',moon:'#9fd6ff',neptune:'#8f8cff'};
 const N=window.Narr,SAY={uk:['🔊 Озвучити','🔊 Озвучити розділ'],en:['🔊 Read aloud','🔊 Read the chapter aloud'],de:['🔊 Vorlesen','🔊 Kapitel vorlesen']};
@@ -42,23 +42,26 @@ function chrome(){const u=B.ui,name=id=>B.chapters.find(c=>c.id==id).name;
 /* Карта руки: ділянки, анатомічна сітка й усі лінії. Форму беремо зі зразка, типу руки або з останнього скану */
 let sel=null,own=store.get('palm-hand',null),ht=own&&own.marks?'my':'';
 function hand(){const u=B.ui,sh=M.shape(ht=='my'?own.type:ht),F=ht=='my'?M.fit(own.marks||{}).to:(x,y)=>[x,y],T=(x,y)=>sh(...F(x,y)),pt=q=>T(...q).map(v=>v.toFixed(1)).join(' '),poly=(p,z)=>'M'+M.walk(p,8).map(pt).join('L')+(z?'Z':'');
- const g=document.createElementNS('http://www.w3.org/2000/svg','path');g.setAttribute('d',HAND);const n=g.getTotalLength(),out=[];for(let i=0;i<n;i+=6){const q=g.getPointAtLength(i);out.push(pt([q.x,q.y]))}
+ const fing=ht=='my'&&own.fing?own.fing:M.FG,tf=ht=='my'?(x,y)=>[x,y]:sh,fp=p=>p.map(q=>tf(...q).map(v=>v.toFixed(1)).join(' ')).join('L'),outs=['M'+M.OUT.map(pt).join('L')+'Z',...Object.values(fing).map(f=>'M'+fp(M.fingerOutline(f))+'Z')];
  const sp=s=>{const c=document.createElementNS('http://www.w3.org/2000/svg','path');c.setAttribute('d',curve(s));const n=c.getTotalLength(),o=[];for(let i=0;i<=20;i++){const q=c.getPointAtLength(n*i/20);o.push(pt([q.x,q.y]))}return'M'+o.join('L')};
- let h=`<defs><linearGradient id="hg" x2="0" y2="1"><stop stop-color="#3a2f5c"/><stop offset="1" stop-color="#221a38"/></linearGradient><clipPath id="hc"><path d="M${out.join('L')}Z"/></clipPath></defs><path d="M${out.join('L')}Z" fill="url(#hg)" stroke="#c9a24b" stroke-width="2"/><g clip-path="url(#hc)">`;
+ let h=`<defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#4a3c78"/><stop offset="1" stop-color="#241b3e"/></linearGradient><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="hc"><path d="${outs[0]}"/></clipPath></defs><g fill="none" stroke="#c9a24b" opacity=".32"><circle cx="100" cy="70" r="205" stroke-width=".7"/><circle cx="100" cy="70" r="198" stroke-dasharray="1 7" stroke-width="3"/><circle cx="100" cy="70" r="150" stroke-width=".5"/></g><g filter="url(#gl)" fill="#e2b866" opacity=".4">${outs.map(d=>`<path d="${d}"/>`).join('')}</g><g fill="#e2b866" stroke="#e2b866" stroke-width="3.4" stroke-linejoin="round">${outs.map(d=>`<path d="${d}"/>`).join('')}</g><g fill="#33284f">${outs.map(d=>`<path d="${d}"/>`).join('')}</g>`;
+ const PH=['p-phal-base','p-phal-mid','p-phal-top'],PC=['#c98b5e','#8f9ed8','#d9b8ff'];for(const n in fing){const F=M.finger(fing[n]);for(let i=n=='thumb'?1:0;i<3;i++){const p=[];for(let v=i;v<=i+1.001;v+=.05)p.push(F(-1,v));for(let v=i+1;v>=i-.001;v-=.05)p.push(F(1,v));h+=`<path data-go="${PH[i]}" d="M${fp(p)}Z" fill="${PC[i]}" fill-opacity=".2" stroke="${PC[i]}" stroke-opacity=".75" stroke-width=".9" style="cursor:pointer"><title>${esc((all_(PH[i])||{}).name||'')}</title></path>`}
+  h+=`<g stroke="#f0d696" fill="none" pointer-events="none" opacity=".28" stroke-width=".7"><path d="M${fp(Array.from({length:25},(_,k)=>F(0,k*.12)))}"/>${[.33,.67,1.33,1.67,2.33,2.67].map(v=>`<path d="M${fp([F(-1,v),F(0,v),F(1,v)])}"/>`).join('')}</g>`}
+ h+='<g clip-path="url(#hc)">';
  for(const k in M.Z)h+=`<path class="z" d="${poly([...M.Z[k],M.Z[k][0]],1)}" fill="${ZC[k]}" fill-opacity="${sel==k?.5:.2}" stroke="${ZC[k]}" stroke-width="${sel==k?2.2:.9}"/>`;
- h+='</g><g stroke="#f0d696" fill="none" pointer-events="none">';for(let i=0;i<=10;i++)h+=`<path d="${poly([[i*30,0],[i*30,360]])}" stroke-width=".7" opacity=".3"/>`;for(let j=0;j<=12;j++)h+=`<path d="${poly([[0,j*30],[300,j*30]])}" stroke-width=".7" opacity=".3"/>`;h+='</g>';
+ h+='</g><g stroke="#f0d696" fill="none" pointer-events="none">';h+='<g clip-path="url(#hc)">';for(let i=0;i<=10;i++)h+=`<path d="${poly([[i*30,0],[i*30,360]])}" stroke-width=".7" opacity=".3"/>`;for(let j=0;j<=12;j++)h+=`<path d="${poly([[0,j*30],[300,j*30]])}" stroke-width=".7" opacity=".3"/>`;h+='</g></g>';
  const all=[...B.chapters.find(c=>c.id=='minor').items.filter(x=>/^L /.test(x.shape)).map(x=>[x.id,x.shape,COL.minor,1.8,x.name]),['r-influence','L 206,290 184,250 158,205',COL.minor,1.8,B.chapters.find(c=>c.id=='bond').items.find(x=>x.id=='r-influence').name],...MAIN.map(m=>[m[0],'L '+m[1],COL[m[0]],3.6,B.chapters.find(c=>c.id==m[0]).name])];
  /* «Моя рука»: замість зразків — лінії останнього скану */
  const KC={bond:'bond',influence:'minor',travel:'minor',children:'bond',healer:'minor',sister:'signs',single:'heart'},GO={influence:'r-influence',mars:'n-mars',girdle:'n-girdle',intuition:'n-intuition',solomon:'n-solomon',saturn:'n-saturn',lasciva:'n-lasciva',bracelets:'n-bracelets',travel:'n-travel',accident:'n-accident',children:'r-children',healer:'n-healer',sister:'z-sister',single:'h-single'};
  const mineL=ht=='my'&&Array.isArray(own.lines)&&own.lines.length?own.lines:null;
  if(mineL)for(const l of mineL){const c=COL[l.k]||COL[KC[l.k]]||COL.minor,id=GO[l.k]||l.k,nm=(all_(id)||B.chapters.find(c=>c.id==id)||{}).name||'',w=['heart','head','life','fate','single'].includes(l.k)?3.6:2.4;h+=`<g tabindex="0" role="button" data-go="${esc(id)}" aria-label="${esc(nm)}">`+l.p.map((p,i)=>{const d='M'+p.map(pt).join('L');return`<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#120f1c" stroke-opacity=".7" stroke-width="${w+2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${i?w*.7:w}" stroke-linecap="round"${l.w?' stroke-dasharray="5 5"':''}/>`}).join('')+'</g>'}
  else for(const[id,s,c,w,nm]of all)h+=`<g tabindex="0" role="button" data-go="${id}" aria-label="${esc(nm)}">`+s.split(';').filter(q=>q[0]=='L').map(q=>{const d=sp(q.slice(2));return`<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#120f1c" stroke-opacity=".7" stroke-width="${w+2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}).join('')+'</g>';
- h+='<g class="zn">';for(const k in M.Z){const q=T(...M.zoneCenter(k)),w=zname(k).split(/,| (?:або|or|oder) /)[0].split(' ');h+=`<g tabindex="0" role="button" data-z="${k}" aria-label="${esc(zname(k))}" aria-pressed="${sel==k}"><circle cx="${q[0]}" cy="${q[1]}" r="17" fill="transparent"/>${w.map((s,i)=>`<text x="${q[0].toFixed(1)}" y="${(q[1]+4+(i-(w.length-1)/2)*11).toFixed(1)}">${esc(s)}</text>`).join('')}</g>`}
+ h+='<g class="zn">';for(const k in M.Z){const q=T(...M.zoneCenter(k)),w=zname(k).split(/,| (?:або|or|oder) /)[0].split(' ');h+=`<g tabindex="0" role="button" data-z="${k}" aria-label="${esc(zname(k))}" aria-pressed="${sel==k}"><circle cx="${q[0]}" cy="${q[1]}" r="17" fill="transparent"/>${w.map((s,i)=>`<text x="${q[0].toFixed(1)}" y="${(q[1]+4+(i-(w.length-1)/2)*13).toFixed(1)}">${esc(s)}</text>`).join('')}</g>`}
  h+='</g><g class="gl">';for(let i=0;i<10;i++){const q=T(i*30+15,360);h+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+9).toFixed(1)}">${M.COLS[i]}</text>`}for(let j=0;j<12;j++){const q=T(300,j*30+15);h+=`<text x="${(q[0]+9).toFixed(1)}" y="${(q[1]+3).toFixed(1)}">${j+1}</text>`}
  $('hand').innerHTML=h+'</g>';
  const ty=k=>B.chapters.find(c=>c.id=='shape').items.find(x=>x.id=='e-'+k).name;
  $('types').setAttribute('aria-label',u.hand);$('types').innerHTML=[...(own&&own.marks?[['my',u.myhand]]:[]),['',u.anyhand],...['earth','air','water','fire'].map(k=>[k,ty(k)])].map(q=>`<button class="chip" data-t="${q[0]}" aria-pressed="${ht==q[0]}">${esc(q[1])}</button>`).join('');
- const Zn=$('zone');if(!sel){Zn.innerHTML=`<p class="note">${esc(u.zhint)}</p>`;return}
+ const Zn=$('zone');if(!sel){Zn.innerHTML=`<p class="note">${esc(u.zhint)}<br>${esc(u.phal)}</p>`;return}
  const x=all_('g-'+sel),L=B.chapters.flatMap(c=>c.items.map(i=>({i,c,p:pathOf(i,c.id)}))).filter(q=>q.p).map(q=>({...q,r:M.route(q.p)})),li=(h,f)=>{const a=L.filter(f);return a.length?`<h4>${esc(h)}</h4><p class="lk">${a.map(q=>`<a href="#${q.i.id}">${esc(q.c.name+': '+(lang=='de'?q.i.name:q.i.name[0].toLowerCase()+q.i.name.slice(1)))}</a>`).join('')}</p>`:''};
  Zn.innerHTML=`<h3 style="color:${ZC[sel]}">${esc(x.name)}</h3><p class="dim">${esc(x.look)}</p><p>${esc(x.now)}</p>${li(u.zstart,q=>q.r.start.z==sel)}${li(u.zend,q=>q.r.end.z==sel&&q.r.start.z!=sel)}${li(u.zpass,q=>q.r.zones.slice(1,-1).includes(sel))}<p class="lk"><a href="#g-${sel}">${esc(u.old)}</a></p>`}
 const all_=id=>all().find(x=>x.id==id);

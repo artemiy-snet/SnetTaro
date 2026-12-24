@@ -39,6 +39,20 @@ function tps(src,dst,lam=60){const n=src.length,N=n+3,U=r=>r<1e-6?0:r*r*Math.log
 /* marks — знайдені на цій руці точки. Чого немає або що стоїть неправдоподібно, лишається на місці атласу */
 function fit(marks={}){const s=[],d=[],used=[];for(const k in LM){const m=marks[k],ok=m&&isFinite(m[0])&&isFinite(m[1])&&D(m,LM[k])<48;s.push(LM[k]);d.push(ok?m:LM[k]);if(ok)used.push(k)}
  return{to:tps(s,d),from:tps(d,s),used}}
+/* знаки планет, поле 24×24 */
+const MARS='M10 8.6a5.6 5.6 0 1 0 .01 0M14 10.4L20.4 4M15 4h5.4v5.4',GLYPH={jupiter:'M5.5 8.5C5.5 3.6 12.8 3.4 12.8 8.6 12.8 12.6 9 15 5 16H19.5M15.8 4.5V21',saturn:'M8.5 3V17M5 6.8H13.2M8.5 11.6C11.2 7.8 16.6 9 15.8 13.6 15.3 16.4 12.8 17.2 13.4 19.8 13.8 21.4 16 21.2 16.6 19.8',sun:'M12 3.6a8.4 8.4 0 1 0 .01 0M12 11.2a.8 .8 0 1 0 .01 0',mercury:'M7.6 2.6C7.6 7 16.4 7 16.4 2.6M12 5.8a4.4 4.4 0 1 0 .01 0M12 14.6V21.6M8.6 18.2H15.4',venus:'M12 2.8a5 5 0 1 0 .01 0M12 12.8V21.4M7.8 17.2H16.2',moon:'M15.6 3.2A9 9 0 1 0 15.6 20.8 11 11 0 0 1 15.6 3.2z',neptune:'M12 3V21M8 17.6H16M5 4V7.6C5 16 19 16 19 7.6V4M3.4 5.6L5 3.8 6.6 5.6M17.4 5.6L19 3.8 20.6 5.6M10.4 4.8L12 3 13.6 4.8',marslow:MARS,marsup:MARS,plain:'M12 4L20 12 12 20 4 12zM12 9L15 12 12 15 9 12z'};
+/* кадр цілої руки: долоня з пальцями */
+const FR={x:-105,y:-240,w:400,h:600},OUT=[[92,360],[84,328],[52,292],[20,240],[6,205],[34,176],[58,140],[70,105],[72,50],[72,42],[124,44],[177,48],[223,82],[258,92],[262,140],[256,215],[240,280],[226,325],[222,360]];
+/* пальці зразка: b — основа, k — нижній суглоб, j — верхній, t — кінчик, w — півширина в цих місцях */
+const FG={thumb:{b:[42,222],k:[8,160],j:[-28,112],t:[-68,56],w:[34,25,24,17]},index:{b:[97,46],k:[90,-30],j:[85,-92],t:[80,-160],w:[25,23,21,16]},middle:{b:[149,42],k:[148,-46],j:[147,-122],t:[146,-204],w:[25,23,21,16]},ring:{b:[200,58],k:[203,-26],j:[206,-96],t:[208,-166],w:[24,22,20,15]},little:{b:[241,84],k:[251,28],j:[259,-24],t:[268,-78],w:[20,18,17,13]}};
+const TIPN={pointed:1.25,conic:1.75,round:2.1,square:3.4,spatulate:4};
+/* сітка пальця: u — від −1 до 1 упоперек, v — від 0 (основа) до 3 (кінчик); цілі v — межі фаланг */
+function finger(f){const P=[f.b,f.k,f.j,f.t],g=(a,b,c,d,t)=>[0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)),ext=(a,b)=>[2*a[0]-b[0],2*a[1]-b[1]],Q=[ext(P[0],P[1]),...P,ext(P[3],P[2])];
+ const mid=v=>{const i=Math.max(0,Math.min(2,Math.floor(v)));return g(Q[i],Q[i+1],Q[i+2],Q[i+3],v-i)},n=TIPN[f.shape]||2.1;
+ return(u,v)=>{v=Math.max(0,Math.min(3,v));const a=mid(Math.max(0,v-.04)),b=mid(Math.min(3,v+.04)),l=D(a,b)||1,i=Math.min(2,Math.floor(v)),q=v-i;let w=f.w[i]+(f.w[i+1]-f.w[i])*q;if(v>2.45){const z=(v-2.45)/.55;w=(f.w[2]*.35+f.w[3]*.65)*(f.shape=='spatulate'?1.18:1.08)*Math.pow(Math.max(0,1-Math.pow(z,n)),1/n)}const m=mid(v);return[m[0]-(b[1]-a[1])/l*w*u,m[1]+(b[0]-a[0])/l*w*u]}}
+function fingerOutline(f){const F=finger(f),l=D(f.b,f.k)||1,dx=(f.b[0]-f.k[0])/l*16,dy=(f.b[1]-f.k[1])/l*16,in_=u=>{const q=F(u*.72,0);return[q[0]+dx,q[1]+dy]},o=[in_(-1)];for(let v=0;v<=3.001;v+=.05)o.push(F(-1,v));for(let v=3;v>=-.001;v-=.05)o.push(F(1,v));o.push(in_(1));return o}
+/* проміжок між пальцями, якщо точка біля перетинки */
+const gapOf=(x,y)=>[0,1,2].find(i=>D([x,y],LM['web'+(i+1)])<17);
 /* форма руки для атласу: квадратна чи довга долоня, короткі чи довгі пальці */
 const TYPE={earth:[1.07,.93,.8],air:[1.07,.93,1.12],water:[.9,1.03,1.14],fire:[.92,1.03,.82]};
 const shape=t=>{const[a,b,f]=TYPE[t]||[1,1,1];return(x,y)=>{const X=150+(x-150)*a;return y>=45?[X,45+(y-45)*b]:[X,45+(y-45)*f]}};
@@ -79,7 +93,7 @@ function match(L,S,rankFn,poor){
   if(w.length>4){const m=w.reduce((a,b)=>a+b,0)/w.length,sp=Math.max(...w)-Math.min(...w);if(m<24)add('h-low',E.heart);if(m<30)add('q-narrow',-1);else if(m>62)add('q-wide',-1);else if(sp<18)add('q-even',-1)}}
  if(fate){const i=E.fate,p=fate.path,s=p[0],e=last(p),z=zoneOf(...s).z;
   add(z=='moon'?'f-moon':life&&near(s,life.path)<11&&s[1]<305?'f-life':head&&near(s,head.path)<11?'f-head':s[1]>272?'f-wrist':s[1]>195?'f-middle':'f-head',i);
-  if(heart&&near(e,heart.path)<11&&e[1]>96)add('f-stoph',i);else if(head&&near(e,head.path)<11&&e[1]>120)add('f-stopm',i);
+  if(zoneOf(...e).z=='jupiter'&&e[1]<92)add('f-jupiter',i);if(heart&&near(e,heart.path)<11&&e[1]>96)add('f-stoph',i);else if(head&&near(e,head.path)<11&&e[1]>120)add('f-stopm',i);
   if((fate.gaps||[]).length)add('f-break',i);if(idx('fate').filter(j=>len(L[j].path)>85).length>1)add('f-double',i);
   if(forkOf(fate).some(b=>['jupiter','sun','mercury'].includes(zoneOf(...last(b)).z)))add('f-branch',i);if((fate.islands||[]).length)add('f-island',i)}
  else if(!poor)add('f-none',-1);
@@ -98,4 +112,4 @@ function match(L,S,rankFn,poor){
 function crossings(L){const M=['heart','head','life','fate','sun','mercury'],o=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(!M.includes(L[i].kind)||!M.includes(L[j].kind)||L[i].kind==L[j].kind)continue;const A=L[i].path,B=L[j].path;let hit=null;
   for(let a=1;a<A.length&&!hit;a++)for(let b=1;b<B.length;b++){const[p,q,r,s]=[A[a-1],A[a],B[b-1],B[b]],d=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(Math.abs(d)<1e-9)continue;const t=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/d,u=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;if(t>=0&&t<=1&&u>=0&&u<=1){hit=[p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])];break}}
   if(hit)o.push({a:i,b:j,at:hit})}return o}
-return{Z,LM,COLS,CELL,TYPE,zoneOf,cell,route,walk,len,fit,shape,zoneCenter,match,orient,crossings,near}})();
+return{GLYPH,Z,LM,FR,OUT,FG,finger,fingerOutline,gapOf,COLS,CELL,TYPE,zoneOf,cell,route,walk,len,fit,shape,zoneCenter,match,orient,crossings,near}})();

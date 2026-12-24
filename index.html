@@ -4540,9 +4540,9 @@ window.PalmAI={
   async call(body,signal){
     const key=await idbGetSetting('apiKey'); let res, data=null; const late=new AbortController(), timer=setTimeout(()=>late.abort(),240000), stop=()=>late.abort(); if(signal) signal.addEventListener('abort',stop);
     try{ res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:late.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)}); data=await res.json(); }
-    catch(e){ if(!res) throw new Error(t('Немає зв’язку з Anthropic. Перевір інтернет і спробуй ще.')); }
+    catch(e){ if(!res) throw Object.assign(new Error(t('Немає зв’язку з Anthropic. Перевір інтернет і спробуй ще.')),{net:1}); }
     finally{ clearTimeout(timer); }
-    if(!res.ok || !data){ const m=data&&data.error&&data.error.message||''; throw new Error(res.status===401?t('Ключ Anthropic не підійшов. Перевір його в налаштуваннях ШІ.'):res.status===429||res.status>=500?t('Claude зараз перевантажений. Спробуй за хвилину.'):m||t('Помилка запиту (HTTP ')+res.status+')'); }
+    if(!res.ok || !data){ const m=data&&data.error&&data.error.message||''; throw Object.assign(new Error(res.status===401?t('Ключ Anthropic не підійшов. Перевір його в налаштуваннях ШІ.'):res.status===429||res.status>=500?t('Claude зараз перевантажений. Спробуй за хвилину.'):m||t('Помилка запиту (HTTP ')+res.status+')'),{status:res.status}); }
     return data;
   } };
 el('palmBtn').addEventListener('click',openPalm);

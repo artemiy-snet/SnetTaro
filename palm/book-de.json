@@ -32,7 +32,8 @@
 "myhand": "Meine Hand",
 "anyhand": "Muster",
 "hand": "Handform",
-"zhint": "Wo eine Linie beginnt und wo sie endet, verändert ihre Bedeutung. Tippe auf eine Zone, um ihre Linien zu sehen."
+"zhint": "Wo eine Linie beginnt und wo sie endet, verändert ihre Bedeutung. Tippe auf eine Zone, um ihre Linien zu sehen.",
+"phal": "Fingerglieder: Welt der Ideen, der Arbeit, des Körpers"
 },
 "chapters": [
 {
@@ -484,6 +485,16 @@
 "alt": [
 "Cheiro: verbindet sie sich mit der Herzlinie: eine glückliche, wohlhabende Ehe durch eine Laune des Schicksals."
 ]
+},
+{
+"id": "f-jupiter",
+"src": "CM",
+"shape": "L 208,300 184,250 165,180 156,130 144,85 118,46",
+"name": "Zum Jupiter",
+"look": "Die Schicksalslinie lässt den Mittelfinger liegen und kommt unter dem Zeigefinger an.",
+"old": "Cheiro: ein seltenes Zeichen. Der Weg führt zu Einfluss und Anerkennung, der Mensch steigt über seinen Kreis hinaus.",
+"now": "Dein Weg ist führen, lehren, für andere einstehen. Schatten: dich nur am Rang zu messen.",
+"ask": "Wohin führe ich Menschen, und wollen sie dorthin?"
 },
 {
 "id": "f-middle",
@@ -1629,6 +1640,86 @@
 "alt": [
 "Cheiro: der „Mörderdaumen“: blinde Wut und Eifersucht, die Ehe mit solchem Menschen sei gefährlich. In Wahrheit ist es eine gewöhnliche erbliche Daumenform."
 ]
+},
+{
+"id": "p-tip-pointed",
+"src": "C",
+"shape": "F pointed",
+"name": "Spitze Fingerkuppen",
+"look": "Die Finger verjüngen sich und enden spitz.",
+"old": "Cheiro: der psychische Typ, der zarteste. Idealisten, die es in der rauen Welt schwer haben.",
+"now": "Du spürst die Stimmung vor den Worten. Schatten: Das Werk bleibt ein Traum.",
+"ask": "Welcher eine Schritt macht meine Idee wirklich?"
+},
+{
+"id": "p-tip-conic",
+"src": "C",
+"shape": "F conic",
+"name": "Konische Fingerkuppen",
+"look": "Die Kuppen sind sanft gerundet und leicht verjüngt.",
+"old": "Cheiro: der künstlerische Typ. Er lebt von Inspiration, Impuls und Eindrücken.",
+"now": "Schönheit und Menschen wecken dich. Schatten: Du gibst auf, wenn der Funke erlischt.",
+"ask": "Was liebe ich genug, um es ohne Inspiration zu beenden?"
+},
+{
+"id": "p-tip-square",
+"src": "C",
+"shape": "F square",
+"name": "Eckige Fingerkuppen",
+"look": "Die Kuppen sind fast gerade, die Breite bleibt bis zum Ende.",
+"old": "Cheiro: Ordnung, Methode, Achtung vor Regeln und Genauigkeit.",
+"now": "Du gibst dem Chaos Form. Schatten: Die Regel wird wichtiger als der Mensch.",
+"ask": "Wo hilft mir Ordnung, und wo steht sie im Weg?"
+},
+{
+"id": "p-tip-spatulate",
+"src": "C",
+"shape": "F spatulate",
+"name": "Spatelförmige Fingerkuppen",
+"look": "Der Finger wird zur Kuppe hin breiter, wie ein Spatel.",
+"old": "Cheiro: Energie, Bewegung, Erfindungsgabe. Ingenieure, Reisende, Pioniere.",
+"now": "Du denkst mit den Händen und im Tun. Schatten: Du kannst nicht anhalten.",
+"ask": "Was tue ich nur, weil ich nicht still sitzen kann?"
+},
+{
+"id": "p-phal-top",
+"src": "M",
+"shape": "F top",
+"name": "Lange obere Fingerglieder",
+"look": "Das obere Drittel der Finger ist länger als die anderen.",
+"old": "Die Tradition sieht hier die Welt von Verstand und Geist: Ideen, Glaube, Lernen.",
+"now": "Du brauchst zuerst Sinn, dann einen Plan. Schatten: im Kopf leben.",
+"ask": "Welchen Gedanken habe ich noch nicht durch Tun geprüft?"
+},
+{
+"id": "p-phal-mid",
+"src": "M",
+"shape": "F mid",
+"name": "Lange mittlere Fingerglieder",
+"look": "Das mittlere Drittel der Finger ist länger als die anderen.",
+"old": "Die Tradition sieht hier die Welt der Arbeit: Handwerk, Organisation, gutes Wirtschaften.",
+"now": "Du fragst „Wie geht das?“ und tust es. Schatten: Das Nützliche verdrängt das Wichtige.",
+"ask": "Was kann ich gut, aber ohne Freude?"
+},
+{
+"id": "p-phal-base",
+"src": "CM",
+"shape": "F base",
+"name": "Lange untere Fingerglieder",
+"look": "Das untere Drittel der Finger ist länger oder voller als die anderen.",
+"old": "Die Tradition sieht hier die Welt von Körper und Dingen. Cheiro: volle Fingerwurzeln bedeuten Liebe zur Bequemlichkeit.",
+"now": "Du vertraust dem, was du anfassen kannst. Schatten: Komfort statt Wandel.",
+"ask": "Welche Bequemlichkeit ist mir zu eng geworden?"
+},
+{
+"id": "p-little-low",
+"src": "M",
+"shape": "F low",
+"name": "Tief angesetzter kleiner Finger",
+"look": "Der Ansatz des kleinen Fingers liegt deutlich tiefer als die anderen.",
+"old": "Moderne Tradition: Selbstvertrauen kommt nicht sofort, es wächst aus Erfahrung.",
+"now": "Du prüfst dich strenger als andere. Schatten: Du verschweigst deine Verdienste.",
+"ask": "Was kann ich längst, sage es aber nicht laut?"
 }
 ]
 },
