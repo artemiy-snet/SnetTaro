@@ -104,7 +104,7 @@ cv.onpointercancel=()=>{stroke=null;paint()};
 $('file').onchange=$('snap').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  const url=URL.createObjectURL(f),im=new Image;im.src=url;
  try{await im.decode()}catch{URL.revokeObjectURL(url);say(t('Цей формат не відкрився. Обери JPG або PNG.'));return}
- const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ const k=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
  src=c;$('img').src=c.toDataURL('image/jpeg',.85);pts=start();if(MODE=='palm')FIN=THUMB=KNOT=null;
  if(MODE!='palm'){openAlign(SIDEMSG());return}
  const q=autoPoints(c);if(q)pts=q;openAlign(q?t('Рука знайдена, точки стоять. Перевір їх і натисни «Знайти лінії».'):t('Руку не розпізнано. Постав чотири точки сам.'))};
@@ -136,6 +136,18 @@ function findSide(){
  const R=sideRead(sideLines(g,mask),MODE);let n=0;
  for(const q of inMode()){const p=(R[q]||[]).map(l=>l.path.map(a=>[a[0]+70,a[1]]));n+=p.length;lines[q]={paths:p,rank:[],how:'auto',sure:1,pick:p.length?pickOf(q,p.length):null}}
  closeAlign();say(n?t('Знайдено рисок: {0}. Перевір кожну на фото.',n):t('Рисок не видно. Спробуй бокове світло або обведи їх пальцем.'));render();$('status').scrollIntoView({block:'start'})}
+// Якість знімка: тінь на долоні, різкість, скільки пікселів припадає на долоню
+const QPOLY=[[72,45],[172,35],[222,48],[255,90],[250,175],[236,250],[215,310],[105,320],[80,290],[60,245],[60,200],[75,160],[80,120]];
+function quality(px){
+ const g=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(warp,0,0,w,h);return x.getImageData(0,0,w,h).data};
+ const d=g(PW,PH),y=new Float32Array(PW*PH);for(let i=0;i<y.length;i++)y[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+ const b=blur(y,7),v=[];for(let i=0;i<b.length;i+=3)if(inPoly(QPOLY,i%PW,i/PW|0))v.push(b[i]);v.sort((p,q)=>p-q);const hi=v[v.length*.75|0]||1,shade=v[v.length*.06|0]/hi;
+ // різкість: дрібний рельєф шкіри відносно яскравості
+ const W=PW*3,H=PH*3,e=g(W,H);let s=0,n=0;for(let Y=6;Y<H-6;Y+=2)for(let X=6;X<W-6;X+=2){if(!inPoly(QPOLY,X/3,Y/3))continue;const i=(Y*W+X)*4+1,q=(e[i]*4+e[i-4]+e[i+4]+e[i-W*4]+e[i+W*4])/8,o=(e[i-20]+e[i+20]+e[i-W*20]+e[i+W*20])/4;s+=Math.abs(q-o);n++}
+ return{shade,sharp:s/n/hi*100,px,dark:hi<70}}
+let QUAL=null;
+const badPhoto=()=>QUAL&&(QUAL.shade<.5||QUAL.sharp<QSH||QUAL.px<QPX||QUAL.dark);
+const QSH=.5,QPX=380; // підібрано на 10 руках: чіткі 0,65–1,9, розмиті здебільшого до 0,45
 function findPalm(){
  const a=pts.map(p=>[p[0]*src.width,p[1]*src.height]),inv0=affine(CAN,a.slice(0,3));let m=affine(a.slice(0,3),CAN),inv=inv0;
  if(!m||!inv||Math.abs(inv[0]*inv[4]-inv[1]*inv[3])<.02){say(t('Точки стоять майже в одну лінію. Розстав їх за підписами.'));return}
@@ -147,7 +159,7 @@ function findPalm(){
  for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;
  const c2=document.createElement('canvas');c2.width=PW*2;c2.height=PH*2;const d2=draw(c2,2).getImageData(0,0,PW*2,PH*2).data,g2=new Float32Array(PW*PH*4);for(let i=0;i<g2.length;i++)g2[i]=d2[i*4]*.3+d2[i*4+1]*.6+d2[i*4+2]*.1;
  const z=small(src,220),zk=z.width/src.width,ZM=skinMask(z.data,z.width,z.height),skin=ZM&&((X,Y)=>{const q=ap(inv,[X,Y]),a=q[0]*zk|0,b=q[1]*zk|0;return a>=0&&b>=0&&a<ZM.w&&b<ZM.h&&ZM.l[b*ZM.w+a]>.5});
- const R=analysePalm(g,g2,mine,skin,blueOf()),f=R.lines;FEAT=R.feat;MARKS=R.marks;MNT=new Set();placing=null;let n=0,maybe=0;
+ const R=analysePalm(g,g2,mine,skin,blueOf()),f=R.lines;QUAL=quality(dist(a[0],a[2]));const poor=badPhoto();FEAT=poor?R.feat.filter(x=>!['l-over','h-break','f-break','m-dual','z-sister'].includes(x)):R.feat;MARKS=poor?[]:R.marks;MNT=new Set();placing=null;let n=0,maybe=0;
  for(const k of inMode()){const L=f[k];if(L)L.sure==1?maybe++:n++;lines[k]=L?{...L,pick:L.rank[0].id,how:'auto'}:{path:null,pick:k=='fate'?'none':null,rank:[],how:'auto'}}
  const base=ap(inv0,[145,42]),palm=dist(base,a[2]),fin=dist(base,a[3])/palm,wid=(palmW?palmW*src.width:dist(ap(inv0,[74,140]),ap(inv0,[254,140])))/palm;
  if(wid<.5||wid>1.2){openAlign();say(t('Пропорції не схожі на долоню. Перевір, чи не переплутані вказівний і мізинець.'));$('status').scrollIntoView({block:'start'});return}
@@ -175,7 +187,11 @@ function readFingers(c,p,w0){const d=small(c,260),k=d.width/w0,M=skinMask(d.data
  if(FIN){const h=small(c,1000),H=skinMask(h.data,h.width,h.height),s=h.width/d.width,up=v=>v.map(a=>[a[0]*s,a[1]*s]);if(H)KNOT=measureKnots(H,{base:up(FIN.base),tip:up(FIN.tip)})}}
 const fingerIds=()=>[...Object.keys(FN).filter(f=>fp[f]!='mid').map(f=>`p-${f}-${fp[f]}`),fp.gap,fp.tlen!='mid'&&'p-thumb-'+fp.tlen,fp.thumb,fp.joint].filter(Boolean);
 const mini=id=>{const x=byId(id);return`<details class="mini"><summary>${x.name}</summary><p class="dim">${x.look}</p><p>${x.now}</p><p class="ask">${x.ask}</p>${x.alt?`<p class="dim">${BOOK.ui.alt}: ${x.alt.join(' ')}</p>`:''}<a href="atlas.html#${id}">${t('Відкрити в атласі')}</a></details>`};
-function extras(){
+function qualUI(){const q=QUAL,x=$('qual');x.hidden=!(src&&MODE=='palm'&&badPhoto());if(x.hidden)return;
+ const w=[q.dark&&t('Темно: додай світла.'),q.shade<.5&&t('На долоні тінь. Стань так, щоб телефон не затуляв лампу, або ввімкни ліхтарик.'),(q.sharp<QSH||q.px<QPX)&&t('Знімок м’який: дрібних складок на ньому не видно. Протри об’єктив, наблизь руку й не рухай.')].filter(Boolean);
+ $('qualText').textContent=w.join(' ')+' '+t('Головні лінії тут можуть бути неточні, а острівці, розриви й знаки на такому знімку не шукаю: вийшли б вигадки.')}
+$('qualAgain').addEventListener('click',()=>openCam());
+function extras(){qualUI();
  const palm=MODE=='palm';for(const i of['featBox','markBox','mountBox','fingerBox','handBox'])$(i).hidden=!palm;if(!palm)return;
  $('featBox').hidden=!FEAT.length;$('feat').innerHTML=FEAT.map(mini).join('');
  marksUI();
@@ -254,8 +270,16 @@ function tick(){
  if(ok){hold++;const s=sharp();if(!best||s>best.s)best={s,c:still(),p:fit.p}}else{hold=Math.max(0,hold-2);if(!hold)best=null}
  $('hint').textContent!=msg&&($('hint').textContent=msg);outline(fit?fit.p:G0,ok?'#6fe08a':'#d8b25c',hold/8);
  if(hold>=8){shoot(best);return}
- timer=setTimeout(tick,110)}
-function shoot(b){const c=b?b.c:still(),p=b?b.p:fit&&fit.p;stopCam();navigator.vibrate?.(60);
+ if(!taking)timer=setTimeout(tick,110)}
+async function photo(){ // справжнє фото з матриці: у кілька разів детальніше за кадр відео
+ const tr=stream&&stream.getVideoTracks()[0];if(!tr||!window.ImageCapture)return null;
+ try{const bl=await Promise.race([new ImageCapture(tr).takePhoto(),new Promise((_,n)=>setTimeout(()=>n(0),5000))]),im=await createImageBitmap(bl);
+  const W=im.width,H=im.height,cw=Math.min(W,H*3/4),ch=cw*4/3,k=Math.min(1,2600/ch),c=document.createElement('canvas');c.width=cw*k|0;c.height=ch*k|0;c.getContext('2d').drawImage(im,(W-cw)/2,(H-ch)/2,cw,ch,0,0,c.width,c.height);im.close();return c.height>1100?c:null}catch{return null}}
+let taking=false;
+async function shoot(b){if(taking)return;taking=true;clearTimeout(timer);$('hint').textContent=t('Не рухай: роблю чітке фото');
+ const f=b?b.c:still(),p=b?b.p:fit&&fit.p,my=token,big=await photo();taking=false;if(my!=token||!stream)return;stopCam();navigator.vibrate?.(60);
+ // якщо на фото руку не розпізнано, повертаємось до кадру, на якому вона точно була
+ let c=big||f;if(big&&MODE=='palm'&&!autoPoints(big))c=f;
  $('modes').hidden=false;src=c;$('img').src=c.toDataURL('image/jpeg',.85);if(MODE!='palm'){$('scan').hidden=true;$('src').hidden=false;pts=start();openAlign(SIDEMSG());return}const k=160/VH,q=autoPoints(c,p&&[p[0]*k,p[1]*k,p[2]*k,p[3],p[4],p[5]]);
  $('scan').hidden=true;$('src').hidden=false;
  if(q){pts=q;find()}else{pts=start();openAlign(t('Руку на знімку не розпізнано. Постав чотири точки сам.'))}}
