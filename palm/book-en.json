@@ -2,7 +2,7 @@
 "lang": "en",
 "ui": {
 "title": "Atlas of palm lines",
-"sub": "{n} features, {c} chapters, three languages. Tap a line on the hand or pick a chapter.",
+"sub": "{n} features. Tap a zone or a line on the hand.",
 "search": "Search: fork, island, Jupiter",
 "guide": "How to read",
 "mine": "My palm",
@@ -21,11 +21,18 @@
 "sure": "Press again to erase",
 "err": "The text did not load.",
 "retry": "Try again",
-"scan": "Open the palm scanner",
 "found": "Found: {n}",
 "mod": "modern tradition",
 "alt": "Other readings",
-"altnote": "Claims by old authors and modern palmists. They often contradict one another, and there is no evidence for them. For health, ask a doctor, not a palm."
+"altnote": "Claims by old authors and modern palmists. They often contradict one another, and there is no evidence for them. For health, ask a doctor, not a palm.",
+"route": "Route",
+"zstart": "Starting here",
+"zend": "Ending here",
+"zpass": "Passing through",
+"myhand": "My hand",
+"anyhand": "Model",
+"hand": "Hand shape",
+"zhint": "Where a line starts and where it ends changes its meaning. Tap a zone to see its lines."
 },
 "chapters": [
 {
@@ -1136,6 +1143,16 @@
 "old": "Cheiro: warmth, magnetism, sensuality. Dale: a small mount is coldness.",
 "now": "Closeness, taste, the body. Shadow: pleasure in place of closeness.",
 "ask": "When did I last enjoy something simple, slowly?"
+},
+{
+"id": "g-neptune",
+"src": "M",
+"shape": "Z 158,318",
+"name": "Neptune",
+"look": "The middle of the palm base, between Venus and the Moon, above the wrist.",
+"old": "Cheiro and Dale did not single it out. Modern palmistry looks here for the link between conscious and unconscious, and for magnetism.",
+"now": "The place where instinct meets imagination. Shadow: dissolving into someone else’s mood.",
+"ask": "What do I sense before I can explain it?"
 }
 ]
 },

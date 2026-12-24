@@ -1815,8 +1815,6 @@ window.SNET_I18N={lang:"en",s:{
 "kv32h7h": "male",
 "k15b4bt3": "Voice: <b>{0}</b>. ",
 "k1r9b75u": "Palm",
-"ku10k4k": "Scanner",
-"knvhg2y": "Line atlas",
 "kbz9ydt": "Start a new spread",
 "k1jridyl": "Spread saved to the diary",
 "k10u029b": "Browser storage is unavailable: this entry will be lost on closing",
@@ -1903,5 +1901,11 @@ window.SNET_I18N={lang:"en",s:{
 "k16sht4h": "About the app",
 "k1s6sja": "Sources",
 "kz4bmye": "Old claims are retold in our own words. Predictions about marriage, money, illness and death are collected under “Other readings”: they are the history of palmistry, not a forecast. The readings for reflection were written for SnetTaro and do not come from the old books.",
-"k11urbod": "← Back to settings"
+"k11urbod": "← Back to settings",
+"kcqeb75": "Scan",
+"k4jmkxz": "Atlas",
+"kcaprk0": "Manner of speaking: ",
+"k17agenf": "No connection to Anthropic. Check your internet and try again.",
+"k105gftp": "The Anthropic key was not accepted. Check it in the AI settings.",
+"k16ogj5a": "Claude is overloaded right now. Try again in a minute."
 }};

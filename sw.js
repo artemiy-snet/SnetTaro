@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tarot-veer-v37';
+const CACHE_NAME = 'tarot-veer-v38';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,8 @@ const ASSETS = [
   './palm/tr.js',
   './palm/shapes.js',
   './palm/engine.js',
-  './palm/ui.js',
+  './palm/scan.js',
+  './palm/map.js',
   './palm/book-uk.json',
   './palm/book-en.json',
   './palm/book-de.json'

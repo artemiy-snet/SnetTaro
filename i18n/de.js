@@ -1815,8 +1815,6 @@ window.SNET_I18N={lang:"de",s:{
 "kv32h7h": "männlich",
 "k15b4bt3": "Stimme: <b>{0}</b>. ",
 "k1r9b75u": "Hand",
-"ku10k4k": "Scanner",
-"knvhg2y": "Linienatlas",
 "kbz9ydt": "Neue Legung beginnen",
 "k1jridyl": "Legung im Tagebuch gespeichert",
 "k10u029b": "Browser-Speicher nicht verfügbar: Der Eintrag geht beim Schließen verloren",
@@ -1903,5 +1901,11 @@ window.SNET_I18N={lang:"de",s:{
 "k16sht4h": "Über die App",
 "k1s6sja": "Quellen",
 "kz4bmye": "Alte Aussagen sind mit eigenen Worten nacherzählt. Vorhersagen über Ehe, Geld, Krankheit und Tod stehen unter „Andere Deutungen“: Sie sind Geschichte der Handlesekunst, keine Prognose. Die Deutungen zur Selbstreflexion wurden für SnetTaro geschrieben und stammen nicht aus den alten Büchern.",
-"k11urbod": "← Zu den Einstellungen"
+"k11urbod": "← Zu den Einstellungen",
+"kcqeb75": "Scan",
+"k4jmkxz": "Atlas",
+"kcaprk0": "Sprechweise: ",
+"k17agenf": "Keine Verbindung zu Anthropic. Prüfe das Internet und versuche es noch einmal.",
+"k105gftp": "Der Anthropic-Schlüssel wurde nicht akzeptiert. Prüfe ihn in den KI-Einstellungen.",
+"k16ogj5a": "Claude ist gerade überlastet. Versuche es in einer Minute."
 }};

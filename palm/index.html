@@ -2,43 +2,13 @@
 <html lang="uk"><head><meta charset="utf-8"><title>Лінії долоні</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="app.css"><script src="narr.js"></script><script src="tr.js"></script></head><body><main>
-<h1>Лінії долоні</h1>
-<p class="sub" id="status" role="status">Приклад на схемі. Наведи камеру на долоню: знімок зробиться сам. Фото не залишає телефон.</p>
-<div class="divider"></div>
-<div class="box">
-<div id="modes" class="chips" role="group" aria-label="Що сканувати"></div>
-<div id="scan" hidden>
- <div class="stage" id="live"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><p id="hint" role="status"></p></div>
- <div class="row"><button id="shot" class="gold">Зняти зараз</button><button id="torch" hidden>Ліхтарик</button><button id="turn">Інша камера</button><button id="stop">Закрити</button></div>
-</div>
-<div id="align" hidden>
- <div class="stage" id="photo"><img id="img" alt=""><div id="pts"></div><canvas id="loupe" width="240" height="240" hidden></canvas></div>
- <p class="note" id="alignNote"></p>
- <div class="row"><button id="flip">Інша рука</button><button id="find" class="gold">Знайти лінії</button></div>
-</div>
-<div id="result"><div class="stage"><canvas id="cv" width="900" height="1080"></canvas></div><div id="looks" class="chips" role="group" aria-label="Вигляд знімка" style="margin-top:10px" hidden></div></div>
-<div id="qual" class="qual" hidden><p class="title">Краще перезняти</p><p class="note" id="qualText"></p><div class="row"><button id="qualAgain" class="gold">Перезняти</button></div></div>
-<div class="row" id="src"><button id="cam" class="gold" style="flex-basis:100%">Сканувати камерою</button><input class="fi" type="file" id="snap" accept="image/*" capture="environment"><label class="btn" for="snap">Зняти фото</label><input class="fi" type="file" id="file" accept="image/*"><label class="btn" for="file">З галереї</label><button id="again" hidden>Поправити точки</button></div>
-</div>
-<div id="info">
-<div class="row"><button id="sayAll" class="say">🔊 Озвучити всю долоню</button><button id="toDiary">Зберегти в щоденник</button></div>
-<div class="box"><p class="title">Обери лінію</p><div id="tabs" class="chips"></div>
-<p class="note" id="note"></p>
-<div id="vars"></div>
-<div class="row"><button id="draw">Обвести пальцем</button><button id="none">Лінії немає</button></div></div>
-<div id="read" class="lamp"></div>
-<div class="box" id="featBox" hidden><p class="title">Ознаки ліній</p><p class="note">Знайдено автоматично. Перевір їх на фото.</p><div id="feat"></div><div class="row"><button id="sayFeat" class="say">🔊 Озвучити ознаки</button></div></div>
-<div class="box" id="markBox"><p class="title">Знаки</p><p class="note" id="markNote"></p><div id="marks"></div><div id="markAdd" class="chips" style="margin-top:10px"></div><div class="row"><button id="sayMarks" class="say">🔊 Озвучити знаки</button></div></div>
-<div class="box" id="mountBox"><p class="title">Горби</p><p class="note">Камера об'єму не бачить, тому горби познач сам. Злегка зігни долоню при боковому світлі та обери подушечки, що виступають найбільше.</p><div id="mountChips" class="fz"></div><div id="mountRead"></div><div class="row"><button id="sayMounts" class="say">🔊 Озвучити горби</button></div></div>
-<div class="box" id="fingerBox"><p class="title">Довжина пальців</p><div id="fingers"></div><p class="note" id="fnote"></p><div id="fmore" class="fz two"></div><div id="fread"></div><div class="row"><button id="sayFingers" class="say">🔊 Озвучити пальці</button></div></div>
-<div class="box" id="handBox"><p class="title">Тип руки</p><div id="types"></div><p class="note" id="typeText"></p><p class="note" id="ratio"></p></div>
-<div class="box"><p class="title">Моя база</p><p class="note" id="count"></p>
-<p class="note">Після збереження підтверджені лінії стають новими зразками. Наступний пошук порівнює і з ними. Фото не зберігається.</p>
-<div class="row"><button id="save" class="gold">Зберегти ці лінії</button><button id="copy">Скопіювати базу</button><button id="wipe">Очистити</button></div></div>
-</div>
+<link rel="stylesheet" href="app.css"><script src="narr.js"></script><script src="tr.js"></script></head><body class="hud"><main id="scan" data-st="cam">
+<div id="view"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><canvas id="cv" width="900" height="1080" hidden></canvas><i class="beam" hidden></i>
+<button id="again" class="ico" hidden></button></div>
+<p id="hint" role="status"></p>
+<div id="deck"><label class="ico" id="galL"><input class="fi" type="file" id="file" accept="image/*"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 2.5L16 11l4.5 4.5"/></svg></label><button id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="prog" cx="50" cy="50" r="44" pathLength="100"/><circle class="core" cx="50" cy="50" r="33"/></svg></button><button id="torch" class="ico"><svg viewBox="0 0 24 24"><path d="M13 3L6 13.5h5L10.5 21 18 10h-5.5z"/></svg></button></div>
+<section id="ask" hidden></section>
+<section id="out" hidden></section>
 </main>
-<script src="shapes.js"></script>
-<script src="engine.js"></script>
-<script src="ui.js"></script>
+<script src="shapes.js"></script><script src="engine.js"></script><script src="map.js"></script><script src="scan.js"></script>
 </body></html>

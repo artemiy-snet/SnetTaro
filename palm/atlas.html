@@ -5,22 +5,28 @@
 <link rel="stylesheet" href="app.css"><script src="narr.js"></script></head><body>
 <main>
 <h1 id="h1"></h1><p class="sub" id="sub"></p><div class="divider"></div>
-<div class="box"><svg id="hand" viewBox="-45 -62 400 425"></svg><div class="row"><a class="btn" id="scan" href="index.html"></a></div></div>
+<div class="box"><svg id="hand" viewBox="-46 -70 372 442"></svg><div id="types" class="chips" role="group"></div><div id="zone"></div></div>
 <div id="bar"><nav id="nav" class="chips"></nav></div>
 <input id="q" type="search" autocomplete="off"><div id="out"></div>
 </main>
-<script src="shapes.js"></script>
+<script src="shapes.js"></script><script src="map.js"></script>
 <script>
 if(window.Narr){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const {COL,HAND,MAIN,curve,draw}=PalmShapes;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const M=window.PalmMap,ZC={jupiter:'#7fa8ff',saturn:'#b9a3d9',sun:'#ffc94d',mercury:'#5fe0d0',marslow:'#ff8a6b',marsup:'#ff6b8f',plain:'#e8b48a',venus:'#6fe08a',moon:'#9fd6ff',neptune:'#8f8cff'};
 const N=window.Narr,SAY={uk:['🔊 Озвучити','🔊 Озвучити розділ'],en:['🔊 Read aloud','🔊 Read the chapter aloud'],de:['🔊 Vorlesen','🔊 Kapitel vorlesen']};
 let lang=N.LANG,mine=store.get('atlas-mine',[]),B=null,cache={},view='guide',arm=0,req=0;
 if(!Array.isArray(mine))mine=[];if(!['uk','en','de'].includes(lang))lang='uk';
 const all=()=>B.chapters.flatMap(c=>c.items.map(x=>({...x,cid:c.id,cn:c.name})));
+/* маршрут ознаки: ділянки й клітинки від початку до кінця */
+const KIN={'n-mars':'mars','n-accident':'accident','r-influence':'influence','r-children':'','h-single':'single'},pathOf=(x,cid)=>{const s=x.shape.split(';');if(!/^[LH] /.test(s[0])||!['life','head','heart','fate','sun','mercury','bond','minor'].includes(cid))return null;
+ let p=s[0].slice(2).trim().split(/\s+/).map(q=>q.split(',').map(Number));return p.length<2?null:M.orient(x.id in KIN?KIN[x.id]:cid,x.id=='r-influence'&&s[1]?s[1].slice(2).trim().split(/\s+/).map(q=>q.split(',').map(Number)):p)};
+const zname=k=>(B.chapters.find(c=>c.id=='mounts').items.find(x=>x.id=='g-'+k)||{}).name||k;
+const routeOf=(x,cid)=>{const p=pathOf(x,cid);if(!p)return'';const r=M.route(p);return`<p class="route"><b>${B.ui.route}</b> ${r.zones.map(z=>`<i style="--c:${ZC[z]}">${esc(zname(z))}</i>`).join(' → ')} <span>${r.from}${r.to!=r.from?' → '+r.to:''}</span></p>`};
 const card=(x,cid,cn)=>{const g=draw(x.shape,COL[cid],cid),u=B.ui,on=mine.includes(x.id);
- return`<article class="lamp" id="x-${x.id}"><div class="head${g?'':' x'}">${g}<div><h3>${cn?esc(cn)+': '+esc(x.name[0].toLowerCase()==x.name[0]?x.name:lang=='de'||/^(Mars|Mystic|Via|Ring|Girdle|Jupiter|Saturn|Sun|Mercury|Moon|Venus)/.test(x.name)?x.name:x.name[0].toLowerCase()+x.name.slice(1)):esc(x.name)}</h3><p class="dim">${esc(x.look)}</p></div></div><h4>${u.old}</h4><p>${esc(x.old)}</p><h4>${u.now}</h4><p>${esc(x.now)}</p><h4>${u.ask}</h4><p class="ask">${esc(x.ask)}</p><div class="row"><button data-have="${x.id}" aria-pressed="${on}" class="${on?'gold':''}">${on?u.had:u.have}</button><button class="say" data-say="${x.id}">${SAY[lang][0]}</button></div>${x.alt?`<details class="alt"><summary>${u.alt} · ${x.alt.length}</summary><p class="dim">${u.altnote}</p><ul>${x.alt.map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="row"><button class="say" data-alt="${x.id}">${SAY[lang][0]}</button></div></details>`:''}</article>`};
+ return`<article class="lamp" id="x-${x.id}"><div class="head${g?'':' x'}">${g}<div><h3>${cn?esc(cn)+': '+esc(x.name[0].toLowerCase()==x.name[0]?x.name:lang=='de'||/^(Mars|Mystic|Via|Ring|Girdle|Jupiter|Saturn|Sun|Mercury|Moon|Venus)/.test(x.name)?x.name:x.name[0].toLowerCase()+x.name.slice(1)):esc(x.name)}</h3><p class="dim">${esc(x.look)}</p></div></div>${routeOf(x,cid)}<h4>${u.old}</h4><p>${esc(x.old)}</p><h4>${u.now}</h4><p>${esc(x.now)}</p><h4>${u.ask}</h4><p class="ask">${esc(x.ask)}</p><div class="row"><button data-have="${x.id}" aria-pressed="${on}" class="${on?'gold':''}">${on?u.had:u.have}</button><button class="say" data-say="${x.id}">${SAY[lang][0]}</button></div>${x.alt?`<details class="alt"><summary>${u.alt} · ${x.alt.length}</summary><p class="dim">${u.altnote}</p><ul>${x.alt.map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="row"><button class="say" data-alt="${x.id}">${SAY[lang][0]}</button></div></details>`:''}</article>`};
 function show(){
  N.stop();
  const u=B.ui,q=$('q').value.trim().toLowerCase();let h='';
@@ -31,8 +37,32 @@ function show(){
  else{const c=B.chapters.find(c=>c.id==view);h=`<div class="box"><p class="title">${esc(c.name)}</p><p class="note">${esc(c.intro)}</p><div class="row"><button class="say" data-chapter="${c.id}">${SAY[lang][1]}</button></div></div><div class="list">${c.items.map(x=>card(x,c.id)).join('')}</div>`}
  $('out').innerHTML=h}
 function chrome(){const u=B.ui,name=id=>B.chapters.find(c=>c.id==id).name;
- document.documentElement.lang=lang;document.title=u.title;$('h1').textContent=u.title;$('sub').textContent=u.sub.replace('{n}',all().length).replace('{c}',B.chapters.length);$('scan').textContent=u.scan;$('q').placeholder=u.search;$('q').setAttribute('aria-label',u.search);
- $('hand').innerHTML=`<path d="${HAND}" fill="url(#hg)" stroke="#c9a24b" stroke-width="2" style="filter:drop-shadow(0 0 7px rgba(226,184,102,.45))"/><defs><linearGradient id="hg" x2="0" y2="1"><stop stop-color="#3a2f5c"/><stop offset="1" stop-color="#221a38"/></linearGradient></defs><path d="M50 160C70 200 40 250 78 318" fill="none" stroke="#8a7238" stroke-width="3"/>`+MAIN.map(m=>`<g tabindex="0" role="button" data-go="${m[0]}" aria-label="${esc(name(m[0]))}"><path d="${curve(m[1])}" fill="none" stroke="transparent" stroke-width="22"/><path d="${curve(m[1])}" fill="none" stroke="#120f1c" stroke-width="7" stroke-linecap="round"/><path d="${curve(m[1])}" fill="none" stroke="${COL[m[0]]}" stroke-width="4.5" stroke-linecap="round"/></g>`).join('')}
+ document.documentElement.lang=lang;document.title=u.title;$('h1').textContent=u.title;$('sub').textContent=u.sub.replace('{n}',all().length);$('q').placeholder=u.search;$('q').setAttribute('aria-label',u.search);
+ hand()}
+/* Карта руки: ділянки, анатомічна сітка й усі лінії. Форму беремо зі зразка, типу руки або з останнього скану */
+let sel=null,own=store.get('palm-hand',null),ht=own&&own.marks?'my':'';
+function hand(){const u=B.ui,sh=M.shape(ht=='my'?own.type:ht),F=ht=='my'?M.fit(own.marks||{}).to:(x,y)=>[x,y],T=(x,y)=>sh(...F(x,y)),pt=q=>T(...q).map(v=>v.toFixed(1)).join(' '),poly=(p,z)=>'M'+M.walk(p,8).map(pt).join('L')+(z?'Z':'');
+ const g=document.createElementNS('http://www.w3.org/2000/svg','path');g.setAttribute('d',HAND);const n=g.getTotalLength(),out=[];for(let i=0;i<n;i+=6){const q=g.getPointAtLength(i);out.push(pt([q.x,q.y]))}
+ const sp=s=>{const c=document.createElementNS('http://www.w3.org/2000/svg','path');c.setAttribute('d',curve(s));const n=c.getTotalLength(),o=[];for(let i=0;i<=20;i++){const q=c.getPointAtLength(n*i/20);o.push(pt([q.x,q.y]))}return'M'+o.join('L')};
+ let h=`<defs><linearGradient id="hg" x2="0" y2="1"><stop stop-color="#3a2f5c"/><stop offset="1" stop-color="#221a38"/></linearGradient><clipPath id="hc"><path d="M${out.join('L')}Z"/></clipPath></defs><path d="M${out.join('L')}Z" fill="url(#hg)" stroke="#c9a24b" stroke-width="2"/><g clip-path="url(#hc)">`;
+ for(const k in M.Z)h+=`<path class="z" d="${poly([...M.Z[k],M.Z[k][0]],1)}" fill="${ZC[k]}" fill-opacity="${sel==k?.5:.2}" stroke="${ZC[k]}" stroke-width="${sel==k?2.2:.9}"/>`;
+ h+='</g><g stroke="#f0d696" fill="none" pointer-events="none">';for(let i=0;i<=10;i++)h+=`<path d="${poly([[i*30,0],[i*30,360]])}" stroke-width=".7" opacity=".3"/>`;for(let j=0;j<=12;j++)h+=`<path d="${poly([[0,j*30],[300,j*30]])}" stroke-width=".7" opacity=".3"/>`;h+='</g>';
+ const all=[...B.chapters.find(c=>c.id=='minor').items.filter(x=>/^L /.test(x.shape)).map(x=>[x.id,x.shape,COL.minor,1.8,x.name]),['r-influence','L 206,290 184,250 158,205',COL.minor,1.8,B.chapters.find(c=>c.id=='bond').items.find(x=>x.id=='r-influence').name],...MAIN.map(m=>[m[0],'L '+m[1],COL[m[0]],3.6,B.chapters.find(c=>c.id==m[0]).name])];
+ /* «Моя рука»: замість зразків — лінії останнього скану */
+ const KC={bond:'bond',influence:'minor',travel:'minor',children:'bond',healer:'minor',sister:'signs',single:'heart'},GO={influence:'r-influence',mars:'n-mars',girdle:'n-girdle',intuition:'n-intuition',solomon:'n-solomon',saturn:'n-saturn',lasciva:'n-lasciva',bracelets:'n-bracelets',travel:'n-travel',accident:'n-accident',children:'r-children',healer:'n-healer',sister:'z-sister',single:'h-single'};
+ const mineL=ht=='my'&&Array.isArray(own.lines)&&own.lines.length?own.lines:null;
+ if(mineL)for(const l of mineL){const c=COL[l.k]||COL[KC[l.k]]||COL.minor,id=GO[l.k]||l.k,nm=(all_(id)||B.chapters.find(c=>c.id==id)||{}).name||'',w=['heart','head','life','fate','single'].includes(l.k)?3.6:2.4;h+=`<g tabindex="0" role="button" data-go="${esc(id)}" aria-label="${esc(nm)}">`+l.p.map((p,i)=>{const d='M'+p.map(pt).join('L');return`<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#120f1c" stroke-opacity=".7" stroke-width="${w+2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${i?w*.7:w}" stroke-linecap="round"${l.w?' stroke-dasharray="5 5"':''}/>`}).join('')+'</g>'}
+ else for(const[id,s,c,w,nm]of all)h+=`<g tabindex="0" role="button" data-go="${id}" aria-label="${esc(nm)}">`+s.split(';').filter(q=>q[0]=='L').map(q=>{const d=sp(q.slice(2));return`<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#120f1c" stroke-opacity=".7" stroke-width="${w+2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}).join('')+'</g>';
+ h+='<g class="zn">';for(const k in M.Z){const q=T(...M.zoneCenter(k)),w=zname(k).split(/,| (?:або|or|oder) /)[0].split(' ');h+=`<g tabindex="0" role="button" data-z="${k}" aria-label="${esc(zname(k))}" aria-pressed="${sel==k}"><circle cx="${q[0]}" cy="${q[1]}" r="17" fill="transparent"/>${w.map((s,i)=>`<text x="${q[0].toFixed(1)}" y="${(q[1]+4+(i-(w.length-1)/2)*11).toFixed(1)}">${esc(s)}</text>`).join('')}</g>`}
+ h+='</g><g class="gl">';for(let i=0;i<10;i++){const q=T(i*30+15,360);h+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+9).toFixed(1)}">${M.COLS[i]}</text>`}for(let j=0;j<12;j++){const q=T(300,j*30+15);h+=`<text x="${(q[0]+9).toFixed(1)}" y="${(q[1]+3).toFixed(1)}">${j+1}</text>`}
+ $('hand').innerHTML=h+'</g>';
+ const ty=k=>B.chapters.find(c=>c.id=='shape').items.find(x=>x.id=='e-'+k).name;
+ $('types').setAttribute('aria-label',u.hand);$('types').innerHTML=[...(own&&own.marks?[['my',u.myhand]]:[]),['',u.anyhand],...['earth','air','water','fire'].map(k=>[k,ty(k)])].map(q=>`<button class="chip" data-t="${q[0]}" aria-pressed="${ht==q[0]}">${esc(q[1])}</button>`).join('');
+ const Zn=$('zone');if(!sel){Zn.innerHTML=`<p class="note">${esc(u.zhint)}</p>`;return}
+ const x=all_('g-'+sel),L=B.chapters.flatMap(c=>c.items.map(i=>({i,c,p:pathOf(i,c.id)}))).filter(q=>q.p).map(q=>({...q,r:M.route(q.p)})),li=(h,f)=>{const a=L.filter(f);return a.length?`<h4>${esc(h)}</h4><p class="lk">${a.map(q=>`<a href="#${q.i.id}">${esc(q.c.name+': '+(lang=='de'?q.i.name:q.i.name[0].toLowerCase()+q.i.name.slice(1)))}</a>`).join('')}</p>`:''};
+ Zn.innerHTML=`<h3 style="color:${ZC[sel]}">${esc(x.name)}</h3><p class="dim">${esc(x.look)}</p><p>${esc(x.now)}</p>${li(u.zstart,q=>q.r.start.z==sel)}${li(u.zend,q=>q.r.end.z==sel&&q.r.start.z!=sel)}${li(u.zpass,q=>q.r.zones.slice(1,-1).includes(sel))}<p class="lk"><a href="#g-${sel}">${esc(u.old)}</a></p>`}
+const all_=id=>all().find(x=>x.id==id);
+$('types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ht=b.dataset.t;hand()}};
 async function load(l){const my=++req;try{if(!cache[l]){const r=await fetch(`book-${l}.json`);if(!r.ok)throw 0;cache[l]=await r.json()}if(my!=req)return;lang=l;B=cache[l];route();chrome();show();toTarget()}
  catch{if(my!=req)return;const u=B?B.ui:{err:'Текст не завантажився. / The text did not load.',retry:'Retry'};$('out').innerHTML=`<p>${u.err}</p><button id="retry">${u.retry}</button>`;$('retry').onclick=()=>load(l)}}
 let target='';
@@ -40,8 +70,10 @@ function route(){let h=location.hash.slice(1);const c=B.chapters.find(c=>c.items
 function toTarget(){if(target){const a=$('x-'+target);if(a){a.style.scrollMarginTop='64px';a.scrollIntoView({block:'start'})}}}
 function go(id){$('q').value='';if(location.hash.slice(1)!=id)location.hash=id;else{view=id;show()}$('bar').scrollIntoView({block:'start'})}
 addEventListener('hashchange',()=>{if(!B)return;route();show();toTarget();$('nav').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})});
-$('nav').onclick=$('hand').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
-$('hand').onkeydown=e=>{const b=e.target.closest('[data-go]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();go(b.dataset.go)}};
+$('nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+/* дотик біля лінії відкриває лінію, деінде — ділянку під пальцем */
+$('hand').onclick=e=>{const z=e.target.closest('[data-z]'),b=e.target.closest('[data-go]');if(b)return go(b.dataset.go);let k=z&&z.dataset.z;if(!k){const p=e.target.closest('.z');if(p)k=Object.keys(M.Z)[[...$('hand').querySelectorAll('.z')].indexOf(p)]}if(k){sel=sel==k?null:k;hand()}};
+$('hand').onkeydown=e=>{const b=e.target.closest('[data-go],[data-z]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();b.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 $('q').oninput=()=>B&&show();
 const parts=x=>[x.name,x.look,B.ui.old+'. '+x.old,B.ui.now+'. '+x.now,x.ask];
 $('out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let p=null;

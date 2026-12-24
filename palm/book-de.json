@@ -2,7 +2,7 @@
 "lang": "de",
 "ui": {
 "title": "Atlas der Handlinien",
-"sub": "{n} Merkmale, {c} Kapitel, drei Sprachen. Tippe auf eine Linie oder wähle ein Kapitel.",
+"sub": "{n} Merkmale. Tippe auf eine Zone oder Linie der Hand.",
 "search": "Suche: Gabel, Insel, Jupiter",
 "guide": "So liest man",
 "mine": "Meine Hand",
@@ -21,11 +21,18 @@
 "sure": "Zum Löschen erneut tippen",
 "err": "Der Text wurde nicht geladen.",
 "retry": "Erneut versuchen",
-"scan": "Handscanner öffnen",
 "found": "Gefunden: {n}",
 "mod": "moderne Tradition",
 "alt": "Andere Deutungen",
-"altnote": "Behauptungen alter Autoren und moderner Handleser. Sie widersprechen sich oft, und Belege gibt es nicht. Bei Gesundheitsfragen hilft der Arzt, nicht die Hand."
+"altnote": "Behauptungen alter Autoren und moderner Handleser. Sie widersprechen sich oft, und Belege gibt es nicht. Bei Gesundheitsfragen hilft der Arzt, nicht die Hand.",
+"route": "Verlauf",
+"zstart": "Hier beginnen",
+"zend": "Hier enden",
+"zpass": "Hier hindurch laufen",
+"myhand": "Meine Hand",
+"anyhand": "Muster",
+"hand": "Handform",
+"zhint": "Wo eine Linie beginnt und wo sie endet, verändert ihre Bedeutung. Tippe auf eine Zone, um ihre Linien zu sehen."
 },
 "chapters": [
 {
@@ -1136,6 +1143,16 @@
 "old": "Cheiro: Wärme, Anziehung, Sinnlichkeit. Dale: Ein kleiner Berg heißt Kühle.",
 "now": "Nähe, Genuss, Körper. Schatten: Vergnügen statt Nähe.",
 "ask": "Wann habe ich zuletzt etwas Einfaches langsam genossen?"
+},
+{
+"id": "g-neptune",
+"src": "M",
+"shape": "Z 158,318",
+"name": "Neptun",
+"look": "Die Mitte der Handwurzel, zwischen Venus und Mond, über dem Handgelenk.",
+"old": "Cheiro und Dale nannten ihn nicht gesondert. Die moderne Handlesekunst sucht hier die Verbindung von Bewusstem und Unbewusstem und Ausstrahlung.",
+"now": "Der Ort, an dem Instinkt auf Fantasie trifft. Schatten: sich in der Stimmung anderer auflösen.",
+"ask": "Was spüre ich, bevor ich es erklären kann?"
 }
 ]
 },

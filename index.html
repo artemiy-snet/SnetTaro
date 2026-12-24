@@ -4494,9 +4494,12 @@ el('histBtn').addEventListener('click',openDiary);
 
 <!-- ================= Долоня: сканер ліній і атлас (palm/), читає той самий диктор ================= -->
 <style>
-  body.palmOn #app{visibility:hidden;} body.palmOn #siDrawer{display:none !important;}
+  body.palmOn #app{visibility:hidden;} body.palmOn #overlay{z-index:70;} body.palmOn #siDrawer{display:none !important;}
   #palmLayer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;}
-  #palmLayer .palmBar .hdrBtn.on{border-color:var(--gold);color:var(--gold);background:rgba(201,162,75,.08);}
+  #palmLayer{background:#0b0812;} #palmLayer .palmBar{justify-content:flex-start;gap:4px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 2px;}
+  #palmLayer .palmBar button{background:none;border:0;border-bottom:1px solid transparent;color:#a9a1c0;font:400 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;min-height:44px;padding:0 12px;cursor:pointer;}
+  #palmLayer .palmBar button.on{color:var(--gold);border-color:var(--gold);} #palmLayer .palmBar button[data-p="x"]{margin-left:auto;font-size:20px;letter-spacing:0;min-width:44px;}
+  #palmLayer .palmBar button:focus-visible{outline:2px solid var(--teal);outline-offset:-4px;}
   #palmLayer iframe{flex:1;width:100%;border:0;background:transparent;}
   .hdrRow{gap:5px;} .hdrBtn{padding:6px 9px;} .hdrBtn.hdrLang{padding:6px 7px;}
 </style>
@@ -4511,20 +4514,37 @@ function openPalm(){
   if(layer) return;
   window.ttsStopAll && ttsStopAll();
   layer=document.createElement('div'); layer.id='palmLayer';
-  layer.innerHTML=`<div class="palmBar"><button class="hdrBtn" data-p="index">${T`Сканер`}</button><button class="hdrBtn" data-p="atlas">${T`Атлас ліній`}</button><button class="hdrBtn" data-p="x">${T`Закрити`}</button></div>`;
+  layer.innerHTML=`<div class="palmBar"><button data-p="index">${T`Скан`}</button><button data-p="atlas">${T`Атлас`}</button><button data-p="x" aria-label="${T`Закрити`}">×</button></div>`;
   frame=document.createElement('iframe'); frame.title=t('Долоня'); frame.allow='camera'; frame.src='palm/index.html';
   frame.addEventListener('load',mark); layer.appendChild(frame); document.body.appendChild(layer); document.body.style.overflow='hidden'; document.body.classList.add('palmOn');
   layer.addEventListener('click',e=>{ const p=e.target.dataset && e.target.dataset.p; if(!p) return; if(p==='x') closePalm(); else frame.contentWindow.location.replace(new URL('palm/'+p+'.html',document.baseURI).href); });
   if(!pushed){ window.history.pushState({palm:1},''); pushed=true; }
 }
+const sheet=()=>overlay.classList.contains('show')&&(overlay.classList.remove('show'),true); // спершу закриваємо аркуш налаштувань поверх «Долоні»
 function closePalm(){
   if(!layer) return;
   window.ttsStopAll && ttsStopAll();
   layer.remove(); layer=frame=null; document.body.style.overflow=''; document.body.classList.remove('palmOn'); window.Start && Start.palmClosed();
   if(pushed){ pushed=false; if(window.history.state && window.history.state.palm) window.history.back(); }
 }
-window.addEventListener('popstate',()=>{ if(layer && !(window.history.state && window.history.state.palm)){ pushed=false; closePalm(); } });
-window.PalmLayer={ open:openPalm, close:closePalm, get shown(){ return !!layer; } };
+window.addEventListener('popstate',()=>{ if(layer && !(window.history.state && window.history.state.palm)){ if(sheet()){ window.history.pushState({palm:1},''); return; } pushed=false; closePalm(); } });
+window.PalmLayer={ open:openPalm, close:()=>{ sheet()||closePalm(); }, get shown(){ return !!layer; } };
+/* ШІ для «Долоні»: запит іде напряму до Anthropic із ключем користувача; у рамку ключ не передаємо */
+window.PalmAI={
+  key:async()=>!!(await idbGetSetting('apiKey')),
+  consent:async v=>{ if(v===true) await idbSetSetting('palmAI',true); return (await idbGetSetting('palmAI'))===true; },
+  voice:async()=>{ const m=await idbGetSetting('aiMode'); return m && m!=='default' && AI_MODES[m] ? t('Манера мовлення: ')+AI_MODES[m].flavor : ''; },
+  settings(done){ let seen=false; const o=new MutationObserver(()=>{ if(overlay.classList.contains('show')) seen=true; else if(seen){ o.disconnect(); setTimeout(()=>layer&&done&&done(),250); } }); o.observe(overlay,{attributes:true,attributeFilter:['class']}); openAISettings(); },
+  async diary(text){ if(window.Diary && (await idbGetSetting('diaryAuto'))!==false) return Diary.addPalm(text); },
+  report(text){ location.href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent(t('SnetTaro: скарга на відповідь ШІ'))+'&body='+encodeURIComponent(t('Що не так із цією відповіддю? Опишіть, будь ласка:')+'\n\n\n---\n'+t('Долоня')+' · lang: '+(window.LANG||'uk')+'\n\n'+t('Фрагмент відповіді:')+'\n'+String(text).slice(0,700)); },
+  async call(body,signal){
+    const key=await idbGetSetting('apiKey'); let res, data=null; const late=new AbortController(), timer=setTimeout(()=>late.abort(),240000), stop=()=>late.abort(); if(signal) signal.addEventListener('abort',stop);
+    try{ res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:late.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)}); data=await res.json(); }
+    catch(e){ if(!res) throw new Error(t('Немає зв’язку з Anthropic. Перевір інтернет і спробуй ще.')); }
+    finally{ clearTimeout(timer); }
+    if(!res.ok || !data){ const m=data&&data.error&&data.error.message||''; throw new Error(res.status===401?t('Ключ Anthropic не підійшов. Перевір його в налаштуваннях ШІ.'):res.status===429||res.status>=500?t('Claude зараз перевантажений. Спробуй за хвилину.'):m||t('Помилка запиту (HTTP ')+res.status+')'); }
+    return data;
+  } };
 el('palmBtn').addEventListener('click',openPalm);
 if(location.hash==='#palm'){ window.history.replaceState(null,'',location.pathname+location.search); openPalm(); }
 })();
