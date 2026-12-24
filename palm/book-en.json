@@ -205,7 +205,7 @@
 "src": "CM",
 "shape": "L 76,114 115,116 150,136;L 150,136 188,150 222,160;L 150,136 175,170 190,210",
 "name": "Forked end",
-"look": "The line splits into a straight and a sloping branch.",
+"look": "The line splits into a straight and a sloping branch. Also called the writer's fork.",
 "old": "Cheiro: a double mind, practical and imaginative, so choices come harder. Markun: a small fork is diplomacy.",
 "now": "You see both sides. Shadow: understanding everyone except yourself.",
 "ask": "If I had one minute to decide, what would I choose?"
@@ -717,7 +717,7 @@
 "src": "CDW",
 "shape": "L 66,150 88,162 106,200 112,245 104,295",
 "name": "Mars line",
-"look": "A second arc inside the life line.",
+"look": "A second arc inside the life line. Its modern name is the guardian angel line.",
 "old": "Cheiro: a reserve of resilience, a good sign for soldiers. Dale: it strengthens the life line.",
 "now": "You have a second support. Shadow: seeking danger in order to feel it.",
 "ask": "What or whom do I lean on when the main thing shakes?"
@@ -945,6 +945,16 @@
 "old": "Cheiro: a sign of protection on any line.",
 "now": "A boundary that protects. Shadow: the frame becomes a cage.",
 "ask": "Which of my boundaries protects me, and which holds me?"
+},
+{
+"id": "z-teacher",
+"src": "T",
+"shape": "Q 97,76",
+"name": "Teacher's square",
+"look": "A small square on the mount of Jupiter, under the index finger.",
+"old": "Modern tradition: a gift for teaching and giving advice.",
+"now": "You can explain hard things. Shadow: lecturing when someone only wanted to talk.",
+"ask": "What have I learned from the person I teach?"
 },
 {
 "id": "z-triangle",

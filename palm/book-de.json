@@ -205,7 +205,7 @@
 "src": "CM",
 "shape": "L 76,114 115,116 150,136;L 150,136 188,150 222,160;L 150,136 175,170 190,210",
 "name": "Gabel am Ende",
-"look": "Die Linie teilt sich in einen geraden und einen geneigten Zweig.",
+"look": "Die Linie teilt sich in einen geraden und einen geneigten Zweig. Auch Schriftstellergabel genannt.",
 "old": "Cheiro: doppelter Sinn, praktisch und bildhaft, darum fällt die Wahl schwerer. Markun: Eine kleine Gabel heißt Diplomatie.",
 "now": "Du siehst beide Seiten. Schatten: alle verstehen außer dich selbst.",
 "ask": "Hätte ich eine Minute, was würde ich wählen?"
@@ -717,7 +717,7 @@
 "src": "CDW",
 "shape": "L 66,150 88,162 106,200 112,245 104,295",
 "name": "Marslinie",
-"look": "Ein zweiter Bogen innerhalb der Lebenslinie.",
+"look": "Ein zweiter Bogen innerhalb der Lebenslinie. Moderner Name: Schutzengellinie.",
 "old": "Cheiro: Reserve an Widerstandskraft, gutes Zeichen für Soldaten. Dale: Sie stärkt die Lebenslinie.",
 "now": "Du hast eine zweite Stütze. Schatten: Gefahr suchen, um sie zu spüren.",
 "ask": "Worauf stütze ich mich, wenn das Wichtigste wankt?"
@@ -945,6 +945,16 @@
 "old": "Cheiro: Schutzzeichen auf jeder Linie.",
 "now": "Eine Grenze, die schützt. Schatten: Der Rahmen wird zum Käfig.",
 "ask": "Welche Grenze schützt mich, und welche hält mich fest?"
+},
+{
+"id": "z-teacher",
+"src": "T",
+"shape": "Q 97,76",
+"name": "Lehrerquadrat",
+"look": "Ein kleines Quadrat auf dem Jupiterberg, unter dem Zeigefinger.",
+"old": "Moderne Tradition: Begabung zu lehren und zu raten.",
+"now": "Du kannst Schweres erklären. Schatten: belehren, wenn jemand nur erzählen wollte.",
+"ask": "Was habe ich von dem gelernt, den ich lehre?"
 },
 {
 "id": "z-triangle",

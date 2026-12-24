@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <title>SnetTaro</title>
 <link rel="manifest" href="manifest.json"/>
 <link rel="icon" href="icon-192.png"/>
@@ -47,7 +47,7 @@
       radial-gradient(ellipse at 50% -10%, #2a2145 0%, transparent 55%),
       radial-gradient(ellipse at 50% 110%, #241a3a 0%, transparent 50%),
       var(--bg); min-height:100vh;}
-  #app{max-width:540px;margin:0 auto;padding:18px 16px 44px;position:relative;min-height:100vh;isolation:isolate;}
+  #app{max-width:540px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(44px + env(safe-area-inset-bottom,0px));position:relative;min-height:100vh;isolation:isolate;}
 
   header{text-align:center;position:relative;margin-bottom:4px;}
   header .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim);}
@@ -218,7 +218,7 @@
   #overlay{position:fixed;inset:0;background:rgba(10,8,18,.72);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center;z-index:20;}
   #overlay.show{display:flex;}
   #detail{width:100%;max-width:540px;background:var(--parchment);color:var(--ink);border-radius:18px 18px 0 0;
-    padding:20px 20px 24px;max-height:86vh;overflow-y:auto;animation:slideUp .28s ease;}
+    padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:86vh;overflow-y:auto;animation:slideUp .28s ease;}
   @keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
   #detail .dpos{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);text-align:center;}
   #detail .dhead{display:flex;align-items:center;gap:12px;margin:6px 0 12px;}
@@ -420,42 +420,47 @@
 </style>
 </head>
 <body>
-<!-- ================= Стартова сторінка: карта з двома боками (Таро / Долоня) ================= -->
+<!-- ================= Стартова сторінка: карта на весь екран з двома боками (Таро / Долоня) ================= -->
 <style>
-  #startLayer{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;
-    padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(12px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 85% 55% at 50% 46%,#1c3348 0%,#0c1828 48%,#050912 100%);transition:opacity .45s ease;}
-  #startLayer[hidden]{display:none;} #startLayer.gone{opacity:0;pointer-events:none;} body.startOn{overflow:hidden;} body.startOn #app{visibility:hidden;}
-  #stSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
-  #stStage{--h:min(calc(100vh - 190px),calc(92vw*1.7778),860px);--h:min(calc(100dvh - 190px),calc(92vw*1.7778),860px);position:relative;height:var(--h);width:calc(var(--h)*.5625);perspective:1500px;flex:0 0 auto;}
-  #stCard{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;}
-  .stFace{position:absolute;inset:0;border-radius:calc(var(--h)*.026);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0a1422 center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(226,184,102,.35),0 0 46px rgba(255,176,84,.22),0 24px 60px rgba(0,0,0,.6);}
-  .stFace.back{transform:rotateY(180deg);} .stFace.tarot{background-image:url(start/tarot.webp);} .stFace.palm{background-image:url(start/palm.webp);}
-  .stFace i{position:absolute;inset:0;background:center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.1;animation:stPulse 4.2s ease-in-out infinite;pointer-events:none;} .stFace.tarot i{background-image:url(start/tarot-glow.webp);} .stFace.palm i{background-image:url(start/palm-glow.webp);}
-  .stFace::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 42%,rgba(255,236,190,.20) 50%,transparent 58%);transform:translateX(-90%);animation:stSheen 7s ease-in-out 1.2s infinite;pointer-events:none;}
-  @keyframes stPulse{50%{opacity:.95;}} @keyframes stSheen{0%,55%{transform:translateX(-90%);}85%,100%{transform:translateX(90%);}}
-  #stStage button{position:absolute;top:0;bottom:0;background:none;border:0;padding:0;cursor:pointer;color:#f3cf7a;-webkit-tap-highlight-color:transparent;z-index:2;}
-  #stPrev{left:calc((100vw - 100%)/-2);width:calc((100vw - 100%)/2 + 25%);} #stNext{right:calc((100vw - 100%)/-2);width:calc((100vw - 100%)/2 + 25%);} #stGo{left:25%;right:25%;}
-  #stPrev span,#stNext span{position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;border:1px solid rgba(243,207,122,.6);background:rgba(8,14,26,.72);display:grid;place-items:center;font:22px/1 var(--serif);padding-bottom:3px;box-sizing:border-box;animation:stNudge 3.4s ease-in-out infinite;}
-  #stPrev span{left:max(6px,calc((100vw - var(--h)*.5625)/2 - 10px));} #stNext span{right:max(6px,calc((100vw - var(--h)*.5625)/2 - 10px));--d:4px;} #stPrev span{--d:-4px;} @keyframes stNudge{50%{transform:translateX(var(--d));}}
-  #startLayer button:focus-visible{outline:2px solid #6fc7bd;outline-offset:-4px;border-radius:14px;}
-  .stName{font:600 clamp(19px,2.9vh,26px)/1.1 var(--serif);letter-spacing:.08em;color:#f6dfa4;margin:0;text-shadow:0 0 22px rgba(255,190,100,.45);position:relative;}
-  .stSub{font:13.5px/1.45 var(--sans);color:#c4cbd9;margin:0;text-align:center;padding:0 20px;position:relative;min-height:1.45em;} .stHint{text-wrap:balance;font:12.5px/1.4 var(--sans);color:#98a4b8;margin:0;text-align:center;padding:0 20px;position:relative;}
-  .stTabs{display:flex;gap:8px;position:relative;} .stTabs button{min-width:112px;min-height:44px;font:600 17px var(--serif);color:#c4b98f;background:rgba(10,18,32,.6);border:1px solid rgba(201,162,75,.35);border-radius:22px;padding:6px 20px;cursor:pointer;} .stTabs button[aria-pressed=true]{color:#231708;border-color:#f3d38a;background:linear-gradient(180deg,#f6dc98,#e0b25a 48%,#b9852f);box-shadow:0 4px 18px rgba(255,170,70,.3);}
-  @media (max-height:560px){.stHint{display:none;} #stStage{--h:min(calc(100vh - 140px),860px);--h:min(calc(100dvh - 140px),860px);}}
+  #startLayer{position:fixed;inset:0;z-index:65;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;background:radial-gradient(ellipse 80% 50% at 50% 50%,#12283c 0%,#091320 50%,#04070d 100%);transition:opacity .45s ease;}
+  #startLayer[hidden]{display:none;} #startLayer.gone{opacity:0;pointer-events:none;} body.startOn{overflow:hidden;} body.startOn #app,body.startOn #siDrawer{visibility:hidden;}
+  /* на телефоні сцена дорівнює екрану; на широкому екрані — карта на всю висоту */
+  #stStage{position:absolute;top:0;bottom:0;left:50%;width:min(100vw,62vh);transform:translateX(-50%);perspective:1500px;}
+  #stCard{--x:0;--y:0;position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;}
+  .stFace{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#07101c;box-shadow:0 0 60px rgba(255,176,84,.18);} .stFace.back{transform:rotateY(180deg);}
+  .stFace>*{position:absolute;pointer-events:none;}
+  .stSky,.stGold{inset:0;transform:translate3d(calc(var(--x)*-1.7%),calc(var(--y)*-1.1%),0) scale(1.05);}
+  .stSky{background:url(start/sky.webp) center/100% 100%;} .tall .stSky{background-image:url(start/sky-tall.webp);}
+  /* переливи: кольорова фольга видна лише крізь золоті місця малюнка */
+  .stGold{-webkit-mask:url(start/gold.webp) center/100% 100%;mask:url(start/gold.webp) center/100% 100%;mix-blend-mode:color-dodge;opacity:.85;} .tall .stGold{-webkit-mask-image:url(start/gold-tall.webp);mask-image:url(start/gold-tall.webp);}
+  .stGold::before{content:"";position:absolute;inset:-60% -160%;background:repeating-linear-gradient(112deg,#1a1206 0%,#7a5a18 4%,#ffd98a 7%,#ff9ec4 9.5%,#8fd8ff 12%,#9dffd6 14%,#7a5a18 17%,#1a1206 20%);transform:translate3d(calc(var(--x)*17%),calc(var(--y)*7%),0);}
+  .stFig{left:50%;top:49.5%;width:var(--fw,88%);aspect-ratio:1152/1240;background:center/100% 100% no-repeat;transform:translate3d(calc(-50% + var(--x)*var(--k,3.4%)),calc(-50% + var(--y)*var(--k,3.4%)*.6),0);} .tall .stFig{--fw:104%;top:50.5%;}
+  .stFig.hand{background-image:url(start/hand.webp);} .stFig.lines{background-image:url(start/hand-glow.webp);mix-blend-mode:screen;animation:stPulse 4s ease-in-out infinite;}
+  .stFig.cb{--k:1.3%;background-image:url(start/cards-back.webp);} .stFig.cf{--k:4%;background-image:url(start/cards-front.webp);}
+  .stAura{left:50%;top:50%;width:120%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,190,105,.34),rgba(255,160,80,.10) 38%,transparent 62%);transform:translate(-50%,-50%);animation:stPulse2 5s ease-in-out infinite;}
+  /* відблиск і веселка по всій карті, біжать за нахилом */
+  .stGlare{inset:0;mix-blend-mode:screen;background:radial-gradient(circle at calc(50% - var(--x)*55%) calc(38% - var(--y)*45%),rgba(255,240,205,.16),transparent 46%),linear-gradient(118deg,transparent calc(18% + var(--x)*42%),rgba(255,120,190,.16) calc(30% + var(--x)*42%),rgba(120,205,255,.18) calc(40% + var(--x)*42%),rgba(130,255,205,.13) calc(50% + var(--x)*42%),transparent calc(64% + var(--x)*42%));}
+  @keyframes stPulse{0%,100%{opacity:.15;}50%{opacity:1;}} @keyframes stPulse2{0%,100%{opacity:.6;}50%{opacity:1;}}
+  #stDust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .stName,.stPlate{position:absolute;left:0;right:0;margin:0;text-align:center;pointer-events:none;} .stName{top:23.4%;transform:translateY(-50%);font:600 clamp(20px,3vh,28px)/1 var(--serif);letter-spacing:.1em;color:#f6dfa4;text-shadow:0 0 20px rgba(255,190,100,.6),0 1px 3px #000;} #startLayer:not(.tall) .stName{display:none;}
+  .stPlate{top:71%;padding:6px 17% 12px;background:radial-gradient(ellipse 48% 50% at 50% 50%,rgba(5,11,20,.8) 25%,rgba(5,11,20,.5) 60%,transparent);} #startLayer:not(.tall) .stPlate span{display:none;} .tall .stPlate{top:72.6%;} .stPlate b{display:block;font:600 clamp(26px,4.3vh,40px)/1.1 var(--serif);color:#ffe9b8;text-shadow:0 0 26px rgba(255,180,80,.75),0 2px 4px #000;} .stPlate span{display:block;font:14px/1.4 var(--sans);color:#dfe4ee;margin-top:4px;text-shadow:0 1px 4px #000;} .stPlate small{display:block;font:12.5px/1.4 var(--sans);color:#aeb9cc;margin-top:4px;text-wrap:balance;text-shadow:0 1px 4px #000;transition:opacity .8s;}
+  #stStage button{position:absolute;top:0;bottom:0;background:none;border:0;padding:0;cursor:pointer;color:#f3cf7a;-webkit-tap-highlight-color:transparent;z-index:2;} #stPrev{left:0;width:24%;} #stNext{right:0;width:24%;} #stGo{left:24%;right:24%;}
+  #stStage button span{position:absolute;top:77%;width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,207,122,.6);background:rgba(8,14,26,.6);display:grid;place-items:center;font:24px/1 var(--serif);padding-bottom:4px;box-sizing:border-box;animation:stNudge 3.2s ease-in-out infinite;} #stPrev span{left:16%;--d:-4px;} #stNext span{right:16%;--d:4px;} .tall #stStage button span{top:74%;}
+  @keyframes stNudge{50%{transform:translateX(var(--d));}} #startLayer button:focus-visible{outline:2px solid #6fc7bd;outline-offset:-6px;border-radius:14px;}
   header h1{cursor:pointer;}
-  @media (prefers-reduced-motion:reduce){.stFace i,.stFace::after,#stPrev span,#stNext span{animation:none;} .stFace::after{display:none;} .stFace i{opacity:.4;}}
+  @media (prefers-reduced-motion:reduce){.stFig.lines,.stAura,#stStage button span{animation:none;}}
 </style>
 <div id="startLayer" hidden>
-  <canvas id="stSky" aria-hidden="true"></canvas>
-  <p class="stName">SnetTaro</p>
-  <div id="stStage"><div id="stCard"><div class="stFace tarot"><i></i></div><div class="stFace palm back"><i></i></div></div>
+  <div id="stStage"><div id="stCard">
+    <div class="stFace tarot"><div class="stSky"></div><div class="stGold"></div><div class="stGlare"></div><div class="stAura"></div><div class="stFig cb"></div><div class="stFig cf"></div></div>
+    <div class="stFace palm back"><div class="stSky"></div><div class="stGold"></div><div class="stGlare"></div><div class="stAura"></div><div class="stFig hand"></div><div class="stFig lines"></div></div></div>
+    <canvas id="stDust" aria-hidden="true"></canvas>
+    <p class="stName">SnetTaro</p>
+    <div class="stPlate" aria-live="polite"><b id="stMode"></b><span id="stSub"></span><small id="stHint">Торкнись середини, щоб увійти. Торкнись краю, щоб перегорнути.</small></div>
     <button id="stPrev" type="button" aria-label="Перегорнути карту вліво"><span aria-hidden="true">‹</span></button><button id="stGo" type="button"></button><button id="stNext" type="button" aria-label="Перегорнути карту вправо"><span aria-hidden="true">›</span></button></div>
-  <p class="stSub" id="stSub" aria-live="polite"></p>
-  <div class="stTabs"><button type="button" data-st="0">Таро</button><button type="button" data-st="1">Долоня</button></div>
-  <p class="stHint">Торкнись середини, щоб увійти. Торкнись краю, щоб перегорнути.</p>
 </div>
 <script>/* показуємо до першого кадру; у межах одного запуску — лише раз */
-(function(){ var on=location.hash!=='#palm'; try{ if(sessionStorage.getItem('snettaro-in')) on=false; }catch(e){} if(on){ document.getElementById('startLayer').hidden=false; document.body.classList.add('startOn'); } })();
+(function(){ var on=location.hash!=='#palm', L=document.getElementById('startLayer'); try{ if(sessionStorage.getItem('snettaro-in')) on=false; }catch(e){} if(innerHeight/Math.min(innerWidth,innerHeight*.62)>1.88) L.classList.add('tall'); if(on){ L.hidden=false; document.body.classList.add('startOn'); } })();
 </script>
 <div id="app">
   <header>
@@ -3286,6 +3291,7 @@ try{ Promise.resolve(idbGetSetting('fxSound')).then(v=>{ fx.sound=!!v; paint(); 
     && !el('overlay').classList.contains('show') && remaining.length>1;
   let mode=null;
   function onMotion(ev){
+    if(document.body.classList.contains('startOn')||document.body.classList.contains('palmOn')||document.body.classList.contains('diaryOn')) return; // під стартовою карткою, «Долонею» і щоденником не тасуємо
     const m = canShuffle() ? 'deck' : (canFan() ? 'fan' : null);
     if(!m){ return; }
     const a = ev.acceleration && ev.acceleration.x!=null ? ev.acceleration : null;
@@ -4505,46 +4511,67 @@ if(location.hash==='#palm'){ window.history.replaceState(null,'',location.pathna
 <script>
 /* ---------- Стартова сторінка ---------- */
 (function(){
-const layer=el('startLayer'), card=el('stCard'), stage=el('stStage'), go=el('stGo'), RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const layer=el('startLayer'), card=el('stCard'), stage=el('stStage'), go=el('stGo'), faces=[...card.children], plate=layer.querySelector('.stPlate'), brand=layer.querySelector('.stName'), RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 translateStatic(layer);
-const MODES=[[t('Таро'),t('Розклади, значення карт і щоденник')],[t('Долоня'),t('Сканер ліній руки й атлас')]];
-let side=0, turn=0, ang=0, raf=0, tilt=[0,0], from=false, busy=false; // turn — скільки пів обертів зроблено, ang — кут на екрані
+const MODES=[[t('Таро'),t('Розклади, значення карт і щоденник')],[t('Долоня'),t('Сканер ліній руки й атлас')]], lim=(v,m)=>Math.max(-m,Math.min(m,v)), buzz=p=>{ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} };
+let side=0, turn=0, ang=0, tw=null, from=false, busy=false; // turn — скільки пів обертів зроблено, ang — кут на екрані
 try{ side=localStorage.getItem('snettaro-face')==='1'?1:0; }catch(e){} turn=side; ang=side*180;
-const put=(z=1)=>{ card.style.transform=`rotateX(${tilt[1]}deg) rotateY(${ang+tilt[0]}deg) scale(${z})`; };
-function label(){ go.setAttribute('aria-label',t('Увійти: ')+MODES[side][0]); el('stSub').textContent=MODES[side][1]; layer.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.st===side)); }
-function spin(){ // пружний доворот до найближчого потрібного боку
-  cancelAnimationFrame(raf); const goal=turn*180; if(RM){ ang=goal; put(); return; }
-  const a0=ang, t0=performance.now(), D=Math.max(260,Math.min(820,Math.abs(goal-a0)*4.4));
-  (function f(n){ const k=Math.min(1,(n-t0)/D), e=1-Math.pow(1-k,3); ang=a0+(goal-a0)*e; put(1-.07*Math.sin(Math.PI*k)*Math.min(1,Math.abs(goal-a0)/180)); if(k<1) raf=requestAnimationFrame(f); })(t0);
+function label(){ go.setAttribute('aria-label',t('Увійти: ')+MODES[side][0]); el('stMode').textContent=MODES[side][0]; el('stSub').textContent=MODES[side][1]; }
+const spin=()=>{ tw={a:ang,b:turn*180,t:performance.now()}; tw.d=RM?1:Math.max(280,Math.min(900,Math.abs(tw.b-tw.a)*4.8)); };
+function flip(d){ if(busy) return; turn+=d; side=((turn%2)+2)%2; try{ localStorage.setItem('snettaro-face',side); }catch(e){} buzz(12); label(); spin(); }
+
+/* рух телефону: нахил відносно звичного положення руки плюс швидкість повороту (гіроскоп) */
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)?-1:1, S={x:0,y:0,rx:0,ry:0,base:null,t:0}; let live=false;
+function motion(e){
+  if(layer.hidden||document.hidden) return; const g=e.accelerationIncludingGravity, r=e.rotationRate, n=performance.now(), dt=Math.min(.1,(n-S.t)/1000)||.016; S.t=n;
+  if(g&&g.x!=null){ const m=Math.hypot(g.x,g.y,g.z)||9.8, a=[Math.asin(lim(g.x*ios/m,1)),Math.atan2(g.z*ios,Math.hypot(g.x,g.y))]; if(m>1){ live=true; if(!S.base) S.base=a.slice();
+    const k=1-Math.exp(-dt/6); S.base=S.base.map((b,i)=>b+(a[i]-b)*k); S.x=-(a[0]-S.base[0])/.38; S.y=(a[1]-S.base[1])/.42; } } // звичне положення повільно підлаштовується
+  if(r&&r.gamma!=null){ live=true; const q=Math.exp(-dt/1.1); S.rx=lim(S.rx*q+r.gamma*dt/16,1.2); S.ry=lim(S.ry*q-r.beta*dt/22,1); }
 }
-function flip(d){ if(busy) return; turn+=d; side=((turn%2)+2)%2; try{ localStorage.setItem('snettaro-face',side); }catch(e){} try{ window.buzz&&buzz(12); }catch(e){} label(); spin(); }
+window.addEventListener('devicemotion',motion);
+function askMotion(){ try{ const D=window.DeviceMotionEvent; if(!live&&D&&D.requestPermission) D.requestPermission().catch(()=>{}); }catch(e){} }
+
+/* один цикл на все: доворот карти, нахил, пил */
+let raf=0, lastOp='', cx=0, cy=0, mx=0, my=0, last=0, shown=-1; const cv=el('stDust'), g2=cv.getContext('2d'); let dust=[];
+function size(){ layer.classList.toggle('tall',stage.offsetHeight/stage.offsetWidth>1.88); const k=Math.min(2,devicePixelRatio||1); cv.width=stage.offsetWidth*k; cv.height=stage.offsetHeight*k; dust=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),z:.3+Math.random()*1.5,p:Math.random()*6.3})); }
+function frame(n){
+  raf=requestAnimationFrame(frame); const dt=Math.min(.05,(n-last)/1000)||.016; last=n;
+  const s=n/1000, idle=RM?0:live?.16:.55, tx=lim(S.x*.75+S.rx*.7+mx+Math.sin(s*.62)*idle,1.15), ty=lim(S.y*.7+S.ry*.6+my+Math.sin(s*.47+1)*idle*.7,1.1), k=1-Math.exp(-dt*8);
+  cx+=((RM?0:tx)-cx)*k; cy+=((RM?0:ty)-cy)*k;
+  let z=1.045; if(tw){ const p=Math.min(1,(n-tw.t)/tw.d), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; ang=tw.a+(tw.b-tw.a)*(drag?1:e); if(p>=1) tw=null; }
+  const off=Math.abs(Math.sin(ang*Math.PI/180)); z-=.2*Math.min(1,off*1.5);
+  card.style.transform=`rotateX(${(-cy*5).toFixed(2)}deg) rotateY(${(ang+cx*7).toFixed(2)}deg) scale(${z.toFixed(3)})`;
+  const c=Math.cos(ang*Math.PI/180); card.style.setProperty('--x',(cx*(c<0?1:1)).toFixed(3)); card.style.setProperty('--y',cy.toFixed(3));
+  const op=(1-Math.min(1,off*2.2)).toFixed(2); if(op!==lastOp){ lastOp=op; plate.style.opacity=brand.style.opacity=op; }
+  const vis=off<.02?(c>0?0:1):2; if(vis!==shown){ shown=vis; faces.forEach((f,i)=>{ f.style.visibility=vis===2||vis===i?'':'hidden'; }); } // зворот не малюємо, коли його не видно
+  const W=cv.width,H=cv.height; g2.clearRect(0,0,W,H); g2.fillStyle='#ffdc93';
+  for(const d of dust){ const X=((d.x+cx*.035*d.z+Math.sin(s*.2+d.p)*.02)%1+1)%1, Y=((d.y-s*.006*d.z+cy*.025*d.z)%1+1)%1; g2.globalAlpha=(.2+.6*Math.abs(Math.sin(s*.8+d.p)))*Math.min(1,.45+d.z*.35)*(1-off*.7); g2.beginPath(); g2.arc(X*W,Y*H,d.z*W/520,0,7); g2.fill(); }
+}
+const start=()=>{ cancelAnimationFrame(raf); size(); S.base=null; last=performance.now(); shown=-1; raf=requestAnimationFrame(frame); }, stop=()=>{ cancelAnimationFrame(raf); };
+/* в APK ховаємо системні смуги, поки відкрито карту */
+function bars(hide){ try{ const B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.SystemBars; if(B) B[hide?'hide':'show']().catch(()=>{}); }catch(e){} }
+
 function enter(){
-  if(busy) return; busy=true; try{ sessionStorage.setItem('snettaro-in','1'); }catch(e){}
-  from=side===1; document.body.classList.remove('startOn'); if(side===1) PalmLayer.open();
-  layer.classList.add('gone'); if(!RM) card.animate([{transform:`rotateY(${turn*180}deg) scale(1)`},{transform:`rotateY(${turn*180}deg) scale(1.55)`}],{duration:460,easing:'ease-in'});
-  setTimeout(()=>{ layer.hidden=true; layer.classList.remove('gone'); busy=false; stopSky(); },RM?30:460);
+  if(busy) return; busy=true; try{ sessionStorage.setItem('snettaro-in','1'); }catch(e){} buzz(18);
+  from=side===1; document.body.classList.remove('startOn'); if(side===1) PalmLayer.open(); bars(false);
+  layer.classList.add('gone'); if(!RM) stage.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.5)'}],{duration:460,easing:'ease-in'});
+  setTimeout(()=>{ layer.hidden=true; layer.classList.remove('gone'); busy=false; stop(); },RM?30:450);
 }
-function show(){ if(!layer.hidden) return; window.ttsStopAll&&ttsStopAll(); layer.hidden=false; document.body.classList.add('startOn'); ang=turn*180; put(); label(); sky(); }
+function show(){ if(!layer.hidden) return; window.ttsStopAll&&ttsStopAll(); layer.hidden=false; document.body.classList.add('startOn'); ang=turn*180; tw=null; label(); bars(true); start(); }
 /* дотик: край перегортає, середина входить, рух пальцем крутить карту */
 let drag=null, moved=false;
-stage.addEventListener('pointerdown',e=>{ if(busy||e.button) return; drag={x:e.clientX,y:e.clientY,a:ang,t:performance.now(),on:false}; moved=false; });
-window.addEventListener('pointermove',e=>{ if(layer.hidden) return; if(!drag){ if(e.pointerType==='mouse'&&!RM){ const r=stage.getBoundingClientRect(); tilt=[(e.clientX-r.left-r.width/2)/r.width*7,-(e.clientY-r.top-r.height/2)/r.height*5].map(v=>Math.max(-7,Math.min(7,v))); put(); } return; }
-  const dx=e.clientX-drag.x; if(!drag.on&&Math.abs(dx)>9&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){ drag.on=moved=true; cancelAnimationFrame(raf); } if(drag.on){ ang=drag.a+dx/stage.offsetWidth*180; put(); } });
-const drop=e=>{ if(!drag) return; const d=drag; drag=null; if(!d.on) return; const dx=e.clientX-d.x, v=dx/(performance.now()-d.t); if(e.type!=='pointercancel'&&(Math.abs(dx)>stage.offsetWidth*.3||Math.abs(v)>.45)) flip(dx>0?1:-1); else spin(); };
+stage.addEventListener('pointerdown',e=>{ if(busy||e.button) return; drag=null; moved=false; const d={x:e.clientX,a:ang,t:performance.now(),id:e.pointerId}; pend=d; }); let pend=null;
+window.addEventListener('pointermove',e=>{ if(layer.hidden) return; if(!pend){ if(e.pointerType==='mouse'){ mx=lim((e.clientX/innerWidth-.5)*2,1); my=lim((e.clientY/innerHeight-.5)*2,1); } return; }
+  const dx=e.clientX-pend.x; if(!drag&&Math.abs(dx)>9){ drag=pend; moved=true; tw=null; } if(drag) ang=drag.a+dx/stage.offsetWidth*180; });
+const drop=e=>{ if(!pend) return; const d=drag; pend=drag=null; if(!d) return; const dx=e.clientX-d.x, v=dx/(performance.now()-d.t); if(e.type!=='pointercancel'&&(Math.abs(dx)>stage.offsetWidth*.28||Math.abs(v)>.45)) flip(dx>0?1:-1); else spin(); };
 window.addEventListener('pointerup',drop); window.addEventListener('pointercancel',drop);
-stage.addEventListener('click',e=>{ if(moved){ moved=false; e.preventDefault(); return; } const b=e.target.closest('button'); if(!b) return; if(b===go) enter(); else flip(b.id==='stPrev'?-1:1); });
-layer.querySelector('.stTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-st]'); if(!b) return; if(+b.dataset.st!==side) flip(+b.dataset.st?1:-1); else enter(); });
+stage.addEventListener('click',e=>{ askMotion(); if(moved){ moved=false; e.preventDefault(); return; } const b=e.target.closest('button'); if(!b) return; if(b===go) enter(); else flip(b.id==='stPrev'?-1:1); });
 document.addEventListener('keydown',e=>{ if(layer.hidden) return; if(e.key==='ArrowLeft') flip(-1); else if(e.key==='ArrowRight') flip(1); });
-/* мерехтливе небо */
-let skyRaf=0; const cv=el('stSky'), cx=cv.getContext('2d'); let stars=[];
-function sky(){ cancelAnimationFrame(skyRaf); const k=Math.min(2,devicePixelRatio||1), W=cv.width=innerWidth*k, H=cv.height=innerHeight*k; stars=Array.from({length:70},()=>[Math.random()*W,Math.random()*H,(.4+Math.random()*1.1)*k,Math.random()*6.3,.4+Math.random()]);
-  let last=0; (function f(n){ if(n-last>60||RM){ last=n; cx.clearRect(0,0,W,H); for(const s of stars){ cx.globalAlpha=.25+.55*Math.abs(Math.sin(s[3]+n/1000*s[4])); cx.fillStyle='#ffdf9c'; cx.beginPath(); cx.arc(s[0],s[1]-(RM?0:(n/1000*3*k*s[4])%H)+(s[1]<(n/1000*3*k*s[4])%H?H:0),s[2],0,7); cx.fill(); } } if(!RM) skyRaf=requestAnimationFrame(f); })(performance.now()); }
-const stopSky=()=>cancelAnimationFrame(skyRaf);
-window.addEventListener('resize',()=>{ if(!layer.hidden) sky(); }); document.addEventListener('visibilitychange',()=>{ if(layer.hidden) return; document.hidden?stopSky():sky(); });
-put(); label(); if(!layer.hidden) sky();
+window.addEventListener('resize',()=>{ if(!layer.hidden) size(); }); document.addEventListener('visibilitychange',()=>{ if(layer.hidden) return; document.hidden?stop():start(); });
+label(); if(!layer.hidden){ bars(true); start(); } else bars(false);
 /* назад: із «Долоні», відкритої звідси, вертаємось на карту; назва SnetTaro теж веде сюди */
 const h1=document.querySelector('header h1'); h1.tabIndex=0; h1.setAttribute('role','button'); h1.setAttribute('aria-label',t('SnetTaro: на стартову сторінку')); h1.addEventListener('click',show); h1.addEventListener('keydown',e=>{ if(e.key==='Enter') show(); });
-window.Start={ show, get shown(){ return !layer.hidden; }, palmClosed(){ if(from){ from=false; show(); } } };
+window.Start={ show, get shown(){ return !layer.hidden; }, get tilt(){ return [cx,cy]; }, palmClosed(){ if(from){ from=false; show(); } } };
 })();
 </script>
 
