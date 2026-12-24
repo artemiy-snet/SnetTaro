@@ -1888,5 +1888,13 @@ window.SNET_I18N={lang:"en",s:{
 "k1m5yvtj": "This doesn’t look like a SnetTaro diary backup.",
 "k4kcybh": "Entries added: {0}. Already there: {1}.",
 "kpuz82s": "Entries",
-"k1eyd6tq": "What I understood"
+"k1eyd6tq": "What I understood",
+"kjxbpsp": "Tarot",
+"ks5jasc": "Spreads, card meanings and diary",
+"k1d32w2r": "Hand line scanner and atlas",
+"k11oo39t": "Enter: ",
+"kujz0cd": "SnetTaro: to the start page",
+"k1iqtw5r": "Tap the middle to enter. Tap an edge to flip.",
+"k87li3t": "Flip the card left",
+"kvmx62x": "Flip the card right"
 }};

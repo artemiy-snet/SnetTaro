@@ -1888,5 +1888,13 @@ window.SNET_I18N={lang:"de",s:{
 "k1m5yvtj": "Das sieht nicht nach einer SnetTaro-Tagebuchkopie aus.",
 "k4kcybh": "Einträge hinzugefügt: {0}. Schon vorhanden: {1}.",
 "kpuz82s": "Einträge",
-"k1eyd6tq": "Was ich erkannt habe"
+"k1eyd6tq": "Was ich erkannt habe",
+"kjxbpsp": "Tarot",
+"ks5jasc": "Legungen, Kartenbedeutungen und Tagebuch",
+"k1d32w2r": "Handlinien-Scanner und Atlas",
+"k11oo39t": "Öffnen: ",
+"kujz0cd": "SnetTaro: zur Startseite",
+"k1iqtw5r": "Mitte antippen zum Öffnen. Rand antippen zum Wenden.",
+"k87li3t": "Karte nach links wenden",
+"kvmx62x": "Karte nach rechts wenden"
 }};
