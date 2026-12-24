@@ -1896,5 +1896,12 @@ window.SNET_I18N={lang:"en",s:{
 "kujz0cd": "SnetTaro: to the start page",
 "k1iqtw5r": "Tap the middle to enter. Tap an edge to flip.",
 "k87li3t": "Flip the card left",
-"kvmx62x": "Flip the card right"
+"kvmx62x": "Flip the card right",
+"kcc85nx": "Old books on the palm",
+"ks21n2j": "Modern palmistry (videos)",
+"k1qa8wf4": "Science and reference",
+"k16sht4h": "About the app",
+"k1s6sja": "Sources",
+"kz4bmye": "Old claims are retold in our own words. Predictions about marriage, money, illness and death are collected under “Other readings”: they are the history of palmistry, not a forecast. The readings for reflection were written for SnetTaro and do not come from the old books.",
+"k11urbod": "← Back to settings"
 }};

@@ -1896,5 +1896,12 @@ window.SNET_I18N={lang:"de",s:{
 "kujz0cd": "SnetTaro: zur Startseite",
 "k1iqtw5r": "Mitte antippen zum Öffnen. Rand antippen zum Wenden.",
 "k87li3t": "Karte nach links wenden",
-"kvmx62x": "Karte nach rechts wenden"
+"kvmx62x": "Karte nach rechts wenden",
+"kcc85nx": "Alte Bücher über die Hand",
+"ks21n2j": "Moderne Handlesekunst (Videos)",
+"k1qa8wf4": "Wissenschaft und Nachschlagewerke",
+"k16sht4h": "Über die App",
+"k1s6sja": "Quellen",
+"kz4bmye": "Alte Aussagen sind mit eigenen Worten nacherzählt. Vorhersagen über Ehe, Geld, Krankheit und Tod stehen unter „Andere Deutungen“: Sie sind Geschichte der Handlesekunst, keine Prognose. Die Deutungen zur Selbstreflexion wurden für SnetTaro geschrieben und stammen nicht aus den alten Büchern.",
+"k11urbod": "← Zu den Einstellungen"
 }};

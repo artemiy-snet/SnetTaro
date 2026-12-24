@@ -5,7 +5,7 @@ const t=(k,...v)=>(TR[k]||k).replace(/\{(\d)\}/g,(_,d)=>v[d]);
 
 const KIND={heart:['Серце','#ff6b6b','palm'],head:['Голова','#5db7ff','palm'],life:['Життя','#6fe08a','palm'],fate:['Доля','#e79bff','palm'],sun:['Лінія Сонця','#ffc94d','palm'],mercury:['Меркурій','#5fe0d0','palm'],mars:['Марс','#a4f08c','palm'],influence:['Вплив','#b48bff','palm'],girdle:['Пояс Венери','#ff9ecb','palm'],intuition:['Інтуїція','#e8e4ff','palm'],solomon:['Кільце Соломона','#fff08a','palm'],saturn:['Кільце Сатурна','#ffa25e','palm'],lasciva:['Via Lasciva','#7ff0ff','palm'],bracelets:['Браслети','#ffbf94','palm'],
  bond:["Зв'язки",'#ff9ecb','edge'],travel:['Подорожі','#9fd6ff','edge'],bars:['Суглоби','#ffc94d','thumb'],rays:['Лінії Венери','#ff9ecb','thumb']};
-const OPTS={bond:['r-one','r-many','r-up','r-fork','r-island'],travel:['n-travel'],bars:['t-bars','t-line','t-two','t-barley','t-open','t-small','t-torn'],rays:['t-rays']};
+const OPTS={bond:['r-one','r-many','r-up','r-fork','r-down','r-break','r-chain','r-island','r-sun','r-children'],travel:['n-travel'],bars:['t-bars','t-line','t-two','t-barley','t-open','t-small','t-torn'],rays:['t-rays']};
 const pickOf=(q,n)=>q=='bond'?(n>1?'r-many':'r-one'):q=='bars'?(n==1?'t-line':n==2?'t-two':'t-bars'):OPTS[q][0];
 const MODES={palm:'Долоня',edge:'Ребро під мізинцем',thumb:'Бік великого пальця'};
 let MODE='palm';
@@ -75,7 +75,7 @@ function render(){
   else pic=PalmShapes.draw(e.shape,KIND[cur][1],'');
   return`<button data-v="${id}" aria-pressed="${L.pick==id}">${pic}<span>${e.name}</span>${id in sims?`<i>${sims[id]}%</i>`:''}</button>`}).join('');
  const x=entry(cur,L.pick);
- $('read').hidden=!x;$('read').innerHTML=x?`<h2>${t(KIND[cur][0])}: ${x.name}</h2><p class="dim">${x.look}</p>${[[t('Стара традиція'),x.old],[t('Для самоаналізу'),x.now],[t('Питання до себе'),x.ask,1],[t('Карта-перегук'),CARD[L.pick]&&(L.pick!='none'||cur=='fate')?t(CARD[L.pick]):'']].filter(r=>r[1]).map(r=>`<h4>${r[0]}</h4><p${r[2]?' class="ask"':''}>${r[1]}</p>`).join('')}<div class="row"><button id="sayLine" class="say">${t('🔊 Озвучити лінію')}</button>${x.id?`<a class="btn" href="atlas.html#${x.id}">${t('Відкрити в атласі')}</a>`:''}</div>`:'';
+ $('read').hidden=!x;$('read').innerHTML=x?`<h2>${t(KIND[cur][0])}: ${x.name}</h2><p class="dim">${x.look}</p>${[[t('Стара традиція'),x.old],[t('Для самоаналізу'),x.now],[t('Питання до себе'),x.ask,1],[t('Карта-перегук'),CARD[L.pick]&&(L.pick!='none'||cur=='fate')?t(CARD[L.pick]):'']].filter(r=>r[1]).map(r=>`<h4>${r[0]}</h4><p${r[2]?' class="ask"':''}>${r[1]}</p>`).join('')}<div class="row"><button id="sayLine" class="say">${t('🔊 Озвучити лінію')}</button>${x.id?`<a class="btn" href="atlas.html#${x.id}">${t('Відкрити в атласі')}</a>`:''}</div>${x.alt?`<details class="alt"><summary>${BOOK.ui.alt} · ${x.alt.length}</summary><p class="dim">${BOOK.ui.altnote}</p><ul>${x.alt.map(z=>`<li>${z}</li>`).join('')}</ul><div class="row"><button class="say" id="sayAlt">${t('🔊 Озвучити')}</button></div></details>`:''}`:'';
  $('draw').textContent=drawing?t('Скасувати обведення'):t('Обвести пальцем');$('draw').setAttribute('aria-pressed',drawing);
  extras();
  cv.style.touchAction=drawing?'none':'auto';
@@ -174,7 +174,7 @@ function readFingers(c,p,w0){const d=small(c,260),k=d.width/w0,M=skinMask(d.data
  const q=climb(soft(M,1),[p[0]*k,p[1]*k,p[2]*k,p[3],p[4],p[5]],[8,8,.04,.05,.03],12).p;FIN=measureFingers(M,q);THUMB=measureThumb(M,q,FIN);
  if(FIN){const h=small(c,1000),H=skinMask(h.data,h.width,h.height),s=h.width/d.width,up=v=>v.map(a=>[a[0]*s,a[1]*s]);if(H)KNOT=measureKnots(H,{base:up(FIN.base),tip:up(FIN.tip)})}}
 const fingerIds=()=>[...Object.keys(FN).filter(f=>fp[f]!='mid').map(f=>`p-${f}-${fp[f]}`),fp.gap,fp.tlen!='mid'&&'p-thumb-'+fp.tlen,fp.thumb,fp.joint].filter(Boolean);
-const mini=id=>{const x=byId(id);return`<details class="mini"><summary>${x.name}</summary><p class="dim">${x.look}</p><p>${x.now}</p><p class="ask">${x.ask}</p><a href="atlas.html#${id}">${t('Відкрити в атласі')}</a></details>`};
+const mini=id=>{const x=byId(id);return`<details class="mini"><summary>${x.name}</summary><p class="dim">${x.look}</p><p>${x.now}</p><p class="ask">${x.ask}</p>${x.alt?`<p class="dim">${BOOK.ui.alt}: ${x.alt.join(' ')}</p>`:''}<a href="atlas.html#${id}">${t('Відкрити в атласі')}</a></details>`};
 function extras(){
  const palm=MODE=='palm';for(const i of['featBox','markBox','mountBox','fingerBox','handBox'])$(i).hidden=!palm;if(!palm)return;
  $('featBox').hidden=!FEAT.length;$('feat').innerHTML=FEAT.map(mini).join('');
@@ -201,7 +201,7 @@ $('mountBox').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('modes').setAttribute('aria-label',t('Що сканувати'));
 const short=id=>{const x=byId(id);return[x.name,x.now,x.ask]};
 const lineParts=k=>{const L=lines[k],x=entry(k,L.pick);return x?[t(KIND[k][0])+': '+x.name,x.look,x.old&&t('Стара традиція')+'. '+x.old,x.now&&t('Для самоаналізу')+'. '+x.now,x.ask]:[]};
-$('read').addEventListener('click',e=>{const b=e.target.closest('#sayLine');if(b)NARR.speak(lineParts(cur),b)},true);
+$('read').addEventListener('click',e=>{const b=e.target.closest('#sayLine');if(b)NARR.speak(lineParts(cur),b);const q=e.target.closest('#sayAlt'),x=q&&entry(cur,lines[cur].pick);if(x)NARR.speak([BOOK.ui.alt+'. '+x.name,...x.alt],q)},true);
 const allParts=()=>{const x=byId('e-'+type);const real=kinds.some(k=>lines[k].how!='example');return [...kinds.flatMap(k=>{const L=lines[k],x=entry(k,L.pick);return x&&(real?L.how!='example':KIND[k][2]=='palm')?[t(KIND[k][0])+': '+x.name,x.now,x.ask]:[]}),...FEAT.flatMap(short),...markSay(),...mountSay(),...fingerIds().flatMap(short),t('Тип руки')+': '+x.name,x.now]};
 $('sayAll').addEventListener('click',()=>NARR.speak(allParts(),$('sayAll')));
 $('toDiary').addEventListener('click',async()=>{const b=$('toDiary'),D=NARR.host.Diary;if(!D||!kinds.some(k=>lines[k].how!='example')&&!MARKS.length&&!MNT.size&&!fingerIds().length){say(t('Спершу проскануй руку або познач лінії.'));$('status').scrollIntoView({block:'start'});return}const ok=await D.addPalm(allParts().filter(Boolean).join('\n'));b.textContent=ok?t('✓ Збережено в щоденник'):t('Не вдалося зберегти');setTimeout(()=>{b.textContent=t('Зберегти в щоденник')},2500)});

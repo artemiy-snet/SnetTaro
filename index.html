@@ -401,6 +401,7 @@
   .ffBackBtn{display:block;margin:0 auto 10px;font-size:12px;color:var(--ink-soft);background:none;border:1px solid #d9cfb4;
     border-radius:16px;padding:5px 12px;cursor:pointer;}
 
+  .srcList{margin:0;padding-left:18px;} .srcList li{margin:0 0 4px;} .srcList li::marker{color:transparent;} .srcList{list-style:none;padding-left:0 !important;} .srcList a{display:block;padding:7px 0;font-size:14px;line-height:1.4;color:#f3cf7a;overflow-wrap:anywhere;}
   /* ---- символи Уейта на звороті ---- */
   .dsym{background:#f3ead3;border:1px solid #e0d2ad;border-radius:12px;padding:10px 12px;margin:12px 0 4px;}
   .dsym h4{margin:0 0 4px !important;}
@@ -1691,6 +1692,21 @@ const AI_MODES = {
   brutal:{emoji:'🖤',label:t('Брутальний'),flavor:T`Ти — груба, дотепна ворожка з чорним гумором, вживаєш нецензурну лексику органічно й доречно. Ріжеш правду з любов'ю під грубістю. Ніколи не ображаєш людину особисто.`},
   witch:{emoji:'😱',label:t('Відьомський'),flavor:T`Ти — похмура драматична відьма, стилістика прокльонів і темної атмосфери — це театральна форма, а не справжні погрози чи прогнози нещастя.`},
 };
+/* ---------- Джерела: окрема сторінка, кнопка в налаштуваннях ШІ ---------- */
+const SOURCES = [
+  [t('Таро'), [['A. E. Waite. The Pictorial Key to the Tarot, 1910','https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot']]],
+  [t('Старі книги про долоню'), [["Cheiro. Palmistry for All (Project Gutenberg)", "https://www.gutenberg.org/ebooks/20480"], ["Cheiro, GitHub: GITenberg", "https://github.com/GITenberg/Palmistry-for-All_20480"], ["Mrs. J. B. Dale. Indian Palmistry, 1895", "https://www.gutenberg.org/ebooks/52523"], ["Louis Williams. Key to Palmistry, 1902", "https://www.gutenberg.org/ebooks/79203"], ["Leo Markun. What You Should Know About Palmistry", "https://www.gutenberg.org/ebooks/79270"], ["Palmistry Notes (PMC)", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5174596/"], ["Chiromantie, Johannes Hartlieb (Deutsche Digitale Bibliothek)", "https://deutsche-digitale-bibliothek.de/item/SRDJJFKRJGNM3LXGWGBHRRWGJBZRFGA2"]]],
+  [t('Сучасна хіромантія (відео)'), [['TikTok: @amazingarty','https://www.tiktok.com/@amazingarty'],['TikTok: @elenabayer22','https://www.tiktok.com/@elenabayer22']]],
+  [t('Наука і довідники'), [["Lucas, Dhugga, Henneberg, 2019: line of life and longevity", "https://doi.org/10.2478/anre-2019-0011"], ["Newrick, Affie, Corrall, 1990", "https://pmc.ncbi.nlm.nih.gov/articles/PMC1292776"], ["MedlinePlus: single palmar crease", "https://medlineplus.gov/ency/article/003290.htm"], ["Wikipedia: Palmistry", "https://en.wikipedia.org/wiki/Palmistry"]]],
+];
+function openSources(){
+  detail.innerHTML = `<div class="dpos">${T`Про застосунок`}</div><h2 style="font-family:var(--serif);margin:6px 0 10px;">${T`Джерела`}</h2>
+    <p style="font-size:14px;line-height:1.5;">${T`Старі твердження переказано своїми словами. Передбачення про шлюб, гроші, хвороби й смерть зібрано в блоці «Інші трактування»: це історія хіромантії, а не прогноз. Тексти для самоаналізу написано для SnetTaro, вони не походять зі старих книг.`}</p>
+    ${SOURCES.map(([h,l])=>`<h4>${h}</h4><ul class="srcList">${l.map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${escapeHtml(x[0])}</a></li>`).join('')}</ul>`).join('')}
+    <div class="dactions"><button class="dclar" id="btnSrcBack">${T`← До налаштувань`}</button><button class="dclose" id="btnSrcClose">${T`Закрити`}</button></div>`;
+  overlay.classList.add('show'); detail.scrollTop=0;
+  el('btnSrcBack').addEventListener('click', openAISettings); el('btnSrcClose').addEventListener('click', ()=>overlay.classList.remove('show'));
+}
 function openAISettings(){
   Promise.all([idbGetSetting('apiKey'), idbGetSetting('model'), idbGetSetting('aiMode')]).then(([key, model, aiMode])=>{
     model = model || 'claude-haiku-4-5-20251001';
@@ -1723,6 +1739,8 @@ function openAISettings(){
       <h4 style="margin-top:18px;">${T`Оновлення`}</h4>
       <p id="updInfo" style="font-size:12.5px;color:var(--ink-soft);margin:0 0 8px;">…</p>
       <div class="dactions" style="margin-top:0;"><button class="dclar" id="btnUpdateApp">${T`🔄 Оновити застосунок`}</button></div>
+      <h4 style="margin-top:18px;">${T`Про застосунок`}</h4>
+      <div class="dactions" style="margin-top:0;"><button class="dclar" id="btnSources">${T`Джерела`}</button></div>
     `;
     overlay.classList.add('show');
     let pickedMode = aiMode;
@@ -1744,6 +1762,7 @@ function openAISettings(){
     const cb=el('btnClearKey'); if(cb) cb.addEventListener('click', ()=>{
       idbDeleteSetting('apiKey'); overlay.classList.remove('show');
     });
+    el('btnSources').addEventListener('click', openSources);
     el('btnCloseSettings').addEventListener('click', ()=>overlay.classList.remove('show'));
     initAppUpdate();
   });

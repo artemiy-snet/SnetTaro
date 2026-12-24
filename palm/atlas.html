@@ -8,34 +8,30 @@
 <div class="box"><svg id="hand" viewBox="-45 -62 400 425"></svg><div class="row"><a class="btn" id="scan" href="index.html"></a></div></div>
 <div id="bar"><nav id="nav" class="chips"></nav></div>
 <input id="q" type="search" autocomplete="off"><div id="out"></div>
-<div class="box" id="src"><p class="title" id="srch"></p><p class="note" id="srcn"></p><ul id="srcl"></ul></div>
 </main>
 <script src="shapes.js"></script>
 <script>
 if(window.Narr){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const {COL,HAND,MAIN,curve,draw}=PalmShapes;
-const SRC={C:'Cheiro',D:'Dale 1895',M:'Markun',W:'Williams 1902',P:'PMC',R:'Lucas 2019',U:'MedlinePlus'};
-const LINKS=[['Cheiro. Palmistry for All (Project Gutenberg)','https://www.gutenberg.org/ebooks/20480'],['Cheiro, GitHub: GITenberg','https://github.com/GITenberg/Palmistry-for-All_20480'],['Mrs. J. B. Dale. Indian Palmistry, 1895','https://www.gutenberg.org/ebooks/52523'],['Louis Williams. Key to Palmistry, 1902','https://www.gutenberg.org/ebooks/79203'],['Leo Markun. What You Should Know About Palmistry','https://www.gutenberg.org/ebooks/79270'],['Palmistry Notes (PMC)','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5174596/'],['Chiromantie, Johannes Hartlieb (Deutsche Digitale Bibliothek)','https://deutsche-digitale-bibliothek.de/item/SRDJJFKRJGNM3LXGWGBHRRWGJBZRFGA2'],['Lucas, Dhugga, Henneberg, 2019: line of life and longevity','https://doi.org/10.2478/anre-2019-0011'],['Newrick, Affie, Corrall, 1990','https://pmc.ncbi.nlm.nih.gov/articles/PMC1292776'],['MedlinePlus: single palmar crease','https://medlineplus.gov/ency/article/003290.htm'],['Wikipedia: Palmistry','https://en.wikipedia.org/wiki/Palmistry']];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const N=window.Narr,SAY={uk:['🔊 Озвучити','🔊 Озвучити розділ'],en:['🔊 Read aloud','🔊 Read the chapter aloud'],de:['🔊 Vorlesen','🔊 Kapitel vorlesen']};
 let lang=N.LANG,mine=store.get('atlas-mine',[]),B=null,cache={},view='guide',arm=0,req=0;
 if(!Array.isArray(mine))mine=[];if(!['uk','en','de'].includes(lang))lang='uk';
 const all=()=>B.chapters.flatMap(c=>c.items.map(x=>({...x,cid:c.id,cn:c.name})));
-const card=(x,cid,cn)=>{const g=draw(x.shape,COL[cid],cid),u=B.ui,s=[...x.src].map(k=>SRC[k]||u.mod).join(', '),on=mine.includes(x.id);
- return`<article class="lamp" id="x-${x.id}"><div class="head${g?'':' x'}">${g}<div><h3>${cn?esc(cn)+': '+esc(x.name[0].toLowerCase()==x.name[0]?x.name:lang=='de'||/^(Mars|Mystic|Via|Ring|Girdle|Jupiter|Saturn|Sun|Mercury|Moon|Venus)/.test(x.name)?x.name:x.name[0].toLowerCase()+x.name.slice(1)):esc(x.name)}</h3><p class="dim">${esc(x.look)}</p></div></div><h4>${u.old}</h4><p>${esc(x.old)}</p><p class="dim">${s}</p><h4>${u.now}</h4><p>${esc(x.now)}</p><h4>${u.ask}</h4><p class="ask">${esc(x.ask)}</p><div class="row"><button data-have="${x.id}" aria-pressed="${on}" class="${on?'gold':''}">${on?u.had:u.have}</button><button class="say" data-say="${x.id}">${SAY[lang][0]}</button></div></article>`};
+const card=(x,cid,cn)=>{const g=draw(x.shape,COL[cid],cid),u=B.ui,on=mine.includes(x.id);
+ return`<article class="lamp" id="x-${x.id}"><div class="head${g?'':' x'}">${g}<div><h3>${cn?esc(cn)+': '+esc(x.name[0].toLowerCase()==x.name[0]?x.name:lang=='de'||/^(Mars|Mystic|Via|Ring|Girdle|Jupiter|Saturn|Sun|Mercury|Moon|Venus)/.test(x.name)?x.name:x.name[0].toLowerCase()+x.name.slice(1)):esc(x.name)}</h3><p class="dim">${esc(x.look)}</p></div></div><h4>${u.old}</h4><p>${esc(x.old)}</p><h4>${u.now}</h4><p>${esc(x.now)}</p><h4>${u.ask}</h4><p class="ask">${esc(x.ask)}</p><div class="row"><button data-have="${x.id}" aria-pressed="${on}" class="${on?'gold':''}">${on?u.had:u.have}</button><button class="say" data-say="${x.id}">${SAY[lang][0]}</button></div>${x.alt?`<details class="alt"><summary>${u.alt} · ${x.alt.length}</summary><p class="dim">${u.altnote}</p><ul>${x.alt.map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="row"><button class="say" data-alt="${x.id}">${SAY[lang][0]}</button></div></details>`:''}</article>`};
 function show(){
  N.stop();
  const u=B.ui,q=$('q').value.trim().toLowerCase();let h='';
  $('nav').innerHTML=[['guide',u.guide],...B.chapters.map(c=>[c.id,c.name]),['mine',u.mine+(mine.length?` (${mine.length})`:'')]].map(n=>`<button class="chip" data-go="${n[0]}" aria-pressed="${!q&&n[0]==view}">${esc(n[1])}</button>`).join('');
- if(q){const w=q.split(/\s+/),r=all().filter(x=>{const t=[x.cn,x.name,x.look,x.old,x.now,x.ask].join(' ').toLowerCase();return w.every(k=>t.includes(k))});h=`<p class="note">${r.length?u.found.replace('{n}',r.length):u.none}</p><div class="list">${r.map(x=>card(x,x.cid,x.cn)).join('')}</div>`}
+ if(q){const w=q.split(/\s+/),r=all().filter(x=>{const t=[x.cn,x.name,x.look,x.old,x.now,x.ask,...(x.alt||[])].join(' ').toLowerCase();return w.every(k=>t.includes(k))});h=`<p class="note">${r.length?u.found.replace('{n}',r.length):u.none}</p><div class="list">${r.map(x=>card(x,x.cid,x.cn)).join('')}</div>`}
  else if(view=='guide')h=B.guide.map(g=>{const t=g.id=='steps'?'ol':'ul';return`<div class="box"><p class="title">${esc(g.name)}</p><div class="row"><button class="say" data-guide="${g.id}">${SAY[lang][0]}</button></div><${t}>${g.items.map(i=>`<li>${esc(i)}</li>`).join('')}</${t}></div>`}).join('');
  else if(view=='mine'){const r=all().filter(x=>mine.includes(x.id));h=`<div class="box"><p class="title">${u.mine}</p><p class="note">${r.length?u.minehint:u.empty}</p>`+(r.length?`<div class="row"><button id="sayMine" class="say">${SAY[lang][0]}</button><button id="copy">${u.copy}</button><button id="wipe">${u.clear}</button></div></div><div class="list">${r.map(x=>card(x,x.cid,x.cn)).join('')}</div>`:'</div>')}
  else{const c=B.chapters.find(c=>c.id==view);h=`<div class="box"><p class="title">${esc(c.name)}</p><p class="note">${esc(c.intro)}</p><div class="row"><button class="say" data-chapter="${c.id}">${SAY[lang][1]}</button></div></div><div class="list">${c.items.map(x=>card(x,c.id)).join('')}</div>`}
  $('out').innerHTML=h}
 function chrome(){const u=B.ui,name=id=>B.chapters.find(c=>c.id==id).name;
  document.documentElement.lang=lang;document.title=u.title;$('h1').textContent=u.title;$('sub').textContent=u.sub.replace('{n}',all().length).replace('{c}',B.chapters.length);$('scan').textContent=u.scan;$('q').placeholder=u.search;$('q').setAttribute('aria-label',u.search);
- $('srch').textContent=u.src;$('srcn').textContent=u.srcnote;$('srcl').innerHTML=LINKS.map(l=>`<li><a href="${l[1]}">${esc(l[0])}</a></li>`).join('');
  $('hand').innerHTML=`<path d="${HAND}" fill="url(#hg)" stroke="#c9a24b" stroke-width="2" style="filter:drop-shadow(0 0 7px rgba(226,184,102,.45))"/><defs><linearGradient id="hg" x2="0" y2="1"><stop stop-color="#3a2f5c"/><stop offset="1" stop-color="#221a38"/></linearGradient></defs><path d="M50 160C70 200 40 250 78 318" fill="none" stroke="#8a7238" stroke-width="3"/>`+MAIN.map(m=>`<g tabindex="0" role="button" data-go="${m[0]}" aria-label="${esc(name(m[0]))}"><path d="${curve(m[1])}" fill="none" stroke="transparent" stroke-width="22"/><path d="${curve(m[1])}" fill="none" stroke="#120f1c" stroke-width="7" stroke-linecap="round"/><path d="${curve(m[1])}" fill="none" stroke="${COL[m[0]]}" stroke-width="4.5" stroke-linecap="round"/></g>`).join('')}
 async function load(l){const my=++req;try{if(!cache[l]){const r=await fetch(`book-${l}.json`);if(!r.ok)throw 0;cache[l]=await r.json()}if(my!=req)return;lang=l;B=cache[l];route();chrome();show();toTarget()}
  catch{if(my!=req)return;const u=B?B.ui:{err:'Текст не завантажився. / The text did not load.',retry:'Retry'};$('out').innerHTML=`<p>${u.err}</p><button id="retry">${u.retry}</button>`;$('retry').onclick=()=>load(l)}}
@@ -50,6 +46,7 @@ $('q').oninput=()=>B&&show();
 const parts=x=>[x.name,x.look,B.ui.old+'. '+x.old,B.ui.now+'. '+x.now,x.ask];
 $('out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let p=null;
  if(d.say)p=parts(all().find(x=>x.id==d.say));
+ else if(d.alt){const x=all().find(x=>x.id==d.alt);p=[B.ui.alt+'. '+x.name,...x.alt]}
  else if(d.guide){const g=B.guide.find(g=>g.id==d.guide);p=[g.name,...g.items]}
  else if(d.chapter){const c=B.chapters.find(c=>c.id==d.chapter);p=[c.name,c.intro,...c.items.flatMap(parts)]}
  else if(b.id=='sayMine')p=[B.ui.mine,...all().filter(x=>mine.includes(x.id)).flatMap(x=>[x.cn+': '+x.name,x.now,x.ask]),B.ui.minehint];
