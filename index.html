@@ -4230,7 +4230,7 @@ new MutationObserver(()=>{ if(!overlay.classList.contains('show') && (sources.le
   #diaryLayer .palmBar .hdrBtn, #palmLayer .palmBar .hdrBtn{font-size:12px;min-height:36px;padding:8px 14px;border-radius:18px;}
   #diaryLayer .palmBar .hdrBtn.on{border-color:var(--gold);color:var(--gold);background:rgba(201,162,75,.08);}
   #dyBody{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;}
-  .dyWrap{max-width:540px;margin:0 auto;padding:4px 16px 48px;}
+  .dyWrap{max-width:540px;margin:0 auto;padding:4px 16px calc(48px + env(safe-area-inset-bottom,0px));}
   .dyWrap h1{font:600 26px/1.2 var(--serif);text-align:center;margin:8px 0 2px;}
   .dyWrap .sub{font-size:13px;color:#a9a1c0;text-align:center;margin:0;line-height:1.5;}
   .dyWrap .box{background:var(--panel);border:1px solid #362c52;border-radius:16px;padding:12px;margin:12px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 6px 22px rgba(0,0,0,.25);}
@@ -4503,7 +4503,10 @@ el('histBtn').addEventListener('click',openDiary);
 <script>
 (function(){
 let layer=null, frame=null, pushed=false;
-function mark(){ let atlas=false; try{ atlas=/atlas/.test(frame.contentWindow.location.pathname); }catch(e){} layer.querySelector('[data-p="index"]').classList.toggle('on',!atlas); layer.querySelector('[data-p="atlas"]').classList.toggle('on',atlas); }
+function mark(){ let atlas=false;
+  /* у рамку системні відступи не доходять: передаємо нижній, щоб кнопки Android не накривали вміст */
+  try{ const p=document.createElement('div'); p.style.cssText='position:fixed;visibility:hidden;height:env(safe-area-inset-bottom,0px)'; document.body.appendChild(p); const h=p.offsetHeight; p.remove(); const m=frame.contentDocument.querySelector('main')||frame.contentDocument.body; if(h) m.style.paddingBottom=(parseFloat(frame.contentWindow.getComputedStyle(m).paddingBottom)+h)+'px'; }catch(e){}
+  try{ atlas=/atlas/.test(frame.contentWindow.location.pathname); }catch(e){} layer.querySelector('[data-p="index"]').classList.toggle('on',!atlas); layer.querySelector('[data-p="atlas"]').classList.toggle('on',atlas); }
 function openPalm(){
   if(layer) return;
   window.ttsStopAll && ttsStopAll();

@@ -92,9 +92,15 @@ function occupy(C,path,from=0){ // одна складка не може бут�
  for(const[x,y]of path)if(x>=from)for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const X=x+i|0,Y=y+j|0;if(i*i+j*j<37&&X>=0&&Y>=0&&X<PW&&Y<PH)C.used[Y*PW+X]=1}
 }
 const MIN={heart:2,head:2,life:2.5,fate:4};
+// проміжні зразки: лише допомагають знайти лінію, назву вона отримує від найближчого основного
+const MORE={head:[[[76,114],[112,118],[152,146],[188,182],[216,216]],[[78,108],[118,116],[160,138],[200,172],[224,204]]]};
+function kink(p){ // найрізкіший злам шляху, радіани: складка вигинається плавно, а перескок на сусідню дає кут
+ let m=0;const n=KN;for(let i=n;i<p.length-n;i++){const a=Math.atan2(p[i][1]-p[i-n][1],p[i][0]-p[i-n][0]),b=Math.atan2(p[i+n][1]-p[i][1],p[i+n][0]-p[i][0]);let d=Math.abs(b-a);if(d>Math.PI)d=2*Math.PI-d;m=Math.max(m,d)}return m}
+let KN=5,KT=.4,KC=10;
 function findLine(C,kind,mine){
- const c=BASE[kind].map(v=>trim(trace(C,v.p))).filter(t=>t.path.length>7&&t.gain>=MIN[kind]).sort((a,b)=>b.gain-a.gain)[0];
- if(!c)return null;return{...c,rank:rank(kind,c.path,mine)};
+ const c=[...BASE[kind].map(v=>v.p),...(MORE[kind]||[])].map(p=>trim(trace(C,p))).filter(t=>t.path.length>7&&t.gain>=MIN[kind]);
+ if(kind=='head')for(const t of c)t.gain-=KC*Math.max(0,kink(t.path)-KT); // лінія голови не пірнає в лінію долі
+ c.sort((a,b)=>b.gain-a.gain);if(!c[0])return null;return{...c[0],rank:rank(kind,c[0].path,mine)};
 }
 // Пошук руки без моделей: маска за кольором шкіри + підгонка контуру долоні.
 const FINGERS=[[[95,60],[80,-140],23],[[146,60],[145,-185],23],[[197,65],[208,-145],22],[[240,95],[272,-60],19],[[45,215],[-52,70],25]];
